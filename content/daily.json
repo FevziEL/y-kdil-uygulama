@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "updated": "2026-12-20",
+ "items": [
+  {
+   "id": "herd-immunity",
+   "date": "2026-12-18",
+   "topic": "h",
+   "title": "Sürü bağışıklığı",
+   "text": "Herd immunity occurs when a sufficiently large proportion of a population becomes immune to an infectious disease, either through vaccination or through previous infection, so that the pathogen can no longer spread easily. The threshold required varies according to how contagious the disease is: for measles, which is extremely infectious, roughly ninety-five per cent of people must be immune, whereas for less contagious illnesses a lower figure may suffice. Herd immunity is particularly important for those who cannot be vaccinated, such as newborn babies and people with weakened immune systems, because it shields them indirectly. However, the protection is fragile. When vaccination rates fall even slightly below the threshold, outbreaks can occur, as several countries have recently discovered.",
+   "qs": [
+    [
+     "Which of the following best expresses the main idea of the passage?",
+     [
+      "Measles is the most dangerous infectious disease.",
+      "Herd immunity can protect even people who cannot be vaccinated, but only while immunisation rates remain high.",
+      "Natural infection is a better way of gaining immunity than vaccination.",
+      "Newborn babies are immune to most diseases.",
+      "Outbreaks occur only in countries without vaccination programmes."
+     ],
+     "B",
+     "Parça sürü bağışıklığının savunmasızları dolaylı koruduğunu ve oranlar düşerse kırılgan hale geldiğini anlatır."
+    ],
+    [
+     "According to the passage, the proportion of immune people needed to stop a disease from spreading ------.",
+     [
+      "is the same for all infectious diseases",
+      "differs depending on how infectious the disease is",
+      "is lower for measles than for other diseases",
+      "can only be reached through natural infection",
+      "has never been reached in any country"
+     ],
+     "B",
+     "‘The threshold required varies according to how contagious the disease is’ cümlesi doğrudan söyler."
+    ],
+    [
+     "The word “shields” in the passage is closest in meaning to ------.",
+     [
+      "exposes",
+      "protects",
+      "informs",
+      "replaces",
+      "restricts"
+     ],
+     "B",
+     "shield = korumak, kalkan olmak."
+    ],
+    [
+     "It can be inferred from the passage that a small fall in vaccination rates ------.",
+     [
+      "has no effect on public health",
+      "may be enough to allow outbreaks to occur",
+      "is impossible to detect",
+      "affects only newborn babies",
+      "eliminates the need for further vaccination"
+     ],
+     "B",
+     "‘even slightly below the threshold, outbreaks can occur’ ifadesinden çıkarılır."
+    ]
+   ]
+  },
+  {
+   "id": "salt-hypertension",
+   "date": "2026-12-19",
+   "topic": "h",
+   "title": "Tuz ve yüksek tansiyon",
+   "text": "Hypertension is often called the “silent killer” because it rarely causes noticeable symptoms until serious damage has been done to the heart, kidneys or brain. Although genetics and age play a part, lifestyle factors are far more controllable, and excessive salt intake is among the most important of them. Sodium makes the body retain water, which increases the volume of blood and therefore the pressure against the artery walls. The World Health Organization recommends that adults consume less than five grams of salt a day, yet average intake in many countries is roughly double that amount. Most of this salt does not come from the salt shaker but from processed foods such as bread, cheese and ready meals, which is why public health experts urge manufacturers to reduce the sodium content of their products.",
+   "qs": [
+    [
+     "Why is hypertension called the “silent killer”?",
+     [
+      "Because it only affects elderly people",
+      "Because it usually produces no obvious symptoms until organs have been damaged",
+      "Because it cannot be treated",
+      "Because patients refuse to talk about it",
+      "Because it develops only during sleep"
+     ],
+     "B",
+     "‘rarely causes noticeable symptoms until serious damage has been done’."
+    ],
+    [
+     "According to the passage, sodium raises blood pressure by ------.",
+     [
+      "narrowing the veins directly",
+      "making the body retain water and so increasing blood volume",
+      "slowing down the heartbeat",
+      "destroying kidney cells",
+      "reducing the amount of blood in the body"
+     ],
+     "B",
+     "Sodyum suyu tutar, kan hacmi artar, damar duvarına basınç yükselir."
+    ],
+    [
+     "Which of the following is true according to the passage?",
+     [
+      "Genetic factors are easier to control than lifestyle factors.",
+      "Most dietary salt comes from processed foods rather than from the salt shaker.",
+      "The WHO advises adults to eat at least ten grams of salt a day.",
+      "Average salt intake is below the recommended level in many countries.",
+      "Bread and cheese contain no sodium."
+     ],
+     "B",
+     "‘Most of this salt does not come from the salt shaker but from processed foods’."
+    ],
+    [
+     "Public health experts urge manufacturers to cut sodium because ------.",
+     [
+      "people cannot easily control the salt that is already in the foods they buy",
+      "salt is more expensive than other ingredients",
+      "sodium makes processed foods taste bad",
+      "the WHO has banned salt in bread",
+      "consumers have stopped buying cheese"
+     ],
+     "A",
+     "Tuzun çoğu hazır gıdadan geldiği için bireyin kontrolü sınırlıdır; üreticiden talep bu yüzden yapılır."
+    ]
+   ]
+  },
+  {
+   "id": "placebo-effect",
+   "date": "2026-12-20",
+   "topic": "h",
+   "title": "Plasebo etkisi",
+   "text": "A placebo is an inactive substance, such as a sugar pill or a saline injection, that a patient believes to be a real treatment. Remarkably, many people who receive a placebo report genuine improvement, particularly in conditions involving pain, nausea or depression. This “placebo effect” does not mean that the symptoms were imaginary; brain scans show that expectation can trigger the release of natural painkillers such as endorphins. For this reason, new drugs are tested in randomised controlled trials in which neither the doctors nor the patients know who is receiving the real medicine. Only if the drug outperforms the placebo by a clear margin can it be considered effective. Some ethicists, however, argue that it is wrong to withhold proven treatment from patients in the control group.",
+   "qs": [
+    [
+     "What is the main point of the passage?",
+     [
+      "Placebos are more effective than real drugs.",
+      "The placebo effect is real and shapes how new drugs are tested, although testing raises ethical questions.",
+      "Doctors should prescribe sugar pills instead of medicine.",
+      "Pain is always imaginary.",
+      "Brain scans cannot show the effects of expectation."
+     ],
+     "B",
+     "Parça plasebo etkisini, ilaç deneylerine etkisini ve etik tartışmayı kapsar."
+    ],
+    [
+     "According to the passage, the placebo effect ------.",
+     [
+      "proves that patients are lying about their symptoms",
+      "is linked to measurable changes in the brain",
+      "occurs only in patients with depression",
+      "has no influence on pain",
+      "is stronger in randomised trials"
+     ],
+     "B",
+     "‘brain scans show that expectation can trigger the release of natural painkillers’."
+    ],
+    [
+     "Why are trials designed so that neither doctors nor patients know who receives the real medicine?",
+     [
+      "To save money on research",
+      "To prevent expectations from influencing the results",
+      "To make sure patients stay in the study",
+      "Because placebos are cheaper",
+      "Because doctors dislike writing prescriptions"
+     ],
+     "B",
+     "Çift kör desen, beklentinin sonucu etkilemesini önler."
+    ],
+    [
+     "The word “withhold” in the last sentence is closest in meaning to ------.",
+     [
+      "refuse to give",
+      "offer freely",
+      "pay for",
+      "explain clearly",
+      "invent"
+     ],
+     "A",
+     "withhold = esirgemek, vermemek."
+    ]
+   ]
+  }
+ ]
+}

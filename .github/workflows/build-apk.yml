@@ -1,0 +1,34 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["content/**", "**.md"]   # günlük paragraf eklemek APK'yı yeniden derletmez (uygulama içerikleri internetten alır)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: İçeriği denetle
+        run: node tools/validate.js
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - name: APK derle
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease
+      - name: APK'yı adlandır
+        run: cp android/app/build/outputs/apk/release/app-release.apk YokdilSaglik.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: YokdilSaglik-apk, path: YokdilSaglik.apk }
+      - name: "Son sürüm" yayınını güncelle (telefondan Releases sayfasından indir)
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --target "$GITHUB_SHA" --title "Son sürüm (APK)" --notes "Otomatik derlenen Android uygulaması. YokdilSaglik.apk dosyasını indirip kur."
+          gh release upload latest YokdilSaglik.apk --clobber

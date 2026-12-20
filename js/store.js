@@ -1,0 +1,58 @@
+/* Yerel veri deposu: her şey cihazdaki localStorage'ta tutulur (internet gerekmez). */
+(function () {
+  const KEY = "yokdil.v1";
+  const defaults = () => ({
+    v: 1,
+    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true },
+    cards: {},      // kelime kartları: {id: {b: kutu 0-6, due: zaman, n: tekrar, ok: doğru}}
+    custom: [],     // kullanıcının eklediği kelimeler (VOCAB ile aynı biçim)
+    qstat: {},      // soru istatistiği: {id: {n, ok, last}}
+    tstat: {},      // tür istatistiği: {type: {n, ok}}
+    wrong: [],      // yanlış yapılan, henüz doğrulanmamış soru kimlikleri
+    days: {},       // günlük etkinlik: {"2026-12-20": {cards, qs, ok, newc}}
+    exams: [],      // deneme sınavı geçmişi
+    intro: { date: "", n: 0 },
+    daily: [],      // internetten gelen günlük paragraflar (doğrulanmış)
+    seen: [],       // açılmış günlük paragraf kimlikleri
+    lastFetch: 0    // son başarılı güncelleme zamanı
+  });
+
+  let state = defaults();
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (raw && typeof raw === "object") merge(raw);
+  } catch (e) { /* bozuk veri: varsayılanlarla devam */ }
+
+  function merge(raw) {
+    const d = defaults();
+    state = Object.assign(d, raw);
+    state.settings = Object.assign(d.settings, raw.settings || {});
+    state.intro = Object.assign(d.intro, raw.intro || {});
+  }
+
+  const pad = (n) => String(n).padStart(2, "0");
+  function dayKey(date) {
+    const d = date || new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  const Store = {
+    get state() { return state; },
+    save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* kota dolu */ } },
+    dayKey,
+    today() { return dayKey(); },
+    day(key) {
+      const k = key || dayKey();
+      return state.days[k] || (state.days[k] = { cards: 0, qs: 0, ok: 0, newc: 0 });
+    },
+    exportJSON() { return JSON.stringify(state); },
+    importJSON(text) {
+      const raw = JSON.parse(text);
+      if (!raw || typeof raw !== "object" || !raw.settings || !raw.cards) throw new Error("Geçersiz yedek");
+      merge(raw);
+      Store.save();
+    },
+    reset() { state = defaults(); Store.save(); }
+  };
+  window.Store = Store;
+})();

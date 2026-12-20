@@ -12,6 +12,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(it.date || ""))) return err(it.id + ": date YYYY-AA-GG olmalı");
     if (!isStr(it.title, 1, 120)) return err(it.id + ": title 1-120 karakter olmalı");
     if (!isStr(it.text, 60, 2500)) return err(it.id + ": text 60-2500 karakter olmalı");
+    if (it.tr !== undefined && !isStr(it.tr, 40, 4000)) return err(it.id + ": tr (Türkçe çeviri) 40-4000 karakter olmalı");
     const topic = it.topic || "h";
     if (!TOPICS.includes(topic)) return err(it.id + ": topic geçersiz: " + topic);
     if (!Array.isArray(it.qs) || it.qs.length < 1 || it.qs.length > 6) return err(it.id + ": qs 1-6 soru içermeli");
@@ -26,7 +27,7 @@
       if (!isStr(q[3], 3, 700)) return err(tag + ": açıklama 3-700 karakter olmalı");
       qs.push([q[0], q[1].slice(), q[2], q[3]]);
     }
-    return { id: it.id, date: it.date, title: it.title.trim(), text: it.text.trim(), topic, qs };
+    return { id: it.id, date: it.date, title: it.title.trim(), text: it.text.trim(), tr: it.tr ? it.tr.trim() : "", topic, qs };
   }
 
   const api = { item, TOPICS };

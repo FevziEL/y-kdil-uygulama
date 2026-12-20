@@ -5,7 +5,7 @@
   const st = () => S.state;
   const DAY = 86400000;
   const INTERVALS = [0, 1, 2, 4, 8, 16, 32]; // kutuya göre gün
-  const APP_VERSION = "1.0.0";
+  const APP_VERSION = "1.1.0";
 
   /* ================= Yardımcılar ================= */
   const $ = (s, r) => (r || document).querySelector(s);
@@ -55,30 +55,40 @@
   }
 
   /* ================= Veri hazırlığı ================= */
-  const BASE_DECK = window.VOCAB.map((a) => ({ id: a[0], w: a[0], pos: a[1], tr: a[2], syn: a[3], ex: a[4], exTr: a[5], cat: a[6] }));
+  const PACKS = window.PACKS || [];
+  const TR_EXTRA = window.TR_EXTRA || {};
+  const toWord = (a, cat) => ({ id: a[0], w: a[0], pos: a[1], tr: a[2], syn: a[3] || "", ex: a[4] || "", exTr: a[5] || "", cat: cat || a[6], ant: a[7] || "" });
+  const BASE_DECK = [];
+  const BASE_IDS = new Set();
+  [window.VOCAB].concat(PACKS.map((p) => p.vocab || [])).forEach((list) => list.forEach((a) => {
+    const k = String(a[0]).toLowerCase();
+    if (!BASE_IDS.has(k)) { BASE_IDS.add(k); BASE_DECK.push(toWord(a)); }
+  }));
   function allWords() {
-    const c = st().custom.map((a) => ({ id: a[0], w: a[0], pos: a[1], tr: a[2], syn: a[3] || "", ex: a[4] || "", exTr: a[5] || "", cat: "u" }));
-    return BASE_DECK.concat(c);
+    return BASE_DECK.concat(st().custom.filter((a) => !BASE_IDS.has(String(a[0]).toLowerCase())).map((a) => toWord(a, "u")));
   }
   const wordMap = () => { const m = {}; allWords().forEach((w) => { m[w.id.toLowerCase()] = w; }); return m; };
 
   const QBYID = {};
   const SINGLES = [];
   const SETS = [];
-  Object.keys(window.QS_RAW).forEach((type) => {
-    window.QS_RAW[type].forEach((r, i) => {
-      const q = { id: type + (i + 1), type, q: r[0], o: r[1], a: LET.indexOf(r[2]), e: r[3], topic: r[4] || "h", tag: r[5] || "" };
-      QBYID[q.id] = q; SINGLES.push(q);
-    });
-  });
-  window.SETS_RAW.forEach((s) => {
-    const set = { id: s.id, type: s.type, topic: s.topic, title: s.title, text: s.text, qs: [] };
-    s.qs.forEach((r, i) => {
-      const q = { id: s.id + "." + (i + 1), type: s.type, q: r[0], o: r[1], a: LET.indexOf(r[2]), e: r[3], topic: s.topic, setId: s.id, passage: s.text, title: s.title, n: i + 1 };
+  const addSingle = (type, r, i, prefix) => {
+    const q = { id: prefix + type + (i + 1), type, q: r[0], o: r[1], a: LET.indexOf(r[2]), e: r[3], topic: r[4] || "h", tag: r[5] || "" };
+    QBYID[q.id] = q; SINGLES.push(q);
+  };
+  Object.keys(window.QS_RAW).forEach((type) => window.QS_RAW[type].forEach((r, i) => addSingle(type, r, i, "")));
+  PACKS.forEach((p) => Object.keys(p.q || {}).forEach((type) => p.q[type].forEach((r, i) => addSingle(type, r, i, p.id + "."))));
+  const addSet = (s0) => {
+    if (SETS.some((x) => x.id === s0.id)) return;
+    const set = { id: s0.id, type: s0.type, topic: s0.topic || "h", title: s0.title, text: s0.text, tr: s0.tr || TR_EXTRA[s0.id] || "", qs: [] };
+    s0.qs.forEach((r, i) => {
+      const q = { id: s0.id + "." + (i + 1), type: s0.type, q: r[0], o: r[1], a: LET.indexOf(r[2]), e: r[3], topic: set.topic, setId: s0.id, passage: s0.text, title: s0.title, n: i + 1 };
       QBYID[q.id] = q; set.qs.push(q);
     });
     SETS.push(set);
-  });
+  };
+  window.SETS_RAW.forEach(addSet);
+  PACKS.forEach((p) => (p.sets || []).forEach(addSet));
   const totalQ = () => Object.keys(QBYID).length;
 
   /* ================= Android köprüsü: uygulama güncellemesi ve hatırlatma ================= */
@@ -94,13 +104,15 @@
     if (fresh) parts.push(fresh + " yeni kart");
     parts.push("10 soru");
     const tp = todaysPassage();
-    return "Bugünkü çalışma: " + parts.join(", ") + "." + (tp ? " Günün paragrafı: " + tp.set.title + "." : "");
+    const wd = wordOfDay();
+    return "Bugünkü çalışma: " + parts.join(", ") + "." + (tp ? " Günün paragrafı: " + tp.set.title + "." : "") + " Günün kelimesi: " + wd.w + " — " + wd.tr.split(/[,;]/)[0] + ".";
   }
   function syncReminder() {
     const nb = NB(); if (!nb || !nb.setReminder) return;
     try {
       const s = st().settings, hm = String(s.remindTime || "20:00").split(":").map(Number);
       nb.setReminder(!!s.remind, hm[0] || 0, hm[1] || 0, reminderBody(), activityOf(S.today()) > 0 ? S.today() : "");
+      if (nb.setWidget) { const wd = wordOfDay(); nb.setWidget(wd.w, wd.tr.split(/[,;]/)[0], dueWords().length, Math.min(newSlotsToday(), allWords().filter((w) => !st().cards[w.id]).length)); }
     } catch (e) { /* köprü yoksa sessiz geç */ }
   }
   let syncTimer;
@@ -126,9 +138,9 @@
   function loadDaily() {
     for (let i = SETS.length - 1; i >= 0; i--) if (SETS[i].daily) SETS.splice(i, 1);
     Object.keys(QBYID).forEach((k) => { if (k.indexOf("d-") === 0) delete QBYID[k]; });
-    st().daily.forEach((d) => {
+    st().daily.filter((d) => d.date <= S.today()).forEach((d) => {   // gelecek tarihli paragraflar tarihi gelince görünür
       const id = "d-" + d.id;
-      const set = { id, type: "reading", topic: d.topic, title: d.title, text: d.text, date: d.date, daily: true, qs: [] };
+      const set = { id, type: "reading", topic: d.topic, title: d.title, text: d.text, tr: d.tr || TR_EXTRA[id] || "", date: d.date, daily: true, qs: [] };
       d.qs.forEach((r, i) => {
         const q = { id: id + "." + (i + 1), type: "reading", q: r[0], o: r[1], a: LET.indexOf(r[2]), e: r[3], topic: d.topic, setId: id, passage: d.text, title: d.title, n: i + 1 };
         QBYID[q.id] = q; set.qs.push(q);
@@ -141,7 +153,7 @@
     const list = dailySets();
     if (!list.length) return null;
     const exact = list.find((s) => s.date === S.today());
-    if (exact) return { set: exact, label: "Bugünün paragrafı" };
+    if (exact) return { set: exact, label: "Bugünün paragrafları" };
     const newest = list[0];
     if (newest.date < S.today() && !st().seen.includes(newest.id)) return { set: newest, label: "Yeni paragraf" };
     return { set: list[Math.floor(Date.now() / DAY) % list.length], label: "Arşivden bir paragraf" };
@@ -181,11 +193,14 @@
   loadDaily();
 
   /* ================= İstatistik kaydı ================= */
-  function recordAnswer(item, ok) {
+  function recordAnswer(item, ok, ms) {
     const s = st(), day = S.day();
     day.qs++; if (ok) day.ok++;
     const t = s.tstat[item.type] || (s.tstat[item.type] = { n: 0, ok: 0 });
     t.n++; if (ok) t.ok++;
+    if (ms > 0 && ms < 600000) { t.ms = (t.ms || 0) + ms; t.c = (t.c || 0) + 1; }
+    day.t = day.t || {}; day.t[item.type] = (day.t[item.type] || 0) + 1;
+    if (item.tag) { day.g = day.g || {}; day.g[item.tag] = (day.g[item.tag] || 0) + 1; }
     if (!item.ephemeral) {
       const q = s.qstat[item.id] || (s.qstat[item.id] = { n: 0, ok: 0, last: 0 });
       q.n++; if (ok) q.ok++; q.last = Date.now();
@@ -199,11 +214,30 @@
   }
 
   const activityOf = (key) => { const d = st().days[key]; return d ? d.cards + d.qs : 0; };
+  /* Seri: her 7 günde bir boş gün "joker" sayılır (seriyi bozmaz). */
   function streak() {
-    const d = new Date(); let n = 0;
-    if (!activityOf(S.dayKey(d))) d.setDate(d.getDate() - 1);
-    while (activityOf(S.dayKey(d)) > 0) { n++; d.setDate(d.getDate() - 1); }
+    const d = new Date(); let n = 0, lastGap = -99, i = 0;
+    if (!activityOf(S.dayKey(d))) { d.setDate(d.getDate() - 1); i = 1; }
+    for (let guard = 0; guard < 400; guard++, i++) {
+      if (activityOf(S.dayKey(d)) > 0) n++;
+      else {
+        const prev = new Date(d); prev.setDate(prev.getDate() - 1);
+        if (i - lastGap >= 7 && activityOf(S.dayKey(prev)) > 0) lastGap = i; else break;
+      }
+      d.setDate(d.getDate() - 1);
+    }
     return n;
+  }
+  function longestStreak() {
+    const keys = Object.keys(st().days).filter((k) => activityOf(k) > 0).sort();
+    let best = 0, cur = 0, prev = null;
+    keys.forEach((k) => { const dt = new Date(k + "T00:00:00"); cur = prev && Math.round((dt - prev) / DAY) === 1 ? cur + 1 : 1; prev = dt; best = Math.max(best, cur); });
+    return best;
+  }
+  function weekStats(off) {
+    let cards = 0, qs = 0, ok = 0, active = 0; const d = new Date(); d.setDate(d.getDate() - off);
+    for (let i = 0; i < 7; i++) { const x = st().days[S.dayKey(d)]; if (x && x.cards + x.qs > 0) { active++; cards += x.cards; qs += x.qs; ok += x.ok; } d.setDate(d.getDate() - 1); }
+    return { cards, qs, ok, active };
   }
 
   /* ================= Kelime kartları (aralıklı tekrar) ================= */
@@ -236,9 +270,10 @@
       s.intro.n++; day.newc++;
     }
     c.n++; day.cards++;
-    if (r === "again") { c.b = 0; c.due = now + 10 * 60000; }
+    const leech = (c.l || 0) >= 3 && c.b < 4;   // sık unutulan kart: aralıklar kısa tutulur
+    if (r === "again") { c.b = 0; c.due = now + 10 * 60000; if (c.n > 1) c.l = (c.l || 0) + 1; }
     else if (r === "hard") { c.b = Math.max(1, c.b); c.due = now + Math.max(1, Math.ceil(INTERVALS[c.b] / 2)) * DAY; }
-    else { c.ok++; c.b = Math.min(6, c.b + 1); c.due = now + INTERVALS[c.b] * DAY; }
+    else { c.ok++; c.b = Math.min(6, c.b + 1); c.due = now + (leech ? Math.min(INTERVALS[c.b], 2) : INTERVALS[c.b]) * DAY; if (c.b >= 4) c.l = 0; }
     S.save(); syncSoon();
   }
 
@@ -252,13 +287,16 @@
     for (const c of cands) if (map[c]) return map[c];
     return null;
   }
-  function hl(text) {
+  const STOP = new Set("that this with from have been were they their there would could about other these those into than then also such more most some when what will only over many much very both each even just like must said same make made does after before between through during while where whose being since until among within without should might still often because however which whom whether".split(" "));
+  function hl(text, unk) {
     const map = wordMap(); let out = "", last = 0, m;
     const re = /[A-Za-z][A-Za-z'-]*/g;
     while ((m = re.exec(text))) {
       out += esc(text.slice(last, m.index));
       const w = lookup(m[0], map);
-      out += w ? '<span class="vw" data-act="word" data-arg="' + esc(w.id) + '">' + esc(m[0]) + "</span>" : esc(m[0]);
+      if (w) out += '<span class="vw" data-act="word" data-arg="' + esc(w.id) + '">' + esc(m[0]) + "</span>";
+      else if (unk && m[0].length >= 4 && !m[0].includes("'") && !STOP.has(m[0].toLowerCase())) out += '<span class="uw" data-act="unk" data-arg="' + esc(m[0]) + '">' + esc(m[0]) + "</span>";
+      else out += esc(m[0]);
       last = m.index + m[0].length;
     }
     return out + esc(text.slice(last));
@@ -327,7 +365,7 @@
 
   function startQuiz(items, mode, label, limit) {
     if (!items.length) { toast("Bu seçimde soru yok"); return; }
-    Q = { mode, items, i: 0, ans: new Array(items.length).fill(null), label, start: Date.now(), limit: limit || 0, confirm: false };
+    Q = { mode, items, i: 0, ans: new Array(items.length).fill(null), spent: new Array(items.length).fill(0), shownAt: 0, label, start: Date.now(), limit: limit || 0, confirm: false };
     location.hash = "#/quiz";
   }
 
@@ -338,29 +376,68 @@
     "<h1>" + esc(title) + '</h1><div class="right">' + (right || "") + "</div></header>";
 
   /* ---- Ana sayfa ---- */
+  function wordOfDay() { const core = allWords().filter((w) => isCore(w.cat)); return core[Math.floor(Date.now() / DAY) % core.length]; }
+  function tagStats() {
+    const m = {};
+    SINGLES.forEach((q) => {
+      if (!q.tag) return;
+      const t = m[q.tag] || (m[q.tag] = { n: 0, ok: 0, tot: 0 }), qs = st().qstat[q.id];
+      t.tot++; if (qs) { t.n += qs.n; t.ok += qs.ok; }
+    });
+    return m;
+  }
+  function examPlan() {
+    const ed = st().settings.examDate;
+    if (!ed) return null;
+    const days = Math.round((new Date(ed + "T00:00:00") - new Date(new Date().toDateString())) / DAY);
+    if (isNaN(days) || days < 0) return null;
+    const unseenW = allWords().filter((w) => !st().cards[w.id]).length;
+    const unseenQ = Object.keys(QBYID).filter((k) => !st().qstat[k]).length;
+    const newPerDay = Math.max(5, Math.min(40, Math.ceil(unseenW / Math.max(1, days - 7))));   // son hafta yalnızca tekrar
+    const qPerDay = Math.max(10, Math.min(60, Math.ceil(unseenQ / Math.max(1, days - 3))));
+    return { days, unseenW, unseenQ, newPerDay, qPerDay, goal: newPerDay * 2 + qPerDay };
+  }
+  function todayPlan() {
+    const s = st(), day = s.days[S.today()] || {}, dt = day.t || {}, dg = day.g || {};
+    const due = dueWords().length, newAvail = Math.min(newSlotsToday(), allWords().filter((w) => !s.cards[w.id]).length);
+    const tasks = [{ ico: "🔤", t: "Kelime kartları", sub: due + " tekrar · " + newAvail + " yeni", act: "go", arg: "study", done: due === 0 && newAvail === 0 && (day.cards || 0) > 0 }];
+    const ts = tagStats(), tags = Object.keys(ts).filter((k) => window.GRAMMAR.some((g) => g.id === k));
+    const wk = tags.filter((k) => ts[k].n >= 4 && ts[k].ok / ts[k].n < 0.8).sort((a, b) => ts[a].ok / ts[a].n - ts[b].ok / ts[b].n)[0]
+      || tags.slice().sort((a, b) => ts[a].n - ts[b].n)[0];
+    if (wk) { const g = window.GRAMMAR.find((x) => x.id === wk); tasks.push({ ico: "📘", t: "Dil bilgisi: " + g.title, sub: ts[wk].n ? "%" + pct(ts[wk].ok, ts[wk].n) + " başarı · 8 soru" : "henüz çözülmedi · 8 soru", act: "startTag", arg: wk, done: (dg[wk] || 0) >= 8 }); }
+    const types = Object.keys(window.QTYPES).filter((t) => t !== "grammar");
+    const wt = types.filter((t) => s.tstat[t] && s.tstat[t].n >= 5 && s.tstat[t].ok / s.tstat[t].n < 0.75).sort((a, b) => s.tstat[a].ok / s.tstat[a].n - s.tstat[b].ok / s.tstat[b].n)[0]
+      || types.slice().sort((a, b) => ((s.tstat[a] || {}).n || 0) - ((s.tstat[b] || {}).n || 0))[0];
+    if (wt) tasks.push({ ico: "🎯", t: window.QTYPES[wt].name + " soruları", sub: s.tstat[wt] && s.tstat[wt].n ? "%" + pct(s.tstat[wt].ok, s.tstat[wt].n) + " başarı · 8 soru" : "henüz çözülmedi · 8 soru", act: "practiceType", arg: wt, done: (dt[wt] || 0) >= 8 });
+    const tp = todaysPassage();
+    if (tp) tasks.push({ ico: "📖", t: "Okuma: " + tp.set.title, sub: tp.label, act: "open", arg: tp.set.id, done: !!day.read });
+    if (s.wrong.length) tasks.push({ ico: "♻️", t: "Yanlışlarını tekrar et", sub: s.wrong.length + " soru", act: "startWrong", arg: "", done: false });
+    return tasks;
+  }
   VIEWS.home = {
     tab: "home",
     render() {
       const s = st(), key = S.today(), act = activityOf(key), goal = s.settings.goal;
-      const due = dueWords().length, slots = newSlotsToday();
-      const newAvail = Math.min(slots, allWords().filter((w) => !s.cards[w.id]).length);
-      const core = allWords().filter((w) => isCore(w.cat));
-      const dayNo = Math.floor(Date.now() / DAY);
-      const wod = core[dayNo % core.length];
+      const wod = wordOfDay(), plan = examPlan(), wk = weekStats(0);
       const R = 34, C = 2 * Math.PI * R, prog = Math.min(1, act / goal);
-      const weak = Object.keys(s.tstat).filter((t) => window.QTYPES[t] && s.tstat[t].n >= 5).map((t) => ({ t, acc: pct(s.tstat[t].ok, s.tstat[t].n) })).sort((a, b) => a.acc - b.acc)[0];
+      const due = dueWords().length, newAvail = Math.min(newSlotsToday(), allWords().filter((w) => !s.cards[w.id]).length);
+      const todays = dailySets().filter((x) => x.date === key);
       return headerBar("YÖKDİL Sağlık", false,
         '<button class="icon" data-act="go" data-arg="stats" aria-label="İstatistik">📊</button><button class="icon" data-act="go" data-arg="settings" aria-label="Ayarlar">⚙️</button>') +
         '<section class="card hero"><svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="' + R + '" class="ring-bg"/><circle cx="40" cy="40" r="' + R + '" class="ring-fg" stroke-dasharray="' + (C * prog).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" class="ring-t">' + Math.min(100, pct(act, goal)) + "%</text></svg>" +
-        '<div><div class="hero-t">Bugün ' + act + " / " + goal + '</div><div class="muted">Kart + soru sayısı</div><div class="streak">🔥 ' + streak() + " günlük seri</div></div></section>" +
+        '<div><div class="hero-t">Bugün ' + act + " / " + goal + '</div><div class="muted">Kart + soru · bu hafta ' + wk.active + '/7 gün</div><div class="streak">🔥 ' + streak() + " günlük seri</div></div></section>" +
+        (plan ? '<section class="card"><b>📅 ' + (plan.days === 0 ? "Sınav bugün!" : "Sınava " + plan.days + " gün kaldı") + '</b><div class="muted">' + plan.unseenW + " yeni kelime ve " + plan.unseenQ + " yeni soru kaldı. Önerilen: günde <b>" + plan.newPerDay + "</b> yeni kart + <b>" + plan.qPerDay + "</b> soru (son hafta yalnızca tekrar).</div>" +
+          (s.settings.newPerDay !== plan.newPerDay || s.settings.goal !== plan.goal ? '<button class="btn small" data-act="applyPlan">Planı uygula</button>' : '<div class="muted">✔ Plan uygulanıyor.</div>') + "</section>"
+          : '<button class="card row" data-act="go" data-arg="settings"><div><b>📅 Sınav tarihini gir</b><div class="muted">Günlük kart ve soru hedefini sana göre hesaplayayım.</div></div><span class="chev">›</span></button>') +
+        '<section class="card"><h3 style="margin-top:0">Bugünün planı</h3><ul class="plan">' + todayPlan().map((t) =>
+          '<li class="' + (t.done ? "done" : "") + '"><button data-act="' + t.act + '" data-arg="' + esc(t.arg) + '"><span class="chk">' + (t.done ? "✓" : "") + "</span><div><b>" + t.ico + " " + esc(t.t) + '</b><div class="muted">' + esc(t.sub) + "</div></div></button></li>").join("") + "</ul></section>" +
+        (todays.length ? '<section class="card"><h3 style="margin-top:0">📖 Bugünün ' + todays.length + ' okuması</h3><ul class="plan">' + todays.map((x) => '<li><button data-act="open" data-arg="' + x.id + '"><span class="chk">' + (st().seen.includes(x.id) ? "✓" : "") + "</span><div><b>" + esc(x.title) + '</b><div class="muted">' + x.qs.length + " soru · " + esc(catName(x.topic)) + "</div></div></button></li>").join("") + "</ul></section>" : "") +
         '<section class="grid2">' +
         '<button class="card tile" data-act="go" data-arg="study"><span class="tile-ico">🔤</span><b>Kelime çalış</b><span class="muted">' + due + " tekrar · " + newAvail + " yeni</span></button>" +
         '<button class="card tile" data-act="quick"><span class="tile-ico">✅</span><b>Hızlı soru çöz</b><span class="muted">10 karışık soru</span></button>' +
-        '<button class="card tile" data-act="go" data-arg="exam"><span class="tile-ico">⏳</span><b>Deneme sınavı</b><span class="muted">Süreli mini sınav</span></button>' +
+        '<button class="card tile" data-act="go" data-arg="exam"><span class="tile-ico">⏳</span><b>Deneme sınavı</b><span class="muted">20 / 40 / 80 soru</span></button>' +
         '<button class="card tile" data-act="startWrong"><span class="tile-ico">♻️</span><b>Yanlışlarım</b><span class="muted">' + s.wrong.length + " soru</span></button>" +
         "</section>" +
-        (weak && weak.acc < 70 ? '<section class="card"><div class="muted">Zayıf noktan</div><b>' + esc(window.QTYPES[weak.t].name) + "</b> · %" + weak.acc + ' doğru<br><button class="btn small" data-act="practiceType" data-arg="' + weak.t + '">Bu türden çalış</button></section>' : "") +
-        (() => { const tp = todaysPassage(); return tp ? '<button class="card row" data-act="open" data-arg="' + tp.set.id + '"><div><div class="muted">' + tp.label + '</div><b>' + esc(tp.set.title) + '</b><div class="muted">' + tp.set.qs.length + ' soru' + (st().seen.includes(tp.set.id) ? '' : ' · Yeni') + '</div></div><span class="chev">›</span></button>' : ''; })() +
         '<section class="card wod"><div class="muted">Günün kelimesi</div><div class="wod-w">' + esc(wod.w) + ' <button class="icon" data-act="speak" data-arg="' + esc(wod.w) + '" aria-label="Dinle">🔊</button></div><div class="muted">' + esc(wod.pos) + "</div><div>" + esc(wod.tr) + '</div><div class="ex">' + esc(wod.ex) + "</div></section>" +
         '<p class="foot">Sağlık dışı konular: %' + s.settings.otherRatio + " · Ayarlardan değiştirebilirsin.</p>";
     }
@@ -385,12 +462,27 @@
   };
 
   /* ---- Kart çalışma ---- */
+  const reEsc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function blankSentence(w) {
+    if (!w.ex) return null;
+    const re = new RegExp("\\b" + reEsc(w.w) + "\\w{0,4}\\b", "i");
+    return re.test(w.ex) ? w.ex.replace(re, "______") : null;
+  }
+  function cardDir(w) {
+    let d = st().settings.cardDir || "en";
+    if (d === "mix") { const m = STUDY.dirs || (STUDY.dirs = {}); d = m[w.id] || (m[w.id] = ["en", "tr", "ctx"][Math.floor(Math.random() * 3)]); }
+    return d === "ctx" && !blankSentence(w) ? "en" : d;
+  }
+  function hintFor(w, leech, typing) {
+    if (leech) return '<div class="hint">İpucu: ' + esc(w.w[0]) + " " + "_ ".repeat(Math.max(0, w.w.length - 1)) + "(" + w.w.length + " harf)" + (w.syn ? " · ≈ " + esc(w.syn) : "") + "</div>";
+    return typing ? '<div class="hint">(' + w.w.length + " harf)</div>" : "";
+  }
   VIEWS.study = {
     tab: "vocab", full: true,
     render() {
       if (!STUDY) {
         const queue = dueWords().slice(0, 60).concat(pickNewWords(newSlotsToday()));
-        STUDY = { queue, i: 0, flip: false, total: queue.length, again: 0, good: 0, hard: 0 };
+        STUDY = { queue, i: 0, flip: false, total: queue.length, again: 0, good: 0, hard: 0, dirs: {}, typed: null };
       }
       const S_ = STUDY;
       if (S_.i >= S_.queue.length) {
@@ -402,18 +494,28 @@
           '<button class="btn" data-act="go" data-arg="vocab">Kelime sayfası</button> <button class="btn ghost" data-act="quick">Soru çöz</button></section>';
       }
       const w = S_.queue[S_.i], c = st().cards[w.id];
-      const tag = !c ? '<span class="pill new">Yeni</span>' : '<span class="pill">Kutu ' + c.b + "</span>";
-      const front = '<div class="fc-w">' + esc(w.w) + '</div><div class="muted">' + esc(w.pos) + "</div>";
-      const back = '<div class="fc-tr">' + esc(w.tr) + "</div>" +
-        (w.syn ? '<div class="fc-syn">≈ ' + esc(w.syn) + "</div>" : "") +
-        (w.ex ? '<div class="ex">' + hl(w.ex) + "</div>" + (w.exTr ? '<div class="ex-tr">' + esc(w.exTr) + "</div>" : "") : "");
+      const leech = !!c && (c.l || 0) >= 3, dir = cardDir(w), typing = !!st().settings.cardType && dir !== "en";
+      const pill = (!c ? '<span class="pill new">Yeni</span>' : '<span class="pill">Kutu ' + c.b + "</span>") + (leech ? ' <span class="pill bad">Zor kart</span>' : "");
+      let front;
+      if (dir === "tr") front = '<div class="fc-tr">' + esc(w.tr) + '</div><div class="muted">' + esc(w.pos) + "</div>" + (S_.flip ? "" : hintFor(w, leech, typing));
+      else if (dir === "ctx") front = '<div class="ex big">' + esc(blankSentence(w)) + "</div>" + (w.exTr ? '<div class="ex-tr">' + esc(w.exTr) + "</div>" : "") + (S_.flip ? "" : hintFor(w, leech, typing));
+      else front = '<div class="fc-w">' + esc(w.w) + '</div><div class="muted">' + esc(w.pos) + "</div>" + (leech && w.ex && !S_.flip ? '<div class="ex">' + esc(w.ex) + "</div>" : "");
+      const typedOk = S_.typed != null && S_.typed !== "" && S_.typed.toLowerCase() === w.w.toLowerCase();
+      const typedBad = S_.typed != null && S_.typed !== "" && !typedOk;
+      const back = (dir !== "en" ? '<div class="fc-w">' + esc(w.w) + '</div><div class="muted">' + esc(w.pos) + "</div>" : "") +
+        (dir !== "tr" ? '<div class="fc-tr">' + esc(w.tr) + "</div>" : "") +
+        (S_.typed ? '<div class="' + (typedOk ? "pill new" : "pill bad") + '">' + (typedOk ? "✔ Doğru yazdın" : "✖ Yazdığın: " + esc(S_.typed)) + "</div>" : "") +
+        (w.syn ? '<div class="fc-syn">≈ ' + esc(w.syn) + "</div>" : "") + (w.ant ? '<div class="fc-syn">≠ ' + esc(w.ant) + "</div>" : "") +
+        (w.ex ? '<div class="ex">' + hl(w.ex) + "</div>" + (w.exTr && dir !== "ctx" ? '<div class="ex-tr">' + esc(w.exTr) + "</div>" : "") : "");
+      const showSpeak = dir === "en" || S_.flip;
       return headerBar("Kart " + (S_.i + 1) + "/" + S_.queue.length, true, '<span class="pill">' + esc(catName(w.cat)) + "</span>") +
         '<div class="progress"><i style="width:' + pct(S_.i, S_.queue.length) + '%"></i></div>' +
-        '<section class="card flash" data-act="flip">' + tag + '<button class="icon spk" data-act="speak" data-arg="' + esc(w.w) + '" aria-label="Dinle">🔊</button>' + front +
-        (S_.flip ? '<hr class="sep">' + back : '<div class="tap">Cevabı görmek için dokun</div>') + "</section>" +
+        '<section class="card flash"' + (typing && !S_.flip ? "" : ' data-act="flip"') + ">" + pill + (showSpeak ? '<button class="icon spk" data-act="speak" data-arg="' + esc(w.w) + '" aria-label="Dinle">🔊</button>' : "") + front +
+        (S_.flip ? '<hr class="sep">' + back : (typing ? "" : '<div class="tap">Cevabı görmek için dokun</div>')) + "</section>" +
         (S_.flip
-          ? '<div class="rate"><button class="btn bad" data-act="rate" data-arg="again">Bilmiyorum</button><button class="btn mid" data-act="rate" data-arg="hard">Zor</button><button class="btn good" data-act="rate" data-arg="good">Biliyorum</button></div>'
-          : '<button class="btn big" data-act="flip">Cevabı göster</button>');
+          ? '<div class="rate"><button class="btn bad' + (typedBad ? " suggest" : "") + '" data-act="rate" data-arg="again">Bilmiyorum</button><button class="btn mid" data-act="rate" data-arg="hard">Zor</button><button class="btn good' + (typedOk ? " suggest" : "") + '" data-act="rate" data-arg="good">Biliyorum</button></div>'
+          : (typing ? '<input id="typed" class="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="İngilizcesini yaz"><button class="btn big" data-act="flip">Kontrol et</button>'
+                    : '<button class="btn big" data-act="flip">Cevabı göster</button>'));
     }
   };
 
@@ -428,12 +530,13 @@
         if (f.cat === "other" && (isCore(w.cat))) return false;
         if (f.cat === "u" && w.cat !== "u") return false;
         if (f.cat === "learn" && cardState(w) === "new") return false;
+        if (f.cat === "leech" && !((st().cards[w.id] || {}).l >= 3)) return false;
         return !q || w.w.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q);
       });
       const chip = (id, name) => '<button class="chip' + (f.cat === id ? " on" : "") + '" data-act="wfilter" data-arg="' + id + '">' + name + "</button>";
       return headerBar("Kelime listesi", true) +
         '<input class="search" id="wsearch" type="search" placeholder="Ara: kelime veya anlam" value="' + esc(f.q) + '" data-bind="wq" autocomplete="off">' +
-        '<div class="chips">' + chip("all", "Tümü") + chip("core", "Sağlık/Akademik") + chip("other", "Diğer konular") + chip("learn", "Çalıştıklarım") + chip("u", "Kendi kelimelerim") + "</div>" +
+        '<div class="chips">' + chip("all", "Tümü") + chip("core", "Sağlık/Akademik") + chip("other", "Diğer konular") + chip("learn", "Çalıştıklarım") + chip("leech", "Zor kartlar") + chip("u", "Kendi kelimelerim") + "</div>" +
         '<details class="card"><summary>➕ Kendi kelimeni ekle</summary><form id="addw" class="form"><input name="w" placeholder="İngilizce kelime" required><input name="tr" placeholder="Türkçe anlamı" required><input name="ex" placeholder="Örnek cümle (isteğe bağlı)"><button class="btn" type="submit">Ekle</button></form></details>' +
         '<div class="muted pad">' + list.length + " kelime</div>" +
         '<ul class="list">' + list.slice(0, 400).map((w) => {
@@ -468,9 +571,9 @@
     tab: "practice",
     render() {
       const last = st().exams.slice(-3).reverse();
-      const mk = (n) => '<button class="btn big" data-act="startExam" data-arg="' + n + '">' + n + " soru · " + Math.round((n * 135) / 60) + " dk</button>";
+      const mk = (n, label) => '<button class="btn big" data-act="startExam" data-arg="' + n + '">' + (label ? label + " · " : "") + n + " soru · " + Math.round((n * 135) / 60) + " dk</button>";
       return headerBar("Deneme sınavı", true) +
-        '<section class="card"><p>Gerçek sınavdaki gibi: yanıt ver, süreyi yönet. Açıklamalar sınav bitince görünür. Soru başına ortalama <b>2 dk 15 sn</b> ayrılır.</p>' + mk(20) + mk(40) + "</section>" +
+        '<section class="card"><p>Gerçek sınavdaki gibi: yanıt ver, süreyi yönet. Açıklamalar sınav bitince görünür. Soru başına ortalama <b>2 dk 15 sn</b> ayrılır.</p>' + mk(20) + mk(40) + (totalQ() >= 120 ? mk(80, "Tam deneme") + '<p class="muted">Tam deneme: 80 soru, 180 dk. Soru türü dağılımı gerçek sınava yaklaşık benzer olacak şekilde ayarlanmıştır; resmî dağılım değildir.</p>' : "") + "</section>" +
         (last.length ? '<section class="card"><h3>Son denemeler</h3><ul class="plain">' + last.map((e) => "<li>" + new Date(e.ts).toLocaleDateString("tr-TR") + " — <b>" + e.correct + "/" + e.total + "</b> (%" + pct(e.correct, e.total) + ") · " + Math.round(e.secs / 60) + " dk</li>").join("") + "</ul></section>" : "");
     }
   };
@@ -482,10 +585,11 @@
       if (!Q) { location.hash = "#/practice"; return ""; }
       const it = Q.items[Q.i], exam = Q.mode === "exam";
       const sel = Q.ans[Q.i], answered = sel !== null;
+      if (!Q.shownAt && (exam || !answered)) Q.shownAt = Date.now();
       const typeName = it.type === "vq" ? "Kelime testi" : window.QTYPES[it.type].name;
       let passage = "";
       if (it.passage) {
-        let html = hl(it.passage);
+        let html = hl(it.passage, true);
         if (it.type === "cloze") html = html.replace("(" + it.n + ") ------", "<mark>(" + it.n + ") ------</mark>");
         passage = '<details class="card passage" open><summary>' + esc(it.title || "Metin") + "</summary><p>" + html + "</p></details>";
       }
@@ -499,7 +603,7 @@
       let fb = "";
       if (!exam && answered) {
         const ok = sel === it.a;
-        fb = '<div class="fb ' + (ok ? "ok" : "no") + '"><b>' + (ok ? "Doğru ✔" : "Yanlış ✖ — doğru cevap " + LET[it.a]) + "</b><p>" + esc(it.e) + "</p></div>" +
+        fb = '<div class="fb ' + (ok ? "ok" : "no") + '"><b>' + (ok ? "Doğru ✔" : "Yanlış ✖ — doğru cevap " + LET[it.a]) + "</b><p>" + esc(it.e) + "</p>" + reportBtn(it) + "</div>" +
           '<button class="btn big" data-act="next">' + (Q.i + 1 >= Q.items.length ? "Sonucu gör" : "Sonraki") + "</button>";
       }
       let nav = "";
@@ -518,6 +622,8 @@
     after() { if (Q && Q.mode === "exam") startTimer(); const f = $(".fb"); if (f) f.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   };
 
+  const reportBtn = (it) => it.ephemeral ? "" : '<button class="btn small ghost" data-act="report" data-arg="' + esc(it.id) + '">🚩 Hata bildir</button>';
+  function touchQ() { if (Q && Q.shownAt) { Q.spent[Q.i] = (Q.spent[Q.i] || 0) + Date.now() - Q.shownAt; Q.shownAt = 0; } }
   const remaining = () => Math.max(0, Q.limit - Math.floor((Date.now() - Q.start) / 1000));
   const fmtTime = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   function startTimer() {
@@ -532,6 +638,7 @@
   function finishQuiz() {
     clearInterval(timer);
     if (!Q) return;
+    touchQ();
     const exam = Q.mode === "exam";
     const secs = Math.round((Date.now() - Q.start) / 1000);
     let correct = 0;
@@ -539,9 +646,9 @@
     Q.items.forEach((it, i) => {
       const a = Q.ans[i], ok = a === it.a;
       if (ok) correct++;
-      const t = byType[it.type] || (byType[it.type] = { n: 0, ok: 0 });
-      t.n++; if (ok) t.ok++;
-      if (exam) { if (a !== null) recordAnswer(it, ok); else if (!it.ephemeral && !st().wrong.includes(it.id)) { st().wrong.push(it.id); S.save(); } }
+      const t = byType[it.type] || (byType[it.type] = { n: 0, ok: 0, ms: 0 });
+      t.n++; if (ok) t.ok++; t.ms += Q.spent[i] || 0;
+      if (exam) { if (a !== null) recordAnswer(it, ok, Q.spent[i]); else if (!it.ephemeral && !st().wrong.includes(it.id)) { st().wrong.push(it.id); S.save(); } }
     });
     LAST = { mode: Q.mode, label: Q.label, items: Q.items, ans: Q.ans, correct, total: Q.items.length, secs, byType };
     if (exam) { st().exams.push({ ts: Date.now(), total: LAST.total, correct, secs }); S.save(); }
@@ -556,15 +663,15 @@
       if (!LAST) { location.hash = "#/practice"; return ""; }
       const L = LAST, p = pct(L.correct, L.total);
       const emoji = p >= 80 ? "🏆" : p >= 60 ? "👍" : "💪";
-      const types = Object.keys(L.byType).map((t) => "<li><span>" + esc(t === "vq" ? "Kelime testi" : window.QTYPES[t].name) + "</span><b>" + L.byType[t].ok + "/" + L.byType[t].n + "</b></li>").join("");
+      const types = Object.keys(L.byType).map((t) => "<li><span>" + esc(t === "vq" ? "Kelime testi" : window.QTYPES[t].name) + "</span><b>" + L.byType[t].ok + "/" + L.byType[t].n + (L.byType[t].ms ? ' <span class="muted">· ort. ' + Math.round(L.byType[t].ms / L.byType[t].n / 1000) + " sn</span>" : "") + "</b></li>").join("");
       const review = L.items.map((it, i) => {
         const a = L.ans[i], ok = a === it.a;
         if (ok) return "";
         return '<details class="card rev"><summary>' + (i + 1) + ". " + esc(it.q.length > 90 ? it.q.slice(0, 90) + "…" : it.q) + '</summary><div class="stem">' + esc(it.q) + "</div>" +
-          "<p>Senin cevabın: <b>" + (a === null ? "boş" : LET[a] + ") " + esc(it.o[a])) + "</b></p><p>Doğru cevap: <b>" + LET[it.a] + ") " + esc(it.o[it.a]) + "</b></p><p class=\"muted\">" + esc(it.e) + "</p></details>";
+          "<p>Senin cevabın: <b>" + (a === null ? "boş" : LET[a] + ") " + esc(it.o[a])) + "</b></p><p>Doğru cevap: <b>" + LET[it.a] + ") " + esc(it.o[it.a]) + "</b></p><p class=\"muted\">" + esc(it.e) + "</p>" + reportBtn(it) + "</details>";
       }).join("");
       return headerBar("Sonuç") +
-        '<section class="card center"><div class="big-emoji">' + emoji + '</div><h2>' + L.correct + " / " + L.total + ' doğru</h2><div class="muted">%' + p + " · " + Math.max(1, Math.round(L.secs / 60)) + ' dk</div><ul class="plain split">' + types + "</ul></section>" +
+        '<section class="card center"><div class="big-emoji">' + emoji + '</div><h2>' + L.correct + " / " + L.total + ' doğru</h2><div class="muted">%' + p + " · " + Math.max(1, Math.round(L.secs / 60)) + ' dk · soru başına ort. ' + Math.round(L.secs / L.total) + ' sn (sınavda ≈135 sn)</div><ul class="plain split">' + types + "</ul></section>" +
         (review ? "<h3 class=\"pad\">Yanlışların</h3>" + review : '<p class="center muted">Hiç yanlışın yok. Harika!</p>') +
         '<div class="rate"><button class="btn" data-act="go" data-arg="practice">Yeni set</button><button class="btn ghost" data-act="go" data-arg="">Ana sayfa</button></div>';
     }
@@ -580,22 +687,29 @@
         return '<button class="card row" data-act="open" data-arg="' + s.id + '"><div><b>' + esc(s.title) + (isNew ? ' <span class="pill new">Yeni</span>' : '') + '</b><div class="muted">' + (s.date ? s.date + " · " : "") + s.qs.length + " soru · " + esc(catName(s.topic)) + (done.length ? " · " + ok + "/" + s.qs.length + " doğru" : "") + '</div></div><span class="chev">›</span></button>';
       };
       return headerBar("Okuma") +
-        '<p class="muted pad">Metindeki altı çizili kelimelere dokun: anlamını gör, kartlara ekle.</p>' +
+        '<p class="muted pad">Metindeki altı çizili kelimelere dokun: anlamını gör, kartlara ekle. Günlük paragraflar internetten gelir.</p>' +
         (dailySets().length ? "<h3 class=\"pad\">Günlük paragraflar</h3>" + dailySets().map((s) => row(s, !st().seen.includes(s.id))).join("") : "") +
         "<h3 class=\"pad\">Okuma parçaları</h3>" + SETS.filter((s) => s.type === "reading" && !s.daily).map(row).join("") +
         "<h3 class=\"pad\">Cloze metinleri</h3>" + SETS.filter((s) => s.type === "cloze").map(row).join("");
     }
   };
+  let readStart = null;
   VIEWS.reading = {
     tab: "read",
     render(arg) {
       const s = SETS.find((x) => x.id === arg);
       if (!s) { location.hash = "#/read"; return ""; }
-      if (!st().seen.includes(s.id)) { st().seen.push(s.id); S.save(); }
+      if (!st().seen.includes(s.id)) st().seen.push(s.id);
+      S.day().read = true; S.save();
+      readStart = { id: s.id, t: Date.now() };
+      const last = st().reads[s.id];
       return headerBar(s.title, true) +
-        '<section class="card article"><div class="badges"><span class="pill">' + esc(window.QTYPES[s.type].name) + '</span><span class="pill">' + esc(catName(s.topic)) + '</span></div><p>' + hl(s.text) + "</p>" +
-        '<button class="btn ghost small" data-act="speakSet" data-arg="' + s.id + '">🔊 Metni dinle</button></section>' +
-        '<button class="btn big" data-act="startSet" data-arg="' + s.id + '">Soruları çöz (' + s.qs.length + ")</button>";
+        '<section class="card article"><div class="badges"><span class="pill">' + esc(window.QTYPES[s.type].name) + '</span><span class="pill">' + esc(catName(s.topic)) + "</span>" + (s.date ? '<span class="pill">' + esc(s.date) + "</span>" : "") + '</div><p>' + hl(s.text, true) + "</p>" +
+        '<button class="btn ghost small" data-act="speakSet" data-arg="' + s.id + '">🔊 Metni dinle</button>' +
+        (last ? '<div class="muted">Son okuma hızın ≈ ' + last.wpm + " kelime/dk</div>" : "") + "</section>" +
+        (s.tr ? '<details class="card tr"><summary>🇹🇷 Türkçe çeviriyi göster</summary><p>' + esc(s.tr) + "</p></details>" : "") +
+        '<button class="btn big" data-act="startSet" data-arg="' + s.id + '">Soruları çöz (' + s.qs.length + ")</button>" +
+        '<p class="foot">Altı çizili kelimelere dokun: tanıdık olanların anlamı çıkar, tanımadıklarını kartlara ekleyebilirsin.</p>';
     }
   };
 
@@ -624,6 +738,15 @@
   };
 
   /* ---- İstatistik ---- */
+  function badges() {
+    const s = st(), ws = allWords(), master = ws.filter((w) => cardState(w) === "master").length;
+    const tot = Object.values(s.tstat).reduce((a, t) => a + t.n, 0), best = Math.max(longestStreak(), streak());
+    const B = (ico, name, val, goal) => ({ ico, name, ok: val >= goal, prog: Math.min(val, goal) + "/" + goal });
+    return [B("🔥", "3 gün seri", best, 3), B("🔥", "7 gün seri", best, 7), B("🔥", "30 gün seri", best, 30),
+      B("📚", "50 kelime pekişti", master, 50), B("📚", "250 kelime pekişti", master, 250), B("📚", "500 kelime pekişti", master, 500),
+      B("✅", "100 soru", tot, 100), B("✅", "500 soru", tot, 500), B("✅", "2000 soru", tot, 2000),
+      B("⏳", "İlk deneme", s.exams.length, 1), B("🏆", "5 deneme", s.exams.length, 5), B("📖", "10 paragraf", s.seen.length, 10)];
+  }
   VIEWS.stats = {
     tab: "home",
     render() {
@@ -637,33 +760,64 @@
         const ts = s.tstat[t]; if (!ts || !ts.n) return "";
         return '<div class="bar-row"><span>' + esc(window.QTYPES[t].name) + '</span><div class="meter"><i style="width:' + pct(ts.ok, ts.n) + '%"></i></div><b>%' + pct(ts.ok, ts.n) + "</b></div>";
       }).join("");
+      const times = Object.keys(window.QTYPES).filter((t) => s.tstat[t] && s.tstat[t].c >= 3).map((t) => {
+        const avg = Math.round(s.tstat[t].ms / s.tstat[t].c / 1000);
+        return '<div class="bar-row"><span>' + esc(window.QTYPES[t].name) + '</span><div class="meter"><i style="width:' + Math.min(100, pct(avg, 180)) + '%;background:' + (avg > 135 ? "var(--bad)" : "var(--pri)") + '"></i></div><b>' + avg + " sn</b></div>";
+      }).join("");
+      const ts = tagStats();
+      const topics = window.GRAMMAR.map((g) => ({ g, t: ts[g.id] || { n: 0, ok: 0 } })).sort((a, b) => (a.t.n ? a.t.ok / a.t.n : 2) - (b.t.n ? b.t.ok / b.t.n : 2)).map((x) =>
+        '<button class="bar-row" style="width:100%;background:none;border:0;padding:4px 0;text-align:left" data-act="startTag" data-arg="' + x.g.id + '"><span>' + x.g.icon + " " + esc(x.g.title.replace(/ \(.*\)/, "")) + '</span><div class="meter"><i style="width:' + (x.t.n ? pct(x.t.ok, x.t.n) : 0) + '%"></i></div><b>' + (x.t.n ? "%" + pct(x.t.ok, x.t.n) : "–") + "</b></button>").join("");
+      const w0 = weekStats(0), w1 = weekStats(7);
+      const cmp = (label, a, b, fmt) => '<div><span class="muted">' + label + "</span><b>" + (fmt ? fmt(a) : a) + '</b><span class="muted">geçen: ' + (fmt ? fmt(b) : b) + "</span></div>";
+      const reads = Object.values(s.reads), avgWpm = reads.length ? Math.round(reads.reduce((a, r) => a + r.wpm, 0) / reads.length) : 0;
       return headerBar("İstatistik", true) +
         '<section class="card"><div class="stats3"><div><b>' + streak() + "</b><span>Gün serisi</span></div><div><b>" + n.master + "</b><span>Pekişen kelime</span></div><div><b>%" + pct(tot.ok, tot.n) + "</b><span>Soru başarısı</span></div></div></section>" +
-        '<section class="card"><h3>Son 14 gün</h3><div class="spark">' + days.map((x) => '<div class="sp" title="' + x.k + ": " + x.a + '"><i style="height:' + Math.max(3, (100 * x.a) / max) + '%"></i><span>' + x.l + "</span></div>").join("") + "</div></section>" +
-        '<section class="card"><h3>Soru türüne göre başarı</h3>' + (bars || '<p class="muted">Henüz soru çözmedin.</p>') + "</section>" +
-        '<section class="card"><h3>Kelime durumu</h3><p>Yeni: <b>' + n.new + "</b> · Öğreniliyor: <b>" + n.learn + "</b> · Pekişti: <b>" + n.master + "</b></p><p class=\"muted\">Çözülen soru: " + tot.n + " · Doğru: " + tot.ok + " · Yanlış listesi: " + s.wrong.length + "</p></section>";
+        '<section class="card"><h3 style="margin-top:0">Bu hafta</h3><div class="cmp">' + cmp("Çalışılan gün", w0.active, w1.active) + cmp("Kart", w0.cards, w1.cards) + cmp("Soru", w0.qs, w1.qs) + "</div>" +
+        '<p class="muted" style="margin-bottom:0">Doğru oranı: %' + pct(w0.ok, w0.qs) + " (geçen hafta %" + pct(w1.ok, w1.qs) + ")</p></section>" +
+        '<section class="card"><h3 style="margin-top:0">Rozetler</h3><div class="badges-grid">' + badges().map((b) => '<div class="bd' + (b.ok ? "" : " off") + '"><i>' + b.ico + "</i>" + esc(b.name) + (b.ok ? "" : '<div class="muted">' + b.prog + "</div>") + "</div>").join("") + "</div></section>" +
+        '<section class="card"><h3 style="margin-top:0">Son 14 gün</h3><div class="spark">' + days.map((x) => '<div class="sp" title="' + x.k + ": " + x.a + '"><i style="height:' + Math.max(3, (100 * x.a) / max) + '%"></i><span>' + x.l + "</span></div>").join("") + "</div></section>" +
+        '<section class="card"><h3 style="margin-top:0">Soru türüne göre başarı</h3>' + (bars || '<p class="muted">Henüz soru çözmedin.</p>') + "</section>" +
+        '<section class="card"><h3 style="margin-top:0">Dil bilgisi konu haritası</h3><p class="muted">En zayıftan güçlüye. Dokununca o konudan soru başlar.</p>' + topics + "</section>" +
+        '<section class="card"><h3 style="margin-top:0">Soru başına ortalama süre</h3>' + (times ? times + '<p class="muted" style="margin-bottom:0">Kırmızı: gerçek sınavdaki ortalama süreyi (≈135 sn) aşan türler.</p>' : '<p class="muted">Yeterli veri yok; birkaç soru çöz.</p>') + "</section>" +
+        '<section class="card"><h3 style="margin-top:0">Kelime ve okuma</h3><p>Yeni: <b>' + n.new + "</b> · Öğreniliyor: <b>" + n.learn + "</b> · Pekişti: <b>" + n.master + "</b><br>Zor kart: <b>" + ws.filter((w) => (s.cards[w.id] || {}).l >= 3).length + "</b></p><p class=\"muted\" style=\"margin-bottom:0\">Çözülen soru: " + tot.n + " · Doğru: " + tot.ok + " · Yanlış listesi: " + s.wrong.length + (avgWpm ? " · Ort. okuma hızı ≈ " + avgWpm + " kelime/dk" : "") + "</p></section>";
     }
   };
 
   /* ---- Ayarlar ---- */
+  const reportText = () => st().reports.map((r) => "- [" + r.id + "] " + r.q).join("\n");
+  function openExternal(url) {
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
   VIEWS.settings = {
     tab: "home",
     render() {
       const s = st().settings;
-      const sel = (key, vals, fmt) => '<select data-bind="' + key + '">' + vals.map((v) => '<option value="' + v + '"' + (String(s[key]) === String(v) ? " selected" : "") + ">" + (fmt ? fmt(v) : v) + "</option>").join("") + "</select>";
+      const sel = (key, vals, fmt) => {
+        const list = vals.some((v) => String(v) === String(s[key])) || s[key] === undefined ? vals : vals.concat([s[key]]);
+        return '<select data-bind="' + key + '">' + list.map((v) => '<option value="' + v + '"' + (String(s[key]) === String(v) ? " selected" : "") + ">" + (fmt ? fmt(v) : v) + "</option>").join("") + "</select>";
+      };
+      const rp = st().reports;
       return headerBar("Ayarlar", true) +
-        '<section class="card form"><label>Günlük yeni kart ' + sel("newPerDay", [5, 10, 15, 20, 30]) + "</label>" +
+        '<section class="card form"><h3 style="margin-top:0">Çalışma</h3><label>Günlük yeni kart ' + sel("newPerDay", [5, 10, 15, 20, 30]) + "</label>" +
         "<label>Günlük hedef (kart + soru) " + sel("goal", [15, 20, 30, 50, 80]) + "</label>" +
         '<label>Sağlık dışı konu oranı ' + sel("otherRatio", [0, 10, 20, 30, 50], (v) => "%" + v) + "</label>" +
-        '<label>Tema ' + sel("theme", ["auto", "light", "dark"], (v) => ({ auto: "Otomatik", light: "Açık", dark: "Koyu" }[v])) + "</label>" +
+        '<label>Sınav tarihi <input type="date" data-bind="examDate" value="' + esc(s.examDate || "") + '"></label>' +
+        '<label>Kart yönü ' + sel("cardDir", ["en", "tr", "ctx", "mix"], (v) => ({ en: "İngilizce → Türkçe", tr: "Türkçe → İngilizce", ctx: "Cümlede boşluk", mix: "Karışık" }[v])) + "</label>" +
+        '<label>Yazarak cevapla (TR→EN, boşluk) ' + sel("cardType", [false, true], (v) => (v ? "Açık" : "Kapalı")) + "</label></section>" +
+        '<section class="card form"><h3 style="margin-top:0">Görünüm</h3><label>Tema ' + sel("theme", ["auto", "light", "dark"], (v) => ({ auto: "Otomatik", light: "Açık", dark: "Koyu" }[v])) + "</label>" +
+        '<label>Yazı boyutu ' + sel("fontSize", ["normal", "large", "xl"], (v) => ({ normal: "Normal", large: "Büyük", xl: "Çok büyük" }[v])) + "</label>" +
         '<label>Sesli telaffuz ' + sel("tts", [true, false], (v) => (v ? "Açık" : "Kapalı")) + "</label></section>" +
-        '<section class="card form"><h3>Günlük paragraflar</h3><p class="muted">Her gün yeni YDS/YÖKDİL tarzı sağlık paragrafları internetten yüklenir; yüklendikten sonra çevrimdışı da okunur. ' + dailySets().length + " paragraf yüklü" + (st().lastFetch ? " · son güncelleme: " + new Date(st().lastFetch).toLocaleString("tr-TR") : "") + ".</p>" +
+        '<section class="card form"><h3 style="margin-top:0">Günlük paragraflar</h3><p class="muted">Her gün 3 yeni YDS/YÖKDİL tarzı paragraf internetten yüklenir; yüklendikten sonra çevrimdışı da okunur. ' + dailySets().length + " paragraf yüklü" + (st().lastFetch ? " · son güncelleme: " + new Date(st().lastFetch).toLocaleString("tr-TR") : "") + ".</p>" +
         '<label>Açılışta otomatik güncelle ' + sel("autoUpdate", [true, false], (v) => (v ? "Açık" : "Kapalı")) + '</label><button class="btn" data-act="updateNow">Şimdi güncelle</button></section>' +
-        '<section class="card form"><h3>Uygulama güncellemesi ve bildirimler</h3>' + nativeSettings(sel) + "</section>" +
-        '<section class="card"><h3>Yedek</h3><p class="muted">İlerlemen yalnızca bu cihazda tutulur. Telefon değiştirirsen yedeği kopyalayıp yeni cihaza yapıştır.</p>' +
-        '<button class="btn" data-act="backup">Yedeği panoya kopyala</button>' +
+        '<section class="card form"><h3 style="margin-top:0">Uygulama güncellemesi ve bildirimler</h3>' + nativeSettings(sel) + "</section>" +
+        '<section class="card"><h3 style="margin-top:0">Hata bildirimleri (' + rp.length + ')</h3><p class="muted">Bir soruda hata görürsen soru ekranındaki "Hata bildir"e dokun. Burada birikir; GitHub\'da tek dokunuşla gönderebilir veya metni kopyalayabilirsin.</p>' +
+        (rp.length ? '<button class="btn" data-act="reportSend">GitHub\'da gönder</button><button class="btn ghost" data-act="reportCopy">Metni kopyala</button><button class="btn ghost" data-act="reportClear">Listeyi temizle</button>' : "") + "</section>" +
+        '<section class="card"><h3 style="margin-top:0">Yedek</h3><p class="muted">İlerlemen yalnızca bu cihazda tutulur. Telefon değiştirirsen yedeği paylaşıp/kopyalayıp yeni cihaza yapıştır.</p>' +
+        '<button class="btn" data-act="backup">Yedeği panoya kopyala</button>' + (NB() && NB().share ? '<button class="btn ghost" data-act="shareBackup">Yedeği paylaş</button>' : "") +
         '<textarea id="restore" placeholder="Yedeği buraya yapıştır…" rows="3"></textarea><button class="btn ghost" data-act="restore">Yedekten yükle</button></section>' +
-        '<section class="card"><h3>Verileri sıfırla</h3><button class="btn bad" data-act="reset">' + (resetArmed ? "Emin misin? Dokun ve sil" : "Tüm ilerlemeyi sil") + "</button></section>" +
+        '<section class="card"><h3 style="margin-top:0">Verileri sıfırla</h3><button class="btn bad" data-act="reset">' + (resetArmed ? "Emin misin? Dokun ve sil" : "Tüm ilerlemeyi sil") + "</button></section>" +
         '<p class="foot">YÖKDİL Sağlık v' + APP_VERSION + " · " + allWords().length + " kelime · " + totalQ() + " soru</p>";
     }
   };
@@ -733,6 +887,21 @@
       (w.cat === "u" ? ' <button class="btn ghost" data-act="delWord" data-arg="' + esc(w.id) + '">Sil</button>' : "") + "</div>";
     sh.hidden = false;
   }
+  function openUnknown(word) {
+    const w = String(word).toLowerCase(), sh = $("#sheet");
+    sh.innerHTML = '<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-card"><button class="icon close" data-act="closeSheet" aria-label="Kapat">✕</button>' +
+      '<div class="wod-w">' + esc(w) + ' <button class="icon" data-act="speak" data-arg="' + esc(w) + '" aria-label="Dinle">🔊</button></div><div class="muted">Bu kelime kart destende yok.</div>' +
+      '<form id="addu" class="form" data-w="' + esc(w) + '"><input name="tr" placeholder="Türkçe anlamı (isteğe bağlı)" autocomplete="off"><button class="btn" type="submit">Kartlara ekle</button></form>' +
+      '<a class="btn ghost" href="https://tureng.com/tr/turkce-ingilizce/' + encodeURIComponent(w) + '" target="_blank" rel="noopener">Tureng\'de ara</a></div>';
+    sh.hidden = false;
+  }
+  document.addEventListener("submit", (e) => {
+    if (e.target.id !== "addu") return;
+    e.preventDefault();
+    const w = e.target.dataset.w, tr = String(new FormData(e.target).get("tr") || "").trim() || "(anlam eklenmedi)";
+    if (!wordMap()[w]) { st().custom.push([w, "", tr, "", "", "", "u"]); st().cards[w] = { b: 0, due: 0, n: 0, ok: 0 }; S.save(); }
+    closeSheet(); toast("Kartlara eklendi"); rerender();
+  });
   const closeSheet = () => { $("#sheet").hidden = true; };
 
   /* ================= Olaylar ================= */
@@ -750,14 +919,18 @@
       if (location.hash === "#/words" || location.hash === "#/vocab") rerender();
     },
     delWord: (a) => { st().custom = st().custom.filter((x) => x[0] !== a); delete st().cards[a]; S.save(); closeSheet(); rerender(); },
-    flip: () => { if (STUDY) { STUDY.flip = !STUDY.flip; rerender(); } },
+    flip: () => {
+      if (!STUDY) return;
+      if (!STUDY.flip) { const el = $("#typed"); STUDY.typed = el ? el.value.trim() : null; } else STUDY.typed = null;
+      STUDY.flip = !STUDY.flip; rerender();
+    },
     rate: (a) => {
       if (!STUDY) return;
       const w = STUDY.queue[STUDY.i];
       rateCard(w, a);
       if (a === "again") { STUDY.again++; STUDY.queue.splice(Math.min(STUDY.i + 4, STUDY.queue.length), 0, w); }
       else if (a === "hard") STUDY.hard++; else STUDY.good++;
-      STUDY.i++; STUDY.flip = false; rerender();
+      STUDY.i++; STUDY.flip = false; STUDY.typed = null; rerender();
     },
     quick: () => startQuiz(pickQuestions(Object.keys(window.QTYPES), 10), "practice", "Soru"),
     startPractice: () => {
@@ -767,7 +940,30 @@
     },
     practiceType: (a) => startQuiz(pickQuestions([a], 10), "practice", window.QTYPES[a].name),
     startTag: (a) => startQuiz(pickQuestions(["grammar"], 10, a), "practice", "Gramer"),
-    startSet: (a) => { const s = SETS.find((x) => x.id === a); if (s) startQuiz(s.qs.slice(), "practice", s.type === "cloze" ? "Cloze" : "Okuma"); },
+    startSet: (a) => {
+      const s = SETS.find((x) => x.id === a); if (!s) return;
+      if (readStart && readStart.id === a) {
+        const secs = (Date.now() - readStart.t) / 1000, words = s.text.split(/\s+/).length;
+        if (s.type === "reading" && secs >= 8 && secs <= 1200) { const wpm = Math.round(words / (secs / 60)); st().reads[a] = { wpm, ts: Date.now() }; S.save(); toast("Okuma hızın ≈ " + wpm + " kelime/dk"); }
+      }
+      startQuiz(s.qs.slice(), "practice", s.type === "cloze" ? "Cloze" : "Okuma");
+    },
+    applyPlan: () => { const p = examPlan(); if (!p) return; st().settings.newPerDay = p.newPerDay; st().settings.goal = p.goal; S.save(); toast("Plan uygulandı"); rerender(); },
+    report: (a) => {
+      const it = QBYID[a]; if (!it) { toast("Bu soru bildirilemez"); return; }
+      if (st().reports.some((r) => r.id === a)) { toast("Bu soru zaten bildirildi"); return; }
+      st().reports.push({ id: a, q: it.q.replace(/\s+/g, " ").slice(0, 90), ts: Date.now() }); S.save();
+      toast("Bildirildi. Ayarlar'dan gönderebilirsin");
+    },
+    reportCopy: () => { Promise.resolve(copyText(reportText())).then((ok) => toast(ok ? "Kopyalandı" : "Kopyalanamadı")); },
+    reportSend: () => {
+      const repo = (window.CONFIG || {}).repo, n = st().reports.length;
+      if (!repo || !n) return;
+      openExternal("https://github.com/" + repo + "/issues/new?title=" + encodeURIComponent("Soru hataları (" + n + ")") + "&body=" + encodeURIComponent(reportText().slice(0, 6000)));
+    },
+    reportClear: () => { st().reports = []; S.save(); rerender(); },
+    shareBackup: () => { if (NB() && NB().share) NB().share(S.exportJSON(true)); },
+    unk: (a) => openUnknown(a),
     startWrong: () => {
       const items = st().wrong.map((id) => QBYID[id]).filter(Boolean);
       if (!items.length) { toast("Yanlış listen boş. Harika!"); return; }
@@ -775,8 +971,14 @@
     },
     vocabQuiz: () => startQuiz(makeVocabQuiz(10), "practice", "Kelime"),
     startExam: (a) => {
-      const n = Math.min(+a, totalQ()), items = pickQuestions(Object.keys(window.QTYPES), n).slice(0, n + 3);
-      startQuiz(items, "exam", "Sınav", items.length * 135);
+      const n = Math.min(+a, totalQ());
+      let items;
+      if (n >= 80) {   // tam deneme: soru türleri gerçek sınava yaklaşık benzer dağılımda, türe göre gruplu
+        const W = { vocab: 0.2, grammar: 0.12, sentence: 0.1, trans_en: 0.07, trans_tr: 0.07, paracomp: 0.07, odd: 0.04, cloze: 0.13, reading: 0.2 };
+        items = Object.keys(W).flatMap((t) => pickQuestions([t], Math.round(n * W[t])));
+        items = items.slice(0, n + 4);
+      } else items = pickQuestions(Object.keys(window.QTYPES), n).slice(0, n + 3);
+      startQuiz(items, "exam", n >= 80 ? "Tam deneme" : "Sınav", (n >= 80 ? n : items.length) * 135);
     },
     toggleType: (a) => { prefs.types.has(a) ? prefs.types.delete(a) : prefs.types.add(a); rerender(); },
     setCount: (a) => { prefs.count = +a; rerender(); },
@@ -788,11 +990,12 @@
       const i = +a, it = Q.items[Q.i];
       if (Q.mode === "exam") { Q.ans[Q.i] = i; Q.confirm = false; rerender(); return; }
       if (Q.ans[Q.i] !== null) return;
-      Q.ans[Q.i] = i; recordAnswer(it, i === it.a); rerender();
+      touchQ(); const ms = Q.spent[Q.i];
+      Q.ans[Q.i] = i; recordAnswer(it, i === it.a, ms); rerender();
     },
-    next: () => { if (!Q) return; Q.confirm = false; if (Q.i + 1 >= Q.items.length) { if (Q.mode === "exam") return; finishQuiz(); } else { Q.i++; rerender(); window.scrollTo(0, 0); } },
-    prev: () => { if (Q && Q.i > 0) { Q.i--; rerender(); window.scrollTo(0, 0); } },
-    goto: (a) => { if (Q) { Q.i = +a; rerender(); window.scrollTo(0, 0); } },
+    next: () => { if (!Q) return; Q.confirm = false; touchQ(); if (Q.i + 1 >= Q.items.length) { if (Q.mode === "exam") return; finishQuiz(); } else { Q.i++; rerender(); window.scrollTo(0, 0); } },
+    prev: () => { if (Q && Q.i > 0) { touchQ(); Q.i--; rerender(); window.scrollTo(0, 0); } },
+    goto: (a) => { if (Q) { touchQ(); Q.i = +a; rerender(); window.scrollTo(0, 0); } },
     finishExam: () => { if (!Q) return; if (!Q.confirm && Q.ans.some((x) => x === null)) { Q.confirm = true; rerender(); } else finishQuiz(); },
     checkApp: () => { if (NB() && NB().checkUpdate) NB().checkUpdate(true); },
     applyUpdate: () => { if (NB() && NB().applyUpdate) NB().applyUpdate(); },
@@ -817,8 +1020,8 @@
     const k = e.target.dataset && e.target.dataset.bind;
     if (!k || k === "wq") return;
     const v = e.target.value;
-    st().settings[k] = (k === "tts" || k === "autoUpdate" || k === "remind") ? v === "true" : /^\d+$/.test(v) ? +v : v;
-    S.save(); if (k === "theme") applyTheme(); if (k === "remind" || k === "remindTime") syncReminder(); toast("Kaydedildi");
+    st().settings[k] = (k === "tts" || k === "autoUpdate" || k === "remind" || k === "cardType") ? v === "true" : /^\d+$/.test(v) ? +v : v;
+    S.save(); if (k === "theme" || k === "fontSize") applyTheme(); if (k === "remind" || k === "remindTime") syncReminder(); toast("Kaydedildi");
   });
   document.addEventListener("input", (e) => {
     if (e.target.dataset && e.target.dataset.bind === "wq") {
@@ -832,6 +1035,7 @@
   function applyTheme() {
     const t = st().settings.theme;
     document.documentElement.dataset.theme = t === "auto" ? "" : t;
+    document.documentElement.style.fontSize = { normal: "100%", large: "112.5%", xl: "125%" }[st().settings.fontSize] || "100%";
     const dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#0f172a" : "#1f4fbf";
   }

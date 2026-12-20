@@ -34,10 +34,12 @@ final class Notifier {
         try {
             String raw = new String(Updater.httpGet(Config.BASE + "content/daily.json?t=" + System.currentTimeMillis(), 2 * 1024 * 1024), StandardCharsets.UTF_8);
             JSONArray items = new JSONObject(raw).getJSONArray("items");
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
             String bestDate = "", bestTitle = "";
             for (int i = 0; i < items.length(); i++) {
                 JSONObject it = items.getJSONObject(i);
                 String d = it.optString("date", "");
+                if (d.compareTo(today) > 0) continue;   // tarihi henüz gelmemiş (ön stok) paragraflar bildirilmez
                 if (d.compareTo(bestDate) > 0) { bestDate = d; bestTitle = it.optString("title", ""); }
             }
             String last = p.getString("lastDaily", "");

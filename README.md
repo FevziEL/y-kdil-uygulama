@@ -3,15 +3,18 @@
 YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı çalışan İngilizce çalışma uygulaması (Android + tarayıcı/PWA). Arada sağlık dışı konular da (çevre, teknoloji, ekonomi, toplum, psikoloji) gelir; oranı Ayarlar'dan seçilir.
 
 ## Özellikler
-- **Kelime kartları** (308 kelime: sağlık, akademik, diğer konular): aralıklı tekrar (1-2-4-8-16-32 gün), eş anlamlılar, örnek cümle + çeviri, sesli telaffuz, kendi kelimeni ekleme, kelime listesi ve arama
-- **Soru bankası** (121 özgün soru): kelime, dil bilgisi, cümle tamamlama, İng↔Türk çeviri, paragraf tamamlama, anlam bütünlüğü, cloze, okuma parçaları; her soruda Türkçe açıklama
-- **Otomatik kelime testi** (kartlardan üretilir), **yanlışlarım** listesi, **süreli deneme sınavı** (20/40 soru)
-- **Gramer özetleri**: 12 konu (zamanlar, edilgen, koşul, ilgi cümlecikleri, bağlaçlar, devrik yapı…) + konuya özel sorular
-- **Okuma**: metindeki kelimelere dokununca anlam; metni sesli dinleme
-- **Günlük paragraflar**: internetten gelen yeni/arşiv YDS-YÖKDİL tarzı sağlık paragrafları + soruları (aşağıda)
-- Günlük hedef, seri, istatistikler, koyu tema, yedekleme/geri yükleme (tüm veri cihazda)
+- **Kelime kartları** (1.300+ kelime: anatomi/fizyoloji, hastalıklar, ilaç/halk sağlığı/araştırma, akademik çekirdek, fiil+edat kalıpları, tıbbi kök/ek, sağlık dışı konular): aralıklı tekrar (1-2-4-8-16-32 gün), eş/zıt anlamlar, örnek cümle + çeviri, sesli telaffuz
+  - kart yönü: İng→Tr, Tr→İng, **cümlede boşluk** ya da karışık; isteğe bağlı **yazarak cevaplama**; sık unutulan kartlar **"zor kart"** olarak işaretlenir (ipucu + kısa aralık)
+  - kendi kelimeni ekleme; okurken tanımadığın kelimeye dokunup karta ekleme (+ Tureng bağlantısı)
+- **Soru bankası** (500+ özgün soru, her birinde Türkçe açıklama): kelime, dil bilgisi (12 konu), cümle tamamlama, İng↔Türk çeviri, paragraf tamamlama, anlam bütünlüğü, cloze, okuma
+- **Deneme sınavı:** 20 / 40 soru ve **tam deneme (80 soru, 180 dk)**; soru başına süre analizi; yanlışlarım listesi; otomatik kelime testi
+- **Akıllı plan:** "Bugünün planı" zayıf konuna göre kendini kurar; **sınav tarihi** girince günlük kart/soru hedefi hesaplanır
+- **İstatistik:** haftalık karşılaştırma, rozetler, **dil bilgisi konu haritası**, tür bazında başarı ve süre, okuma hızı; seri (haftada 1 joker gün)
+- **Okuma:** Türkçe çeviriyi aç/kapat, metni dinleme, okuma hızı ölçümü, **günde 3 yeni paragraf** (aşağıda)
+- **Hata bildir:** soruda hata görürsen tek dokunuşla işaretle, Ayarlar'dan GitHub'a gönder
+- Yazı boyutu, koyu tema, yedek (kopyala/paylaş/geri yükle), ana ekran **widget'ı** (günün kelimesi)
 
-## Günlük paragraf güncellemesi
+## Günlük paragraf güncellemesi (günde 3 okuma)
 Uygulama `content/daily.json` dosyasını açılışta (6 saatte bir) ve **Ayarlar → Şimdi güncelle** ile indirir; doğrular ve cihaza kaydeder. Yeni paragraf eklemek için bkz. [`content/README.md`](content/README.md) — APK'yı yeniden derlemek gerekmez.
 Adres `js/config.js` içindedir (depo herkese açık olmalı; özel depoda raw dosyalar 404 döner, uygulama bu durumda normal çalışmaya devam eder).
 
@@ -36,7 +39,9 @@ python3 -m http.server 8000      # sonra http://localhost:8000
 `pages.yml` iş akışı uygulamayı GitHub Pages'e yayınlar (Settings → Pages → Source: GitHub Actions); telefonda "Ana ekrana ekle" ile de kurulur.
 
 ## Geliştirme
-- `node tools/validate.js` — tüm içeriği denetler (CI'da da çalışır)
+- `node tools/validate.js` — tüm içeriği denetler (CI'da da çalışır); `node tools/build-packs.js` — `content/packs/*.js` → `js/data/packs.js`
+- `node tools/length-bias.js` — "doğru şık hep en uzun" ipucunu ölçer; `node tools/blind-export.js` + `blind-compare.js` — soruları cevapsız dışa aktarıp bağımsız çözücünün cevaplarını anahtarla karşılaştırma
+- İçerik paketi biçimi: `content/packs/SPEC.md`; günlük paragraf üretim talimatı: `content/PROMPT.md`; Play Store: `docs/PLAY-STORE.md`
 - `node tests/smoke.js [ekran-görüntüsü-klasörü]` — Playwright ile uçtan uca test
 - Veri dosyaları: `js/data/vocab.js`, `questions.js`, `grammar.js`. **Kimlikler sıraya bağlıdır: yeni kelime/soruları listenin SONUNA ekle.**
 - Sorular özgündür; gerçek sınav sorusu değildir.

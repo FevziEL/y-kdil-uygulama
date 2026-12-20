@@ -6,10 +6,19 @@ const root = path.join(__dirname, "..");
 const win = {};
 vm.createContext(win); win.window = win;
 ["vocab", "questions", "grammar"].forEach((f) => vm.runInContext(fs.readFileSync(path.join(root, "js/data", f + ".js"), "utf8"), win, { filename: f }));
+const packDir = path.join(root, "content/packs");
+const packErrors = [];
+(fs.existsSync(packDir) ? fs.readdirSync(packDir).filter((f) => /^[a-z0-9_-]+\.js$/i.test(f)).sort() : []).forEach((f) => {
+  try { vm.runInContext(fs.readFileSync(path.join(packDir, f), "utf8"), win, { filename: f }); }
+  catch (e) { packErrors.push(`${f}: sözdizimi/çalışma hatası: ${e.message}`); }
+});
+const PACKS = win.PACKS || [];
 const V = require(path.join(root, "js/validate.js"));
 
-const errors = [];
+const errors = packErrors.slice();
+const warns = [];
 const bad = (m) => errors.push(m);
+const warn = (m) => warns.push(m);
 
 // kelimeler
 const cats = new Set(["h", "a", "env", "tech", "eco", "soc", "psy"]);
@@ -22,6 +31,18 @@ win.VOCAB.forEach((a, i) => {
   if (!a[2].trim()) bad(`vocab ${a[0]}: Türkçe anlam boş`);
   if (!cats.has(a[6])) bad(`vocab ${a[0]}: bilinmeyen kategori ${a[6]}`);
 });
+
+const checkVocab = (a, where) => {
+  if (!Array.isArray(a) || (a.length !== 7 && a.length !== 8)) return bad(`${where}: 7 veya 8 alan olmalı (${a && a[0]})`);
+  if (a.slice(0, 7).some((x, k) => typeof x !== "string" || (k !== 3 && k !== 5 && !x.trim()))) bad(`${where}: alanlar metin olmalı, kelime/tür/anlam/örnek/kategori boş olamaz (${a[0]})`);
+  if (!a[4] || !/[A-Za-z]/.test(a[4])) bad(`${where}: örnek cümle eksik (${a[0]})`);
+  const id = String(a[0]).toLowerCase();
+  if (seen.has(id)) bad(`${where}: yinelenen kelime ${a[0]}`);
+  seen.add(id);
+  if (!cats.has(a[6])) bad(`${where}: bilinmeyen kategori ${a[6]} (${a[0]})`);
+};
+let packWords = 0;
+PACKS.forEach((p) => (p.vocab || []).forEach((a, i) => { packWords++; checkVocab(a, `${p.id}.vocab#${i + 1}`); }));
 
 // sorular
 const tags = new Set(win.GRAMMAR.map((g) => g.id));
@@ -41,6 +62,40 @@ Object.keys(win.QS_RAW).forEach((type) => {
     if (type === "grammar" && !tags.has(q[5])) bad(`${type}${i + 1}: gramer etiketi geçersiz (${q[5]})`);
   });
 });
+const stemRule = { vocab: /------/, grammar: /------/, sentence: /------/, paracomp: /------/, odd: /A\. [\s\S]*E\. / };
+const dist = {};
+PACKS.forEach((p) => {
+  if (!/^[a-z0-9]+$/.test(p.id || "")) bad(`paket id geçersiz: ${p.id}`);
+  const letters = {};
+  Object.keys(p.q || {}).forEach((type) => {
+    if (!win.QTYPES[type] || type === "cloze" || type === "reading") return bad(`${p.id}: q içinde geçersiz tür ${type}`);
+    p.q[type].forEach((q, i) => {
+      const tag = `${p.id}.${type}${i + 1}`; nq++;
+      checkQ(q, tag);
+      if (stemRule[type] && !stemRule[type].test(q[0])) bad(`${tag}: kök biçimi ${type} için uygun değil`);
+      if (q[4] && !win.TOPICS[q[4]]) bad(`${tag}: bilinmeyen konu ${q[4]}`);
+      if (type === "grammar" && !tags.has(q[5])) bad(`${tag}: gramer etiketi geçersiz (${q[5]})`);
+      letters[q[2]] = (letters[q[2]] || 0) + 1;
+    });
+  });
+  (p.sets || []).forEach((st) => {
+    if (!/^[a-z0-9]+$/.test(st.id || "")) bad(`${p.id}: set id geçersiz ${st.id}`);
+    if (!["cloze", "reading"].includes(st.type)) bad(`${st.id}: set türü cloze/reading olmalı`);
+    if (!st.title || !st.text || st.text.length < 60) bad(`${st.id}: başlık/metin eksik`);
+    if (st.type === "reading" && (!st.tr || st.tr.length < 40)) warn(`${st.id}: Türkçe çeviri (tr) yok`);
+    if (st.type === "reading" && (st.qs || []).length < 3) bad(`${st.id}: okuma parçasında en az 3 soru olmalı`);
+    (st.qs || []).forEach((q, i) => {
+      nq++; checkQ(q, `${st.id}.${i + 1}`);
+      if (st.type === "cloze" && !st.text.includes(`(${i + 1}) ------`)) bad(`${st.id}: metinde "(${i + 1}) ------" boşluğu yok`);
+      letters[q[2]] = (letters[q[2]] || 0) + 1;
+    });
+  });
+  const total = Object.values(letters).reduce((a, b) => a + b, 0);
+  Object.keys(letters).forEach((l) => { if (total >= 20 && letters[l] / total > 0.32) warn(`${p.id}: cevap dağılımı dengesiz (${l}: %${Math.round((100 * letters[l]) / total)})`); });
+  dist[p.id] = letters;
+});
+const allSetIds = new Set(win.SETS_RAW.map((x) => x.id));
+PACKS.forEach((p) => (p.sets || []).forEach((st) => { if (allSetIds.has(st.id)) bad(`yinelenen set id: ${st.id}`); allSetIds.add(st.id); }));
 win.SETS_RAW.forEach((s) => {
   s.qs.forEach((q, i) => {
     nq++; checkQ(q, `${s.id}.${i + 1}`);
@@ -68,5 +123,6 @@ if (fs.existsSync(dailyPath)) {
   }
 }
 
-if (errors.length) { console.error("HATALAR:\n - " + errors.join("\n - ")); process.exit(1); }
-console.log(`Tamam: ${win.VOCAB.length} kelime, ${nq} soru, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf.`);
+if (warns.length) console.warn("UYARILAR:\n - " + warns.join("\n - "));
+if (errors.length) { console.error("HATALAR (" + errors.length + "):\n - " + errors.slice(0, 60).join("\n - ") + (errors.length > 60 ? "\n ... +" + (errors.length - 60) + " hata daha" : "")); process.exit(1); }
+console.log(`Tamam: ${win.VOCAB.length + packWords} kelime (${packWords} paketlerde), ${nq} soru, ${PACKS.length} paket, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf.`);

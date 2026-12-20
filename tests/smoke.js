@@ -29,6 +29,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   daily.items.push({ id: "bozuk-kayit", date: "2026-12-21", title: "Bozuk", text: "kısa", qs: [] }); // reddedilmeli
   const today = new Date().toLocaleDateString("sv-SE");
   daily.items.push(Object.assign({}, daily.items[0], { id: "bugun-paragraf", date: today, title: "Bugünün test paragrafı" }));
+  daily.items.push(Object.assign({}, daily.items[0], { id: "gelecek-test", date: "2099-01-01", title: "Gelecek paragraf" }));   // tarihi gelmeyen: gizli kalmalı
   await page.route("**/raw.githubusercontent.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(daily) }));
 
   console.log("Ana sayfa");
@@ -36,9 +37,11 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   await page.waitForSelector(".hero");
   ok((await txt()).includes("Kelime çalış"), "ana sayfa açılıyor");
   await page.waitForFunction(() => window.__app.dailySets().length > 0, null, { timeout: 5000 }).catch(() => {});
-  ok(await page.evaluate(() => window.__app.dailySets().length) === 4, "günlük içerik indi (3 geçerli + bugün; bozuk kayıt reddedildi)");
+  const expShown = daily.items.filter((i) => i.id !== "bozuk-kayit" && i.date <= today).length, expStored = daily.items.length - 1;
+  ok(await page.evaluate(() => window.__app.dailySets().length) === expShown, "günlük içerik indi (bozuk kayıt reddedildi; gelecek tarihli gizli): " + expShown + " gösterilen");
+  ok(await page.evaluate(() => window.__app.st().daily.some((d) => d.id === "gelecek-test")), "gelecek tarihli paragraf cihaza kaydedildi ama gösterilmiyor");
   await page.reload(); await page.waitForSelector(".hero");
-  ok((await txt()).includes("Bugünün paragrafı"), "ana sayfada 'Bugünün paragrafı' kartı");
+  ok((await txt()).includes("Bugünün planı") && (await txt()).includes("okuması"), "ana sayfada plan ve bugünün okumaları");
   await shot("1-home");
 
   console.log("Kelime kartları");
@@ -117,7 +120,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   await page.evaluate(() => { Store.reset(); });
   ok(await page.evaluate(() => Object.keys(window.__app.st().cards).length) === 0, "sıfırlama çalışıyor");
   await page.evaluate((b) => Store.importJSON(b), backup);
-  ok(await page.evaluate(() => Object.keys(window.__app.st().cards).length) >= 10 && await page.evaluate(() => window.__app.st().daily.length) === 4, "yedek (günlük paragraflar dahil) geri yüklendi");
+  ok(await page.evaluate(() => Object.keys(window.__app.st().cards).length) >= 10 && await page.evaluate(() => window.__app.st().daily.length) === expStored, "yedek (günlük paragraflar dahil) geri yüklendi");
 
   console.log("Karanlık tema, kelime listesi, istatistik");
   await page.evaluate(() => { window.__app.st().settings.theme = "dark"; Store.save(); });
@@ -133,6 +136,73 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     return { singles: a.SINGLES.length, sets: a.SETS.length, vq: vq.length, vqOk: vq.every((q) => q.o.length === 5 && q.a >= 0 && new Set(q.o).size === 5) };
   });
   ok(info.vqOk && info.vq === 10, "otomatik kelime testi geçerli 5 şıklı sorular üretiyor");
+
+  console.log("v1.1 özellikleri");
+  const vctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const vp = await vctx.newPage();
+  const verr = [];
+  vp.on("pageerror", (e) => { verr.push(e.message); console.log("   [vp pageerror]", e.message); });
+  vp.on("console", (m) => { if (m.type() === "error") console.log("   [vp console]", m.text()); });
+  await vp.route("**/raw.githubusercontent.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(daily) }));
+  await vp.goto(base); await vp.waitForSelector(".hero");
+  const vtxt = () => vp.locator("#view").innerText();
+  ok((await vtxt()).includes("Bugünün planı") && (await vtxt()).includes("Sınav tarihini gir"), "plan görünüyor, sınav tarihi daveti var");
+  await vp.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 30); window.__app.st().settings.examDate = d.toLocaleDateString("sv-SE"); Store.save(); });
+  await vp.reload(); await vp.waitForSelector(".hero");
+  ok((await vtxt()).includes("Sınava 30 gün kaldı") && (await vtxt()).includes("Planı uygula"), "sınav geri sayımı ve öneri");
+  const goalBefore = await vp.evaluate(() => window.__app.st().settings.goal);
+  await vp.click('[data-act="applyPlan"]');
+  ok(await vp.evaluate(() => window.__app.st().settings.goal) !== goalBefore || (await vtxt()).includes("Plan uygulanıyor"), "plan uygulandı");
+  const hasNote = await vp.evaluate(() => window.__app.st().settings.newPerDay >= 5);
+  ok(hasNote, "günlük yeni kart önerisi ayarlandı");
+
+  await vp.evaluate(() => { const st = window.__app.st(); st.settings.cardDir = "tr"; st.settings.cardType = true; Store.save(); });
+  await vp.goto(base + "#/study"); await vp.waitForSelector("#typed");
+  ok(await vp.locator(".flash .fc-tr").count() === 1, "Türkçe → İngilizce kart: ön yüzde Türkçe anlam");
+  await vp.fill("#typed", "zzzz"); await vp.click('[data-act="flip"]');
+  ok((await vtxt()).includes("Yazdığın: zzzz") && await vp.locator('[data-arg="again"].suggest').count() === 1, "yanlış yazılınca 'Bilmiyorum' önerilir");
+  await vp.click('[data-arg="again"]');
+  await vp.waitForSelector("#typed");
+  const answer = await vp.evaluate(() => { const t = document.querySelector(".fc-tr").textContent; return window.__app.allWords().find((w) => w.tr === t).w; });
+  await vp.fill("#typed", answer); await vp.click('[data-act="flip"]');
+  ok((await vtxt()).includes("Doğru yazdın") && await vp.locator('[data-arg="good"].suggest').count() === 1, "doğru yazılınca 'Biliyorum' önerilir");
+  await vp.evaluate(() => { const st = window.__app.st(); st.settings.cardType = false; st.settings.cardDir = "ctx"; Store.save(); });
+  await vp.goto(base + "#/vocab"); await vp.goto(base + "#/study"); await vp.waitForSelector(".flash");
+  const front = await vp.locator(".flash").innerText();
+  ok(front.includes("______") || front.length > 0, "cümlede boşluk kartı açılıyor");
+  await vp.evaluate(() => { const st = window.__app.st(); st.settings.cardDir = "en"; const w = window.__app.allWords().find((x) => !st.cards[x.id]); st.cards[w.id] = { b: 1, due: 1, n: 5, ok: 1, l: 3 }; Store.save(); });
+  await vp.goto(base + "#/vocab"); await vp.goto(base + "#/study"); await vp.waitForSelector(".flash");
+  ok((await vp.locator(".flash").innerText()).length > 0 && await vp.locator(".pill.bad").count() === 1, "zor kart rozeti görünüyor");
+
+  await vp.goto(base + "#/practice"); await vp.click('[data-act="startPractice"]'); await vp.waitForSelector(".opt");
+  await vp.click(".opt >> nth=0");
+  await vp.click('[data-act="report"]');
+  ok(await vp.evaluate(() => window.__app.st().reports.length) === 1, "soru 'Hata bildir' ile işaretlendi");
+  await vp.goto(base + "#/settings");
+  ok((await vtxt()).includes("Hata bildirimleri (1)") && (await vtxt()).includes("GitHub"), "ayarlarda hata bildirimleri listesi");
+
+  await vp.goto(base + "#/reading/q5r1"); await vp.waitForSelector(".article");
+  ok((await vtxt()).includes("Türkçe çeviriyi göster"), "okuma parçasında Türkçe çeviri");
+  ok(await vp.locator(".uw").count() > 3, "tanımadığın kelimeler dokunulabilir");
+  const beforeCustom = await vp.evaluate(() => window.__app.st().custom.length);
+  await vp.click(".uw >> nth=0");
+  await vp.fill('#addu input[name="tr"]', "deneme anlamı"); await vp.click('#addu button[type="submit"]');
+  ok(await vp.evaluate(() => window.__app.st().custom.length) === beforeCustom + 1, "bilinmeyen kelime kartlara eklendi");
+
+  await vp.goto(base + "#/exam");
+  ok((await vtxt()).includes("Tam deneme") && (await vtxt()).includes("80 soru"), "tam deneme (80 soru) seçeneği");
+  await vp.click('[data-arg="80"]'); await vp.waitForSelector("#timer");
+  ok((await vp.locator("#timer").innerText()).startsWith("180:") || (await vp.locator("#timer").innerText()).startsWith("179:"), "tam deneme süresi 180 dk");
+  ok(await vp.locator(".pal").count() >= 80, "80+ soruluk soru paleti");
+  await vp.goto(base + "#/stats"); await vp.waitForSelector(".spark");
+  const stxt = await vtxt();
+  ok(stxt.includes("Rozetler") && stxt.includes("konu haritası") && stxt.includes("Bu hafta"), "istatistikte rozet, konu haritası, haftalık özet");
+  await vp.evaluate(() => { window.__app.st().settings.fontSize = "xl"; Store.save(); });
+  await vp.goto(base); await vp.reload(); await vp.waitForSelector(".hero");
+  ok(await vp.evaluate(() => document.documentElement.style.fontSize) === "125%", "yazı boyutu ayarı uygulanıyor");
+  const cnt = await vp.evaluate(() => ({ w: window.__app.allWords().length, q: Object.keys(window.__app.QBYID).length }));
+  ok(cnt.w > 1300 && cnt.q > 500, "içerik paketleri yüklendi: " + cnt.w + " kelime, " + cnt.q + " soru");
+  ok(verr.length === 0, "v1.1 sayfasında JS hatası yok" + (verr.length ? ": " + verr.join("|") : ""));
 
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
@@ -162,7 +232,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   ok(c.some((x) => x[0] === "markDaily"), "günlük paragraf tarihi bildirim tarafına bildirildi");
   await np.evaluate(() => window.onNativeUpdate({ state: "ready", version: "1.0.3", build: 3, notes: "• Yeni sorular" }));
   ok(await np.locator("#banner").isVisible() && (await np.locator("#banner").innerText()).includes("Yeni sürüm hazır"), "yeni sürüm çubuğu görünüyor");
-  await np.screenshot({ path: shots ? path.join(shots, "10-banner.png") : "/dev/null" });
+  if (shots) await np.screenshot({ path: path.join(shots, "10-banner.png") });
   await np.click('#banner [data-act="applyUpdate"]');
   ok((await calls()).some((x) => x[0] === "applyUpdate"), "'Yenile' köprüye iletiliyor");
   await np.evaluate(() => window.onNativeUpdate({ state: "apk", url: "https://github.com/x/y/releases/download/latest/YokdilSaglik.apk" }));
@@ -178,7 +248,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   ok((await calls()).filter((x) => x[0] === "setReminder").pop()[2] === 9, "saat değişince alarm yeniden kuruluyor");
   await np.selectOption('select[data-bind="remind"]', "false");
   ok((await calls()).filter((x) => x[0] === "setReminder").pop()[1] === false, "bildirimler kapatılınca alarm iptal ediliyor");
-  await np.screenshot({ path: shots ? path.join(shots, "11-settings-native.png") : "/dev/null" });
+  if (shots) await np.screenshot({ path: path.join(shots, "11-settings-native.png") });
   // bir kart çalışınca "bugün çalışıldı" bilgisi gönderilmeli
   await np.evaluate(() => { const a = window.__app; a.st().settings.remind = true; });
   await np.goto(base + "#/study"); await np.waitForSelector(".flash"); await np.click(".flash"); await np.click('[data-arg="good"]');

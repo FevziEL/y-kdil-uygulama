@@ -244,6 +244,24 @@ public class MainActivity extends Activity {
             if (date != null && date.compareTo(prefs.getString("lastDaily", "")) > 0) prefs.edit().putString("lastDaily", date).apply();
         }
 
+        /** Ana ekran widget'ının göstereceği veriyi kaydeder ve widget'ı yeniler. */
+        @JavascriptInterface
+        public void setWidget(String word, String meaning, int due, int fresh) {
+            prefs.edit().putString("widgetWord", word == null ? "" : word).putString("widgetMeaning", meaning == null ? "" : meaning)
+                    .putInt("widgetDue", due).putInt("widgetNew", fresh).apply();
+            WordWidget.refresh(getApplicationContext());
+        }
+
+        /** Metni (yedek) Android paylaşım penceresiyle gönderir. */
+        @JavascriptInterface
+        public void share(final String text) {
+            if (text == null || text.isEmpty()) return;
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, "Yedeği paylaş")); } catch (Exception ignored) { }
+            });
+        }
+
         @JavascriptInterface
         public void speak(String text) {
             if (!ttsReady || text == null || text.isEmpty()) return;

@@ -81,6 +81,47 @@
   });
   const totalQ = () => Object.keys(QBYID).length;
 
+  /* ================= Android köprüsü: uygulama güncellemesi ve hatırlatma ================= */
+  const NB = () => window.AndroidBridge || null;
+  let UPD = { state: "idle" };
+  function nativeInfo() { try { return JSON.parse(NB().getInfo()); } catch (e) { return null; } }
+  const pad2 = (n) => String(n).padStart(2, "0");
+  function reminderBody() {
+    const due = dueWords().length;
+    const fresh = Math.min(newSlotsToday(), allWords().filter((w) => !st().cards[w.id]).length);
+    const parts = [];
+    if (due) parts.push(due + " kelime tekrarı");
+    if (fresh) parts.push(fresh + " yeni kart");
+    parts.push("10 soru");
+    const tp = todaysPassage();
+    return "Bugünkü çalışma: " + parts.join(", ") + "." + (tp ? " Günün paragrafı: " + tp.set.title + "." : "");
+  }
+  function syncReminder() {
+    const nb = NB(); if (!nb || !nb.setReminder) return;
+    try {
+      const s = st().settings, hm = String(s.remindTime || "20:00").split(":").map(Number);
+      nb.setReminder(!!s.remind, hm[0] || 0, hm[1] || 0, reminderBody(), activityOf(S.today()) > 0 ? S.today() : "");
+    } catch (e) { /* köprü yoksa sessiz geç */ }
+  }
+  let syncTimer;
+  function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(syncReminder, 1500); }
+  function renderBanner() {
+    const el = $("#banner"); if (!el) return;
+    const u = UPD;
+    if (u.dismissed || (u.state !== "ready" && u.state !== "apk")) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = u.state === "ready"
+      ? "<div><b>Yeni sürüm hazır</b>" + (u.version ? " (v" + esc(u.version) + ")" : "") + (u.notes ? '<div class="muted">' + esc(u.notes).replace(/\n/g, "<br>") + "</div>" : "") + '</div><div class="bn-btns"><button class="btn small" data-act="applyUpdate">Yenile</button><button class="btn small ghost" data-act="dismissBanner">Sonra</button></div>'
+      : "<div><b>Uygulamanın yeni APK'sı var</b><div class=\"muted\">Bu güncelleme için APK'yı yeniden kurman gerekiyor.</div></div><div class=\"bn-btns\">" + (u.url ? '<a class="btn small" href="' + esc(u.url) + '">İndir</a>' : "") + '<button class="btn small ghost" data-act="dismissBanner">Sonra</button></div>';
+  }
+  window.onNativeUpdate = (o) => {
+    UPD = o || { state: "idle" };
+    renderBanner();
+    if (location.hash === "#/settings") rerender();
+    if (UPD.state === "none") toast("Uygulama güncel");
+    if (UPD.state === "error") toast("Güncelleme denetlenemedi: " + (UPD.msg || "hata"));
+  };
+
   /* ================= Günlük paragraflar (internetten güncelleme) ================= */
   function loadDaily() {
     for (let i = SETS.length - 1; i >= 0; i--) if (SETS[i].daily) SETS.splice(i, 1);
@@ -128,6 +169,8 @@
       });
       st().daily = Object.values(byId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 300);
       st().lastFetch = Date.now(); S.save(); loadDaily();
+      const newest = dailySets()[0];
+      if (newest && NB() && NB().markDaily) NB().markDaily(newest.date);
       if (manual || added) toast(added ? added + " yeni paragraf yüklendi" : "Güncel: yeni paragraf yok");
       return { added, bad, total: st().daily.length };
     } catch (e) {
@@ -152,7 +195,7 @@
     } else if (!ok && item.wordId && s.cards[item.wordId]) {
       s.cards[item.wordId].due = Date.now(); s.cards[item.wordId].b = 0;
     }
-    S.save();
+    S.save(); syncSoon();
   }
 
   const activityOf = (key) => { const d = st().days[key]; return d ? d.cards + d.qs : 0; };
@@ -196,7 +239,7 @@
     if (r === "again") { c.b = 0; c.due = now + 10 * 60000; }
     else if (r === "hard") { c.b = Math.max(1, c.b); c.due = now + Math.max(1, Math.ceil(INTERVALS[c.b] / 2)) * DAY; }
     else { c.ok++; c.b = Math.min(6, c.b + 1); c.due = now + INTERVALS[c.b] * DAY; }
-    S.save();
+    S.save(); syncSoon();
   }
 
   /* ================= Metinde kelime vurgulama ================= */
@@ -616,6 +659,7 @@
         '<label>Sesli telaffuz ' + sel("tts", [true, false], (v) => (v ? "Açık" : "Kapalı")) + "</label></section>" +
         '<section class="card form"><h3>Günlük paragraflar</h3><p class="muted">Her gün yeni YDS/YÖKDİL tarzı sağlık paragrafları internetten yüklenir; yüklendikten sonra çevrimdışı da okunur. ' + dailySets().length + " paragraf yüklü" + (st().lastFetch ? " · son güncelleme: " + new Date(st().lastFetch).toLocaleString("tr-TR") : "") + ".</p>" +
         '<label>Açılışta otomatik güncelle ' + sel("autoUpdate", [true, false], (v) => (v ? "Açık" : "Kapalı")) + '</label><button class="btn" data-act="updateNow">Şimdi güncelle</button></section>' +
+        '<section class="card form"><h3>Uygulama güncellemesi ve bildirimler</h3>' + nativeSettings(sel) + "</section>" +
         '<section class="card"><h3>Yedek</h3><p class="muted">İlerlemen yalnızca bu cihazda tutulur. Telefon değiştirirsen yedeği kopyalayıp yeni cihaza yapıştır.</p>' +
         '<button class="btn" data-act="backup">Yedeği panoya kopyala</button>' +
         '<textarea id="restore" placeholder="Yedeği buraya yapıştır…" rows="3"></textarea><button class="btn ghost" data-act="restore">Yedekten yükle</button></section>' +
@@ -624,6 +668,17 @@
     }
   };
   let resetArmed = false;
+  function nativeSettings(sel) {
+    if (!NB() || !NB().getInfo) return '<p class="muted">Otomatik güncelleme ve bildirimler Android uygulamasında çalışır. Tarayıcı sürümü her açılışta güncel dosyaları alır.</p>';
+    const i = nativeInfo() || {};
+    const status = { checking: "Denetleniyor…", none: "Uygulama güncel.", ready: "Yeni sürüm hazır; Yenile'ye dokun.", apk: "Yeni APK gerekiyor.", error: "Denetlenemedi: " + (UPD.msg || "") }[UPD.state] || "";
+    const hours = []; for (let h = 6; h <= 23; h++) hours.push(pad2(h) + ":00");
+    return '<p class="muted">Sürüm ' + esc(i.versionName || "?") + " · derleme " + esc(i.build || "?") + " · " + (i.source === "ota" ? "internetten güncellendi" : "APK içindeki sürüm") + (status ? "<br>" + esc(status) : "") + "</p>" +
+      '<button class="btn" data-act="checkApp">Güncellemeleri denetle</button>' +
+      '<p class="muted">Web dosyaları değişince uygulama bunları kendiliğinden indirir (APK kurmaya gerek yok). Yalnızca native kod değişirse yeni APK istenir.</p>' +
+      '<label>Bildirimler (hatırlatma, yeni paragraf, güncelleme) ' + sel("remind", [true, false], (v) => (v ? "Açık" : "Kapalı")) + "</label>" +
+      "<label>Hatırlatma saati " + sel("remindTime", hours) + "</label>";
+  }
 
   /* ================= Yönlendirme ================= */
   function route() {
@@ -739,6 +794,9 @@
     prev: () => { if (Q && Q.i > 0) { Q.i--; rerender(); window.scrollTo(0, 0); } },
     goto: (a) => { if (Q) { Q.i = +a; rerender(); window.scrollTo(0, 0); } },
     finishExam: () => { if (!Q) return; if (!Q.confirm && Q.ans.some((x) => x === null)) { Q.confirm = true; rerender(); } else finishQuiz(); },
+    checkApp: () => { if (NB() && NB().checkUpdate) NB().checkUpdate(true); },
+    applyUpdate: () => { if (NB() && NB().applyUpdate) NB().applyUpdate(); },
+    dismissBanner: () => { UPD.dismissed = true; renderBanner(); },
     updateNow: () => { fetchDaily(true).then(() => { if (location.hash === "#/settings") rerender(); }); },
     backup: () => { const r = copyText(S.exportJSON()); Promise.resolve(r).then((ok) => toast(ok ? "Yedek panoya kopyalandı" : "Kopyalanamadı")); },
     restore: () => {
@@ -759,8 +817,8 @@
     const k = e.target.dataset && e.target.dataset.bind;
     if (!k || k === "wq") return;
     const v = e.target.value;
-    st().settings[k] = (k === "tts" || k === "autoUpdate") ? v === "true" : /^\d+$/.test(v) ? +v : v;
-    S.save(); if (k === "theme") applyTheme(); toast("Kaydedildi");
+    st().settings[k] = (k === "tts" || k === "autoUpdate" || k === "remind") ? v === "true" : /^\d+$/.test(v) ? +v : v;
+    S.save(); if (k === "theme") applyTheme(); if (k === "remind" || k === "remindTime") syncReminder(); toast("Kaydedildi");
   });
   document.addEventListener("input", (e) => {
     if (e.target.dataset && e.target.dataset.bind === "wq") {
@@ -783,6 +841,8 @@
   window.addEventListener("DOMContentLoaded", () => {
     applyTheme();
     route();
+    if (NB() && NB().checkUpdate) { try { NB().checkUpdate(false); } catch (e) { /* eski köprü */ } }
+    syncReminder();
     if (st().settings.autoUpdate && Date.now() - st().lastFetch > 6 * 3600000) {
       fetchDaily(false).then((r) => { if (r && r.added && /^#\/(read)?$/.test(location.hash)) rerender(); });
     }
@@ -791,5 +851,5 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   });
-  window.__app = { fetchDaily, loadDaily, dailySets, VIEWS, ACT, st, allWords, pickQuestions, SINGLES, SETS, QBYID, makeVocabQuiz, route };
+  window.__app = { syncReminder, reminderBody, fetchDaily, loadDaily, dailySets, VIEWS, ACT, st, allWords, pickQuestions, SINGLES, SETS, QBYID, makeVocabQuiz, route };
 })();

@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 tests/shots/
+*.apk
+android/local.properties

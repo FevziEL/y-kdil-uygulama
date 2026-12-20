@@ -1,8 +1,12 @@
 package com.fevzi.yokdilsaglik;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
@@ -12,27 +16,48 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Web uygulamasını (assets/www) bir WebView içinde gösterir. İnternet yalnızca günlük paragraf güncellemesi içindir. */
+/** Web uygulamasını bir WebView içinde gösterir; otomatik güncelleme, hatırlatma ve sesli telaffuz köprüsünü sağlar. */
 public class MainActivity extends Activity {
-    /** İçerik bu sanal adresten sunulur (Android'in bu iş için ayırdığı alan adı; internete gitmez).
-     *  Adres sabit olduğu için kayıtlı veriler (localStorage) sürümler arasında korunur. */
+    /** İçerik bu sanal adresten sunulur (internete gitmez). Adres sabit: kayıtlı veriler (localStorage) sürümler arasında korunur. */
     static final String HOST = "appassets.androidplatform.net";
     static final String START = "https://" + HOST + "/index.html";
+    static final long AUTO_CHECK_MS = 6L * 60 * 60 * 1000;
 
     private WebView web;
+    private SharedPreferences prefs;
     private TextToSpeech tts;
     private volatile boolean ttsReady;
+    private volatile File activeDir;                 // null → APK içindeki dosyalar
+    private int bundledBuild, currentBuild, versionCode;
+    private String versionName = "";
+    private boolean askedPermission;
+    private final AtomicBoolean checking = new AtomicBoolean();
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        prefs = getSharedPreferences("app", MODE_PRIVATE);
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            versionCode = Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
+            versionName = pi.versionName == null ? "" : pi.versionName;
+        } catch (Exception ignored) { }
+        bundledBuild = readBundledBuild();
+        selectContent();
+
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
                 int r = tts.setLanguage(Locale.US);
@@ -62,7 +87,47 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl(START);
+        web.loadUrl(START + hashFor(getIntent()));
+        Reminders.schedule(getApplicationContext(), false);
+    }
+
+    /** Bildirime dokunulunca açılacak sayfa (yalnızca a-z ve / kabul edilir). */
+    private static String hashFor(Intent i) {
+        String go = i == null ? null : i.getStringExtra("go");
+        return go != null && go.matches("[a-z/]{1,30}") ? "#/" + go : "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String h = hashFor(intent);
+        if (web != null && !h.isEmpty()) web.evaluateJavascript("location.hash='" + h + "'", null);
+    }
+
+    /* ---------- İçerik seçimi ve sunumu ---------- */
+    private int readBundledBuild() {
+        try (InputStream in = getAssets().open("www/update.json")) {
+            return Updater.parse(new String(Updater.readAll(in, 200 * 1024), StandardCharsets.UTF_8)).build;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** Hazırlanmış güncelleme (www_next) varsa etkinleştirir; APK daha yeniyse eski güncellemeyi siler. */
+    private void selectContent() {
+        File base = getFilesDir();
+        File ota = new File(base, "www"), next = new File(base, "www_next");
+        int ob = Updater.bundleBuild(ota), nb = Updater.bundleBuild(next);
+        if (nb > Math.max(ob, bundledBuild)) {
+            Updater.deleteTree(ota);
+            if (next.renameTo(ota)) ob = Updater.bundleBuild(ota);
+        } else if (nb > 0) {
+            Updater.deleteTree(next);   // eskimiş hazırlık
+        }
+        if (ob > bundledBuild) { activeDir = ota; currentBuild = ob; }
+        else { activeDir = null; currentBuild = bundledBuild; Updater.deleteTree(ota); }
+        prefs.edit().putInt("curBuild", currentBuild).apply();
     }
 
     private static final Map<String, String> MIME = new HashMap<>();
@@ -79,8 +144,14 @@ public class MainActivity extends Activity {
         String p = u.getPath();
         p = (p == null || p.equals("/")) ? "index.html" : p.substring(1);
         try {
-            if (p.contains("..")) throw new IOException("yol geçersiz");
-            InputStream in = getAssets().open("www/" + p);
+            if (!Updater.safePath(p)) throw new IOException("yol geçersiz");
+            InputStream in = null;
+            File dir = activeDir;
+            if (dir != null) {
+                File f = new File(dir, p);
+                if (f.isFile()) in = new FileInputStream(f);
+            }
+            if (in == null) in = getAssets().open("www/" + p);
             String ext = p.substring(p.lastIndexOf('.') + 1);
             String mime = MIME.containsKey(ext) ? MIME.get(ext) : "application/octet-stream";
             WebResourceResponse r = new WebResourceResponse(mime, "UTF-8", in);
@@ -94,8 +165,85 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** JavaScript → Android: sesli telaffuz (cihazın İngilizce TTS motoru). */
+    private void js(final String code) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
+    }
+
+    private void postUpdate(String state, Updater.Manifest m, String err) {
+        try {
+            JSONObject o = new JSONObject().put("state", state);
+            if (m != null) {
+                o.put("version", m.version).put("build", m.build).put("notes", m.notes);
+                if (!m.apkUrl.isEmpty()) o.put("url", m.apkUrl);
+            }
+            if (err != null) o.put("msg", err);
+            js("window.onNativeUpdate&&window.onNativeUpdate(" + o + ")");
+        } catch (Exception ignored) { }
+    }
+
+    /* ---------- JavaScript köprüsü ---------- */
     class Bridge {
+        @JavascriptInterface
+        public String getInfo() {
+            try {
+                return new JSONObject().put("versionName", versionName).put("versionCode", versionCode)
+                        .put("build", currentBuild).put("bundled", bundledBuild)
+                        .put("source", activeDir != null ? "ota" : "apk").toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void checkUpdate(final boolean manual) {
+            File next = new File(getFilesDir(), "www_next");
+            if (!manual && Updater.bundleBuild(next) > currentBuild) {      // indirilmiş ama uygulanmamış sürüm var
+                postUpdate("ready", Updater.readManifest(next), null);
+                return;
+            }
+            if (!manual && System.currentTimeMillis() - prefs.getLong("lastCheck", 0) < AUTO_CHECK_MS) return;
+            if (!checking.compareAndSet(false, true)) return;
+            if (manual) postUpdate("checking", null, null);
+            new Thread(() -> {
+                try {
+                    Updater.Result r = Updater.run(Config.BASE, currentBuild, versionCode, getFilesDir(), Updater::httpGet);
+                    prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
+                    if (manual || "ready".equals(r.state) || "apk".equals(r.state)) postUpdate(r.state, r.manifest, null);
+                } catch (Exception e) {
+                    if (manual) postUpdate("error", null, e.getMessage() == null ? "bağlantı hatası" : e.getMessage());
+                } finally {
+                    checking.set(false);
+                }
+            }, "updater").start();
+        }
+
+        /** Hazırlanan güncellemeyi hemen uygular (sayfayı yeniler). */
+        @JavascriptInterface
+        public void applyUpdate() {
+            runOnUiThread(() -> { selectContent(); web.clearCache(true); web.loadUrl(START); });
+        }
+
+        @JavascriptInterface
+        public void setReminder(boolean on, int hour, int minute, String body, String activeDay) {
+            prefs.edit().putBoolean("remind", on)
+                    .putInt("hour", Math.max(0, Math.min(23, hour)))
+                    .putInt("minute", Math.max(0, Math.min(59, minute)))
+                    .putString("body", body == null ? "" : body)
+                    .putString("activeDay", activeDay == null ? "" : activeDay).apply();
+            Reminders.schedule(getApplicationContext(), false);
+            if (on && Build.VERSION.SDK_INT >= 33 && !askedPermission
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                askedPermission = true;
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7));
+            }
+        }
+
+        /** Uygulama günlük paragrafları aldığında: bildirimin aynı paragrafı yeniden duyurmaması için. */
+        @JavascriptInterface
+        public void markDaily(String date) {
+            if (date != null && date.compareTo(prefs.getString("lastDaily", "")) > 0) prefs.edit().putString("lastDaily", date).apply();
+        }
+
         @JavascriptInterface
         public void speak(String text) {
             if (!ttsReady || text == null || text.isEmpty()) return;

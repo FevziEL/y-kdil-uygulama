@@ -163,5 +163,12 @@ mark { background: #ffe58a; color: #3b2f00; border-radius: 4px; padding: 0 3px; 
 .sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
 .sheet-card { position: relative; background: var(--card); width: 100%; max-width: 640px; border-radius: 22px 22px 0 0; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); max-height: 80vh; overflow: auto; }
 .sheet-card .close { position: absolute; right: 8px; top: 8px; }
-#toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 24px); transform: translateX(-50%) translateY(20px); background: #14213d; color: #fff; padding: 10px 16px; border-radius: 999px; opacity: 0; transition: .25s; z-index: 40; pointer-events: none; font-size: .9rem; }
+#toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 110px); transform: translateX(-50%) translateY(20px); background: #14213d; color: #fff; padding: 10px 16px; border-radius: 999px; opacity: 0; transition: .25s; z-index: 40; pointer-events: none; font-size: .9rem; }
 #toast.show { opacity: 1; transform: translateX(-50%); }
+
+/* güncelleme çubuğu */
+#banner { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px); z-index: 25; max-width: 616px; margin: 0 auto; background: var(--card); border: 1px solid var(--pri); border-radius: 16px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#banner[hidden] { display: none; }
+#banner .bn-btns { display: flex; gap: 6px; flex: none; }
+#banner .btn { margin: 0; text-decoration: none; display: inline-flex; align-items: center; }
+body.full #banner { bottom: 12px; }

@@ -3,7 +3,7 @@
   const KEY = "yokdil.v1";
   const defaults = () => ({
     v: 1,
-    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true },
+    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true, remind: true, remindTime: "20:00" },
     cards: {},      // kelime kartları: {id: {b: kutu 0-6, due: zaman, n: tekrar, ok: doğru}}
     custom: [],     // kullanıcının eklediği kelimeler (VOCAB ile aynı biçim)
     qstat: {},      // soru istatistiği: {id: {n, ok, last}}

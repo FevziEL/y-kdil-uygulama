@@ -31,7 +31,7 @@ android {
 
 // Web uygulaması depo kökündedir; derlemede assets/www içine kopyalanır.
 tasks.register("copyWeb", Copy) {
-    from("$rootDir/..") { include "index.html", "manifest.json", "css/**", "js/**", "icons/**" }
+    from("$rootDir/..") { include "index.html", "manifest.json", "update.json", "css/**", "js/**", "icons/**" }
     into "$buildDir/generated/web/www"
 }
 preBuild.dependsOn "copyWeb"

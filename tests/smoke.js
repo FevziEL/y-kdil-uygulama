@@ -134,6 +134,58 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   });
   ok(info.vqOk && info.vq === 10, "otomatik kelime testi geçerli 5 şıklı sorular üretiyor");
 
+  console.log("Android köprüsü (sahte): güncelleme + bildirim");
+  const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
+  const np = await nctx.newPage();
+  const nerr = [];
+  np.on("pageerror", (e) => nerr.push(e.message));
+  await np.addInitScript(() => {
+    window.__calls = [];
+    window.AndroidBridge = {
+      getInfo: () => JSON.stringify({ versionName: "1.0.0", versionCode: 1, build: 2, bundled: 2, source: "apk" }),
+      checkUpdate: (m) => window.__calls.push(["checkUpdate", m]),
+      applyUpdate: () => window.__calls.push(["applyUpdate"]),
+      setReminder: (on, h, m, body, day) => window.__calls.push(["setReminder", on, h, m, body, day]),
+      markDaily: (d) => window.__calls.push(["markDaily", d]),
+      speak: (t) => window.__calls.push(["speak", t])
+    };
+  });
+  await np.route("**/raw.githubusercontent.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(daily) }));
+  await np.goto(base);
+  await np.waitForSelector(".hero");
+  await np.waitForFunction(() => window.__calls.some((c) => c[0] === "setReminder"));
+  const calls = () => np.evaluate(() => window.__calls);
+  let c = await calls();
+  ok(c.some((x) => x[0] === "checkUpdate" && x[1] === false), "açılışta otomatik güncelleme denetimi başlatılıyor");
+  const rem = c.find((x) => x[0] === "setReminder");
+  ok(rem[1] === true && rem[2] === 20 && rem[3] === 0 && rem[4].includes("Bugünkü çalışma") && rem[5] === "", "hatırlatma 20:00, metin hazır, bugün henüz çalışılmadı");
+  ok(c.some((x) => x[0] === "markDaily"), "günlük paragraf tarihi bildirim tarafına bildirildi");
+  await np.evaluate(() => window.onNativeUpdate({ state: "ready", version: "1.0.3", build: 3, notes: "• Yeni sorular" }));
+  ok(await np.locator("#banner").isVisible() && (await np.locator("#banner").innerText()).includes("Yeni sürüm hazır"), "yeni sürüm çubuğu görünüyor");
+  await np.screenshot({ path: shots ? path.join(shots, "10-banner.png") : "/dev/null" });
+  await np.click('#banner [data-act="applyUpdate"]');
+  ok((await calls()).some((x) => x[0] === "applyUpdate"), "'Yenile' köprüye iletiliyor");
+  await np.evaluate(() => window.onNativeUpdate({ state: "apk", url: "https://github.com/x/y/releases/download/latest/YokdilSaglik.apk" }));
+  ok((await np.locator("#banner a").getAttribute("href")).endsWith("YokdilSaglik.apk"), "APK gerekince indirme bağlantısı çıkıyor");
+  await np.click('#banner [data-act="dismissBanner"]');
+  ok(await np.locator("#banner").isHidden(), "'Sonra' çubuğu kapatıyor");
+  await np.goto(base + "#/settings");
+  await np.waitForSelector('[data-act="checkApp"]');
+  ok((await np.locator("#view").innerText()).includes("derleme 2"), "ayarlarda sürüm/derleme bilgisi");
+  await np.click('[data-act="checkApp"]');
+  ok((await calls()).some((x) => x[0] === "checkUpdate" && x[1] === true), "elle denetleme köprüye iletiliyor");
+  await np.selectOption('select[data-bind="remindTime"]', "09:00");
+  ok((await calls()).filter((x) => x[0] === "setReminder").pop()[2] === 9, "saat değişince alarm yeniden kuruluyor");
+  await np.selectOption('select[data-bind="remind"]', "false");
+  ok((await calls()).filter((x) => x[0] === "setReminder").pop()[1] === false, "bildirimler kapatılınca alarm iptal ediliyor");
+  await np.screenshot({ path: shots ? path.join(shots, "11-settings-native.png") : "/dev/null" });
+  // bir kart çalışınca "bugün çalışıldı" bilgisi gönderilmeli
+  await np.evaluate(() => { const a = window.__app; a.st().settings.remind = true; });
+  await np.goto(base + "#/study"); await np.waitForSelector(".flash"); await np.click(".flash"); await np.click('[data-arg="good"]');
+  await np.waitForFunction(() => window.__calls.filter((c) => c[0] === "setReminder").pop()[5] !== "", null, { timeout: 4000 });
+  ok(true, "çalışıldıktan sonra alarm 'bugün çalışıldı' bilgisiyle güncellendi (gereksiz hatırlatma gitmez)");
+  ok(nerr.length === 0, "köprülü sayfada JS hatası yok" + (nerr.length ? ": " + nerr.join("|") : ""));
+
   ok(errors.length === 0, "konsolda hata yok" + (errors.length ? ": " + errors.join(" | ") : ""));
   await browser.close(); server.close();
   console.log(fails ? `\n${fails} kontrol BAŞARISIZ` : "\nTüm kontroller geçti");

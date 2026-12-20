@@ -15,6 +15,12 @@ YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı 
 Uygulama `content/daily.json` dosyasını açılışta (6 saatte bir) ve **Ayarlar → Şimdi güncelle** ile indirir; doğrular ve cihaza kaydeder. Yeni paragraf eklemek için bkz. [`content/README.md`](content/README.md) — APK'yı yeniden derlemek gerekmez.
 Adres `js/config.js` içindedir (depo herkese açık olmalı; özel depoda raw dosyalar 404 döner, uygulama bu durumda normal çalışmaya devam eder).
 
+## Otomatik güncelleme ve bildirimler (Android)
+- **Uygulama kendini günceller:** Açılışta (6 saatte bir) ve **Ayarlar → Güncellemeleri denetle** ile depodaki `update.json` okunur. Değişen web dosyaları indirilir, her biri SHA-256 ile doğrulanır, **Yenile**'ye dokununca (ya da bir sonraki açılışta) devreye girer. APK'yı yeniden kurmaya gerek yoktur. Yarım/bozuk indirme asla uygulanmaz.
+- `main`'e web dosyası (`js/ css/ index.html icons/`) push edince `release-manifest.yml` `update.json`'u otomatik yeniler (el ile: `node tools/release.js --note "Ne değişti"`).
+- Yalnızca **native kod** (Java, manifest) değişirse yeni APK gerekir: `android/app/build.gradle` içindeki `versionCode`'u artır ve `node tools/release.js --min-apk <yeni versionCode>` çalıştır. Eski APK'lı kullanıcılar uygulamada "Yeni APK'yı indir" çubuğu görür.
+- **Bildirimler** (Ayarlar'dan açılıp kapatılır, saat seçilir): günlük çalışma hatırlatması (bugün zaten çalıştıysan gelmez), yeni günlük paragraf, uygulama güncellemesi. Android 13+'ta ilk açılışta izin sorulur. Telefon yeniden başlayınca alarm kendiliğinden yeniden kurulur.
+
 ## Android APK
 GitHub Actions (`Build APK`) her `main` push'unda APK'yı derler ve **Releases → "Son sürüm (APK)"** altına `YokdilSaglik.apk` olarak koyar. Telefonda indirip kur ("bilinmeyen kaynaklardan yükleme" izni gerekir).
 Yerelde derlemek için: JDK 17 + Android SDK (platform 34), sonra

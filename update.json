@@ -1,10 +1,10 @@
 {
- "build": 5,
- "version": "1.0.5",
+ "build": 6,
+ "version": "1.0.6",
  "minApk": 0,
- "apk": "https://github.com/FevziEL/yokdil-saglik/releases/download/latest/YokdilSaglik.apk",
+ "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Okuma antolojisi: 60 uzun C1/C2 metin, sözlükçe, terim testi, kartlara ekleme"
+  "Depo adresi güncellendi (y-kdil-uygulama)"
  ],
  "files": {
   "css/style.css": "399771b6e6f00b2ff02152ebb98159e95f25b4b96603ddb261ea049d65e67b62",
@@ -12,8 +12,8 @@
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "a2e32bc5d6c308c52e02d901e0152bed08e988ce431b8fb6a47cf8e67355762e",
-  "js/app.js": "ad96478813626e4125df6c538c6d53f571eb5d285d4e71126fd0d0846c6c2fef",
-  "js/config.js": "218783660ca15514667525865eb193834f7300981d2b65ae17b000e6a163dee7",
+  "js/app.js": "d3893c1f614e702a9f386e0a3af383673c8b564f6bf3c25f1d9c1ae2315ab520",
+  "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/packs.js": "4baf38ab387612fb3140d86893c7d261bbca950278dd4d5ead2a42a42aea42c0",

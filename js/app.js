@@ -5,7 +5,7 @@
   const st = () => S.state;
   const DAY = 86400000;
   const INTERVALS = [0, 1, 2, 4, 8, 16, 32]; // kutuya göre gün
-  const APP_VERSION = "1.1.0";
+  const APP_VERSION = "1.1.1";
 
   /* ================= Yardımcılar ================= */
   const $ = (s, r) => (r || document).querySelector(s);

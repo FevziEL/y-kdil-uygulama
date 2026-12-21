@@ -7,7 +7,7 @@
  * Uygulama bu dosyadaki SHA-256 değerleriyle indirdiği dosyaları doğrular. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..");
-const REPO = "FevziEL/yokdil-saglik";
+const REPO = "FevziEL/y-kdil-uygulama";
 const out = path.join(root, "update.json");
 
 function walk(dir, acc) {

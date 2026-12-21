@@ -3,7 +3,7 @@
 Amaç: uygulamanın **her gün 3 yeni okuma paragrafı** göstermesi. Uygulama yalnızca tarihi gelmiş (`date <= bugün`) paragrafları gösterir; bu yüzden paragraflar önceden (en az 14 gün ileriye) yazılır ve `content/daily.json` dosyasına eklenir. Görevin: bu ön stoğu 14 gün ileride tut.
 
 ## Adımlar
-1. Depoyu hazırla (`FevziEL/yokdil-saglik`, `main` dalı, push yetkisiyle) ve `git pull`.
+1. Depoyu hazırla (`FevziEL/y-kdil-uygulama`, `main` dalı, push yetkisiyle) ve `git pull`.
 2. `content/daily.json` içindeki en geç `date` değerini bul. Bugünden itibaren **14 gün ileriye** kadar eksik her gün için **3 paragraf** yaz (her gün için id: `dYYYYMMDD-1`, `-2`, `-3`). Eksik gün yoksa hiçbir şey yapma.
 3. Her paragraf için `content/README.md` ve `content/daily.json`'daki örneklere uy:
    - 110–170 kelime özgün akademik İngilizce, YDS/YÖKDİL üslubu; Türkçe başlık; doğal Türkçe çeviri (`tr`); tam 4 soru (ana fikir, ayrıntı, NOT/kelime/zamir, çıkarım), 5 şık, tek doğru cevap.

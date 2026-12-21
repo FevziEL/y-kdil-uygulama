@@ -1,9 +1,7 @@
 name: GitHub Pages (tarayıcı sürümü)
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:   # elle çalıştır (Settings → Pages → Source: GitHub Actions seçildikten sonra)
 
 permissions:
   contents: read

@@ -91,6 +91,21 @@
   PACKS.forEach((p) => (p.sets || []).forEach(addSet));
   const totalQ = () => Object.keys(QBYID).length;
 
+  /* ---- Okuma antolojisi (EPUB'lardan içe aktarılan metinler + sözlükçe) ---- */
+  const ANTH = window.ANTHOLOGY || [];
+  const anthKey = (ed, n) => ed.id + "." + n;
+  const findPassage = (key) => {
+    const m = /^(.+)\.(\d+)$/.exec(key || ""); if (!m) return null;
+    const ed = ANTH.find((e) => e.id === m[1]); if (!ed) return null;
+    const p = ed.passages.find((x) => x.n === +m[2]); return p ? { ed, p } : null;
+  };
+  const plain = (t) => t.replace(/\*\*/g, "");
+  const anthRead = (ed, n) => (st().anth.read || {})[anthKey(ed, n)];
+  function nextUnreadPassage() {
+    for (const ed of ANTH) for (const p of ed.passages) if (!anthRead(ed, p.n)) return { ed, p };
+    return null;
+  }
+
   /* ================= Android köprüsü: uygulama güncellemesi ve hatırlatma ================= */
   const NB = () => window.AndroidBridge || null;
   let UPD = { state: "idle" };
@@ -411,6 +426,8 @@
     if (wt) tasks.push({ ico: "🎯", t: window.QTYPES[wt].name + " soruları", sub: s.tstat[wt] && s.tstat[wt].n ? "%" + pct(s.tstat[wt].ok, s.tstat[wt].n) + " başarı · 8 soru" : "henüz çözülmedi · 8 soru", act: "practiceType", arg: wt, done: (dt[wt] || 0) >= 8 });
     const tp = todaysPassage();
     if (tp) tasks.push({ ico: "📖", t: "Okuma: " + tp.set.title, sub: tp.label, act: "open", arg: tp.set.id, done: !!day.read });
+    const nx = nextUnreadPassage();
+    if (nx) tasks.push({ ico: "📚", t: "Antoloji: " + nx.p.title, sub: nx.p.level + " · " + nx.ed.label, act: "go", arg: "apass/" + anthKey(nx.ed, nx.p.n), done: !!day.anth });
     if (s.wrong.length) tasks.push({ ico: "♻️", t: "Yanlışlarını tekrar et", sub: s.wrong.length + " soru", act: "startWrong", arg: "", done: false });
     return tasks;
   }
@@ -586,7 +603,7 @@
       const it = Q.items[Q.i], exam = Q.mode === "exam";
       const sel = Q.ans[Q.i], answered = sel !== null;
       if (!Q.shownAt && (exam || !answered)) Q.shownAt = Date.now();
-      const typeName = it.type === "vq" ? "Kelime testi" : window.QTYPES[it.type].name;
+      const typeName = typeLabel(it.type);
       let passage = "";
       if (it.passage) {
         let html = hl(it.passage, true);
@@ -622,6 +639,7 @@
     after() { if (Q && Q.mode === "exam") startTimer(); const f = $(".fb"); if (f) f.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   };
 
+  const typeLabel = (t) => (t === "vq" ? "Kelime testi" : t === "gq" ? "Sözlükçe testi" : window.QTYPES[t].name);
   const reportBtn = (it) => it.ephemeral ? "" : '<button class="btn small ghost" data-act="report" data-arg="' + esc(it.id) + '">🚩 Hata bildir</button>';
   function touchQ() { if (Q && Q.shownAt) { Q.spent[Q.i] = (Q.spent[Q.i] || 0) + Date.now() - Q.shownAt; Q.shownAt = 0; } }
   const remaining = () => Math.max(0, Q.limit - Math.floor((Date.now() - Q.start) / 1000));
@@ -663,7 +681,7 @@
       if (!LAST) { location.hash = "#/practice"; return ""; }
       const L = LAST, p = pct(L.correct, L.total);
       const emoji = p >= 80 ? "🏆" : p >= 60 ? "👍" : "💪";
-      const types = Object.keys(L.byType).map((t) => "<li><span>" + esc(t === "vq" ? "Kelime testi" : window.QTYPES[t].name) + "</span><b>" + L.byType[t].ok + "/" + L.byType[t].n + (L.byType[t].ms ? ' <span class="muted">· ort. ' + Math.round(L.byType[t].ms / L.byType[t].n / 1000) + " sn</span>" : "") + "</b></li>").join("");
+      const types = Object.keys(L.byType).map((t) => "<li><span>" + esc(typeLabel(t)) + "</span><b>" + L.byType[t].ok + "/" + L.byType[t].n + (L.byType[t].ms ? ' <span class="muted">· ort. ' + Math.round(L.byType[t].ms / L.byType[t].n / 1000) + " sn</span>" : "") + "</b></li>").join("");
       const review = L.items.map((it, i) => {
         const a = L.ans[i], ok = a === it.a;
         if (ok) return "";
@@ -688,6 +706,7 @@
       };
       return headerBar("Okuma") +
         '<p class="muted pad">Metindeki altı çizili kelimelere dokun: anlamını gör, kartlara ekle. Günlük paragraflar internetten gelir.</p>' +
+        (ANTH.length ? '<button class="card row" data-act="go" data-arg="anth"><div><b>📚 Okuma antolojisi</b><div class="muted">' + ANTH.length + " sürüm · " + ANTH.reduce((a, e) => a + e.passages.length, 0) + ' uzun metin · C1/C2 · İng-İng sözlükçe</div></div><span class="chev">›</span></button>' : "") +
         (dailySets().length ? "<h3 class=\"pad\">Günlük paragraflar</h3>" + dailySets().map((s) => row(s, !st().seen.includes(s.id))).join("") : "") +
         "<h3 class=\"pad\">Okuma parçaları</h3>" + SETS.filter((s) => s.type === "reading" && !s.daily).map(row).join("") +
         "<h3 class=\"pad\">Cloze metinleri</h3>" + SETS.filter((s) => s.type === "cloze").map(row).join("");
@@ -712,6 +731,114 @@
         '<p class="foot">Altı çizili kelimelere dokun: tanıdık olanların anlamı çıkar, tanımadıklarını kartlara ekleyebilirsin.</p>';
     }
   };
+
+  /* ---- Okuma antolojisi ---- */
+  const lvlPill = (l) => '<span class="pill ' + (l === "C2" ? "c2" : "c1") + '">' + l + "</span>";
+  VIEWS.anth = {
+    tab: "read",
+    render() {
+      const rows = ANTH.map((ed) => {
+        const done = ed.passages.filter((p) => anthRead(ed, p.n)).length;
+        const c2 = ed.passages.filter((p) => p.level === "C2").length;
+        return '<button class="card row" data-act="go" data-arg="aed/' + ed.id + '"><div><b>' + esc(ed.label) + '</b><div class="muted">' + ed.passages.length + " metin · C1 " + (ed.passages.length - c2) + " / C2 " + c2 + " · okunan " + done + "/" + ed.passages.length + '</div></div><span class="chev">›</span></button>';
+      }).join("");
+      return headerBar("Okuma antolojisi", true) +
+        '<p class="muted pad">Uzun akademik metinler (yaklaşık 350 kelime). Önemli kelimeler <b class="kt">işaretlidir</b>: dokununca İngilizce tanım, eş anlamlılar ve Türkçe karşılık çıkar. Her metinden sonra sözlükçe testi çözebilir, terimleri kartlara ekleyebilirsin.</p>' + (rows || '<p class="muted pad">Henüz antoloji yok.</p>');
+    }
+  };
+  VIEWS.aed = {
+    tab: "read",
+    render(arg) {
+      const ed = ANTH.find((e) => e.id === arg);
+      if (!ed) { location.hash = "#/anth"; return ""; }
+      return headerBar(ed.label, true) +
+        ed.passages.map((p) => {
+          const r = anthRead(ed, p.n), words = plain(p.paras.join(" ")).split(/\s+/).length;
+          return '<button class="card row" data-act="go" data-arg="apass/' + anthKey(ed, p.n) + '"><div><b>' + p.n + ". " + esc(p.title) + "</b>" +
+            '<div class="muted">' + lvlPill(p.level) + " " + esc(p.subject) + " · " + words + " kelime · " + p.glossary.length + " terim" + (r ? " · ✓ okundu" : "") + '</div></div><span class="chev">›</span></button>';
+        }).join("");
+    }
+  };
+  let anthStart = null;
+  const termHtml = (ed, p, text) =>
+    text.split("**").map((part, i) => {
+      if (i % 2 === 0) return hl(part, true);
+      const idx = p.glossary.findIndex((g) => g.t.toLowerCase() === part.toLowerCase());
+      return idx >= 0 ? '<b class="kt" data-act="gloss" data-arg="' + anthKey(ed, p.n) + "." + idx + '">' + esc(part) + "</b>" : esc(part);
+    }).join("");
+  VIEWS.apass = {
+    tab: "read",
+    render(arg) {
+      const f = findPassage(arg);
+      if (!f) { location.hash = "#/anth"; return ""; }
+      const { ed, p } = f;
+      S.day().anth = true; S.save();
+      anthStart = { key: arg, t: Date.now() };
+      const idx = ed.passages.indexOf(p), prev = ed.passages[idx - 1], next = ed.passages[idx + 1];
+      const r = anthRead(ed, p.n);
+      return headerBar("Metin " + p.n + "/" + ed.passages.length, true, lvlPill(p.level)) +
+        '<section class="card article"><h2 style="margin-top:0">' + esc(p.title) + '</h2><div class="badges"><span class="pill">' + esc(p.subject) + '</span><span class="pill">' + esc(ed.label) + "</span></div>" +
+        p.paras.map((t) => "<p>" + termHtml(ed, p, t) + "</p>").join("") +
+        '<button class="btn ghost small" data-act="speakAnth" data-arg="' + arg + '">🔊 Metni dinle</button>' +
+        (r && r.wpm ? '<div class="muted">Okuma hızın ≈ ' + r.wpm + " kelime/dk</div>" : "") + "</section>" +
+        '<button class="btn big" data-act="anthDone" data-arg="' + arg + '">' + (r ? "✓ Okundu — tekrar işaretle" : "Okudum ✓") + "</button>" +
+        '<section class="card"><h3 style="margin-top:0">📖 Sözlükçe (' + p.glossary.length + " terim)</h3>" +
+        p.glossary.map((g, i) => '<div class="gl-item"><div class="gl-h"><span><b>' + esc(g.t) + '</b> <span class="muted">' + esc(g.pos) + "</span></span>" + (g.tr ? '<span class="gl-tr">' + esc(g.tr) + "</span>" : "") + '</div><div class="gl-def">' + esc(g.def) + "</div>" +
+          (g.syn ? '<div class="gl-syn">≈ ' + esc(g.syn) + "</div>" : "") + '<button class="btn small ghost" data-act="gAdd" data-arg="' + arg + "." + i + '">＋ Kartlara ekle</button></div>').join("") + "</section>" +
+        '<div class="rate"><button class="btn" data-act="glossQuiz" data-arg="' + arg + '">Terimleri sına</button><button class="btn ghost" data-act="gAddAll" data-arg="' + arg + '">Hepsini kartlara ekle</button></div>' +
+        '<div class="passage-nav">' + (prev ? '<button class="btn ghost" data-act="go" data-arg="apass/' + anthKey(ed, prev.n) + '">‹ ' + prev.n + ". metin</button>" : "<span></span>") +
+        (next ? '<button class="btn ghost" data-act="go" data-arg="apass/' + anthKey(ed, next.n) + '">' + next.n + ". metin ›</button>" : "<span></span>") + "</div>";
+    }
+  };
+
+  function glossEntry(key) {   // "sürüm.n.i"
+    const m = /^(.+)\.(\d+)\.(\d+)$/.exec(key || ""); if (!m) return null;
+    const f = findPassage(m[1] + "." + m[2]); const g = f && f.p.glossary[+m[3]];
+    return g ? { ed: f.ed, p: f.p, g } : null;
+  }
+  function sentenceWith(p, term) {
+    for (const para of p.paras) {
+      if (!para.toLowerCase().includes("**" + term.toLowerCase() + "**")) continue;
+      for (const sn of para.split(/(?<=[.!?])\s+/)) if (sn.toLowerCase().includes("**" + term.toLowerCase() + "**")) return plain(sn);
+    }
+    return "";
+  }
+  function addGlossCard(key) {   // true: yeni kart eklendi, false: zaten vardı (öne alındı)
+    const e = glossEntry(key); if (!e) return null;
+    const id = e.g.t.toLowerCase(), have = wordMap()[id];
+    const c = st().cards[id] || (st().cards[id] = { b: 0, due: 0, n: 0, ok: 0 });
+    if (have) { c.due = Math.min(c.due || 0, Date.now()); S.save(); return false; }
+    st().custom.push([e.g.t, e.g.pos, e.g.tr || "(İng.) " + e.g.def, e.g.syn || "", sentenceWith(e.p, e.g.t), "Tanım: " + e.g.def, "u"]);
+    S.save(); return true;
+  }
+  function openGloss(key) {
+    const e = glossEntry(key); if (!e) return;
+    const g = e.g, sh = $("#sheet");
+    sh.innerHTML = '<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-card"><button class="icon close" data-act="closeSheet" aria-label="Kapat">✕</button>' +
+      '<div class="wod-w">' + esc(g.t) + ' <button class="icon" data-act="speak" data-arg="' + esc(g.t) + '" aria-label="Dinle">🔊</button></div><div class="muted">' + esc(g.pos) + "</div>" +
+      (g.tr ? "<h3>" + esc(g.tr) + "</h3>" : "") + '<div class="gl-def">' + esc(g.def) + "</div>" + (g.syn ? '<div class="gl-syn">≈ ' + esc(g.syn) + "</div>" : "") +
+      '<button class="btn" data-act="gAdd" data-arg="' + key + '">＋ Kartlara ekle</button></div>';
+    sh.hidden = false;
+  }
+  function makeGlossQuiz(passageKey, n) {
+    const f = findPassage(passageKey); if (!f) return [];
+    const all = []; ANTH.forEach((ed) => ed.passages.forEach((p) => p.glossary.forEach((g, i) => all.push({ g, key: anthKey(ed, p.n) + "." + i, own: anthKey(ed, p.n) === passageKey }))));
+    const first = (t) => String(t).split(/[,;]/)[0].trim();
+    return shuffle(all.filter((x) => x.own)).slice(0, n).map((x, i) => {
+      const toTR = !!x.g.tr && i % 2 === 1;
+      const pool = all.filter((y) => y.g.t.toLowerCase() !== x.g.t.toLowerCase() && (toTR ? y.g.tr && first(y.g.tr) !== first(x.g.tr) : true));
+      const same = pool.filter((y) => y.g.pos === x.g.pos), src = same.length >= 4 ? same : pool;
+      const bad = []; const seen = new Set([toTR ? first(x.g.tr) : x.g.t.toLowerCase()]);
+      shuffle(src).forEach((y) => { const k = toTR ? first(y.g.tr) : y.g.t.toLowerCase(); if (bad.length < 4 && !seen.has(k) && !(x.g.syn || "").toLowerCase().includes(y.g.t.toLowerCase())) { seen.add(k); bad.push(y); } });
+      const opts = shuffle([x].concat(bad));
+      return {
+        id: "gq:" + x.key, ephemeral: true, wordId: x.g.t.toLowerCase(), type: "gq", topic: "a",
+        q: toTR ? "“" + x.g.t + "” (" + x.g.pos + ") teriminin Türkçe karşılığı hangisidir?" : "Aşağıdaki tanıma uyan terim hangisidir?\n\n“" + x.g.def + "”",
+        o: opts.map((y) => (toTR ? first(y.g.tr) : y.g.t)), a: opts.indexOf(x),
+        e: x.g.t + " (" + x.g.pos + ")" + (x.g.tr ? ": " + x.g.tr : "") + " — " + x.g.def + (x.g.syn ? " Eş anlamlılar: " + x.g.syn + "." : "")
+      };
+    });
+  }
 
   /* ---- Gramer ---- */
   VIEWS.grammar = {
@@ -964,6 +1091,25 @@
     reportClear: () => { st().reports = []; S.save(); rerender(); },
     shareBackup: () => { if (NB() && NB().share) NB().share(S.exportJSON(true)); },
     unk: (a) => openUnknown(a),
+    gloss: (a) => openGloss(a),
+    speakAnth: (a) => { const f = findPassage(a); if (f) speak(plain(f.p.paras.join(" "))); },
+    anthDone: (a) => {
+      const f = findPassage(a); if (!f) return;
+      const rec = { ts: Date.now() };
+      if (anthStart && anthStart.key === a) {
+        const secs = (Date.now() - anthStart.t) / 1000, words = plain(f.p.paras.join(" ")).split(/\s+/).length;
+        if (secs >= 20 && secs <= 3600) { rec.wpm = Math.round(words / (secs / 60)); toast("Okuma hızın ≈ " + rec.wpm + " kelime/dk"); }
+      }
+      const prev = st().anth.read[a]; if (prev && prev.wpm && !rec.wpm) rec.wpm = prev.wpm;
+      st().anth.read[a] = rec; S.save(); rerender();
+    },
+    gAdd: (a) => { const r = addGlossCard(a); if (r === null) return; toast(r ? "Kartlara eklendi" : "Zaten destede: çalışma kuyruğuna alındı"); closeSheet(); },
+    gAddAll: (a) => {
+      const f = findPassage(a); if (!f) return;
+      let n = 0; f.p.glossary.forEach((g, i) => { if (addGlossCard(a + "." + i)) n++; });
+      toast(n + " terim kartlara eklendi"); rerender();
+    },
+    glossQuiz: (a) => { const items = makeGlossQuiz(a, 10); if (items.length) startQuiz(items, "practice", "Sözlükçe"); else toast("Test oluşturulamadı"); },
     startWrong: () => {
       const items = st().wrong.map((id) => QBYID[id]).filter(Boolean);
       if (!items.length) { toast("Yanlış listen boş. Harika!"); return; }

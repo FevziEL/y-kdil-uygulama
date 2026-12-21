@@ -16,7 +16,8 @@
     seen: [],       // açılmış günlük paragraf kimlikleri
     lastFetch: 0,   // son başarılı güncelleme zamanı
     reports: [],    // "hata bildir" ile işaretlenen sorular
-    reads: {}       // okuma hızı kayıtları {paragrafId: {wpm, ts}}
+    reads: {},      // okuma hızı kayıtları {paragrafId: {wpm, ts}}
+    anth: { read: {} } // antoloji: okunan metinler {"sürüm.n": {ts, wpm}}
   });
 
   let state = defaults();

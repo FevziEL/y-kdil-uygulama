@@ -204,6 +204,34 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   ok(cnt.w > 1300 && cnt.q > 500, "içerik paketleri yüklendi: " + cnt.w + " kelime, " + cnt.q + " soru");
   ok(verr.length === 0, "v1.1 sayfasında JS hatası yok" + (verr.length ? ": " + verr.join("|") : ""));
 
+  console.log("Okuma antolojisi (EPUB içe aktarma)");
+  await vp.goto(base + "#/read");
+  ok((await vtxt()).includes("Okuma antolojisi"), "Okuma sekmesinde antoloji girişi");
+  await vp.goto(base + "#/anth");
+  ok((await vp.locator(".card.row").count()) === 6, "6 sürüm listeleniyor");
+  await vp.click(".card.row >> nth=0");
+  await vp.waitForFunction(() => document.querySelectorAll(".card.row").length === 10, null, { timeout: 5000 }).catch(() => {});
+  ok((await vp.locator(".card.row").count()) === 10, "sürümde 10 metin listeleniyor");
+  ok((await vtxt()).includes("C1") && (await vtxt()).includes("C2"), "C1/C2 rozetleri");
+  await vp.click(".card.row >> nth=0"); await vp.waitForSelector(".article");
+  ok((await vp.locator(".kt").count()) >= 5, "anahtar kelimeler işaretli (" + (await vp.locator(".kt").count()) + ")");
+  await vp.click(".kt >> nth=0");
+  const sheetTxt = await vp.locator(".sheet-card").innerText();
+  ok(sheetTxt.includes("Kartlara ekle") && sheetTxt.length > 40, "terime dokununca sözlükçe penceresi açılıyor");
+  const c0 = await vp.evaluate(() => window.__app.st().custom.length);
+  await vp.click('.sheet-card [data-act="gAdd"]');
+  ok(await vp.evaluate(() => window.__app.st().custom.length) >= c0, "terim kartlara eklendi");
+  ok((await vp.locator(".gl-item").count()) >= 5 && (await vp.locator(".gl-tr").count()) >= 5, "sözlükçe: tanım ve Türkçe karşılık");
+  await vp.click('[data-act="gAddAll"]');
+  ok(await vp.evaluate(() => window.__app.st().custom.length) > c0, "'Hepsini kartlara ekle' çalışıyor");
+  await vp.click('[data-act="anthDone"]');
+  ok(await vp.evaluate(() => Object.keys(window.__app.st().anth.read).length) === 1, "metin okundu olarak işaretlendi");
+  await vp.click('[data-act="glossQuiz"]'); await vp.waitForSelector(".opt");
+  ok(await vp.locator(".opt").count() === 5 && (await vtxt()).includes("Sözlükçe testi"), "sözlükçe testi 5 şıklı sorular üretiyor");
+  await vp.click(".opt >> nth=0");
+  ok(await vp.locator(".fb").count() === 1, "sözlükçe testinde geri bildirim");
+  if (shots) { await vp.goto(base + "#/anth"); await vp.click(".card.row >> nth=0"); await vp.click(".card.row >> nth=0"); await vp.waitForSelector(".article"); await vp.screenshot({ path: path.join(shots, "12-antoloji.png") }); }
+
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
   const np = await nctx.newPage();

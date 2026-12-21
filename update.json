@@ -1,26 +1,25 @@
 {
- "build": 4,
- "version": "1.0.4",
+ "build": 5,
+ "version": "1.0.5",
  "minApk": 0,
  "apk": "https://github.com/FevziEL/yokdil-saglik/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "1.300+ kelime, 500+ soru, günde 3 yeni okuma paragrafı",
-  "Ters/cümlede boşluk/yazarak kartlar, zor kart, sınav tarihi planı, tam deneme (80 soru)",
-  "Hata bildir, konu haritası, rozetler, widget, yazı boyutu"
+  "Okuma antolojisi: 60 uzun C1/C2 metin, sözlükçe, terim testi, kartlara ekleme"
  ],
  "files": {
-  "css/style.css": "4d820619af0a9a71ab07c477a5cfb5bfdaa59d8de8b3d20cfb0b4b60a5124fb4",
+  "css/style.css": "399771b6e6f00b2ff02152ebb98159e95f25b4b96603ddb261ea049d65e67b62",
   "icons/icon-192.png": "9422759d1400d44c190cb1419f318c41c89cbe7554697a0f3f9a357cc9ba874f",
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
-  "index.html": "ffda16358015dd39a941fa6eaa8f0c8175f0c07e1b2845ce879cfb93da7096c2",
-  "js/app.js": "2ab4d6606af91ef91342a096010482e4fe71a78ed0bd229fe801b84abeb87ede",
+  "index.html": "a2e32bc5d6c308c52e02d901e0152bed08e988ce431b8fb6a47cf8e67355762e",
+  "js/app.js": "ad96478813626e4125df6c538c6d53f571eb5d285d4e71126fd0d0846c6c2fef",
   "js/config.js": "218783660ca15514667525865eb193834f7300981d2b65ae17b000e6a163dee7",
+  "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/packs.js": "4baf38ab387612fb3140d86893c7d261bbca950278dd4d5ead2a42a42aea42c0",
   "js/data/questions.js": "ac4d6a18da5274ba0cf841034e681d8c552d50699674e96455b41056816e119b",
   "js/data/vocab.js": "1a22e9894075b8f253e2e4c9bfc82a456f1a866b486c28c9d5ef6d97f8eb5abc",
-  "js/store.js": "4b02703d9659256550e86980d03d26c64c6e918f6e97edb1d4cd84781687ff39",
+  "js/store.js": "3f0423a3c2f49dbac1765ed34e6a960ce6cf5f417da89daee05d0fbf0ae2c90b",
   "js/validate.js": "279d2f4945be85a322ceb94ea0e117fa151c6b0d9edea7c99c09871600451d98",
   "manifest.json": "f1537f4043de15230c61a7d4f241c8481861eba5d47d9e93885c1e5aaa33a11a"
  }

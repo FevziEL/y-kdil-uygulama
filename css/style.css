@@ -178,7 +178,7 @@ body.full #banner { bottom: 12px; }
 .btn.suggest { outline: 3px solid var(--pri); outline-offset: 2px; }
 .hint { color: var(--muted); font-family: ui-monospace, monospace; margin-top: 10px; letter-spacing: .5px; }
 .ex.big { font-size: 1.15rem; text-align: left; }
-.uw { cursor: pointer; border-bottom: 1px dotted var(--muted); }
+.uw { cursor: pointer; }
 .plan { list-style: none; padding: 0; margin: 6px 0 0; }
 .plan li button { width: 100%; text-align: left; display: flex; gap: 10px; align-items: center; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; }
 .plan li:first-child button { border-top: 0; }
@@ -193,3 +193,16 @@ body.full #banner { bottom: 12px; }
 .cmp b { display: block; font-size: 1.15rem; }
 .form label input[type="date"] { width: auto; }
 details.tr p { margin: 8px 0 0; line-height: 1.7; }
+
+/* antoloji */
+.kt { font-weight: 700; background: var(--pri-soft); border-bottom: 2px solid var(--pri); border-radius: 3px; padding: 0 2px; cursor: pointer; }
+.pill.c1 { background: var(--ok-soft); color: var(--ok); }
+.pill.c2 { background: #fff1d6; color: #9a5b00; }
+:root[data-theme="dark"] .pill.c2 { background: #3a2c10; color: #fbbf24; }
+.gl-item { border-top: 1px solid var(--line); padding: 10px 0; }
+.gl-item:first-child { border-top: 0; }
+.gl-item .gl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gl-item .gl-tr { color: var(--pri); font-weight: 600; }
+.gl-item .gl-def { font-size: .92rem; margin-top: 2px; }
+.gl-item .gl-syn { color: var(--muted); font-size: .85rem; font-style: italic; }
+.passage-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }

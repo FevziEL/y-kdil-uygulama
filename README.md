@@ -10,6 +10,7 @@ YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı 
 - **Deneme sınavı:** 20 / 40 soru ve **tam deneme (80 soru, 180 dk)**; soru başına süre analizi; yanlışlarım listesi; otomatik kelime testi
 - **Akıllı plan:** "Bugünün planı" zayıf konuna göre kendini kurar; **sınav tarihi** girince günlük kart/soru hedefi hesaplanır
 - **İstatistik:** haftalık karşılaştırma, rozetler, **dil bilgisi konu haritası**, tür bazında başarı ve süre, okuma hızı; seri (haftada 1 joker gün)
+- **Okuma antolojisi:** EPUB'lardan içe aktarılan uzun (~350 kelime) C1/C2 akademik metinler (6 sürüm, 60 metin); kalın anahtar terimlere dokununca İng-İng tanım + eş anlamlı + Türkçe karşılık; her metne sözlükçe, "terimleri sına" testi, terimleri kartlara ekleme, okundu/okuma hızı
 - **Okuma:** Türkçe çeviriyi aç/kapat, metni dinleme, okuma hızı ölçümü, **günde 3 yeni paragraf** (aşağıda)
 - **Hata bildir:** soruda hata görürsen tek dokunuşla işaretle, Ayarlar'dan GitHub'a gönder
 - Yazı boyutu, koyu tema, yedek (kopyala/paylaş/geri yükle), ana ekran **widget'ı** (günün kelimesi)
@@ -41,6 +42,7 @@ python3 -m http.server 8000      # sonra http://localhost:8000
 ## Geliştirme
 - `node tools/validate.js` — tüm içeriği denetler (CI'da da çalışır); `node tools/build-packs.js` — `content/packs/*.js` → `js/data/packs.js`
 - `node tools/length-bias.js` — "doğru şık hep en uzun" ipucunu ölçer; `node tools/blind-export.js` + `blind-compare.js` — soruları cevapsız dışa aktarıp bağımsız çözücünün cevaplarını anahtarla karşılaştırma
+- `python3 tools/import-epub.py *.epub` — YDS/YÖKDİL okuma antolojisi EPUB'larını `content/anthology/e*.json`'a çevirir (sonra `node tools/build-packs.js`); `content/anthology/trg.json` terimlerin Türkçe karşılıklarıdır (kimlik: `sürüm#metin#sıra`)
 - İçerik paketi biçimi: `content/packs/SPEC.md`; günlük paragraf üretim talimatı: `content/PROMPT.md`; Play Store: `docs/PLAY-STORE.md`
 - `node tests/smoke.js [ekran-görüntüsü-klasörü]` — Playwright ile uçtan uca test
 - Veri dosyaları: `js/data/vocab.js`, `questions.js`, `grammar.js`. **Kimlikler sıraya bağlıdır: yeni kelime/soruları listenin SONUNA ekle.**

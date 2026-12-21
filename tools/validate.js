@@ -123,6 +123,31 @@ if (fs.existsSync(dailyPath)) {
   }
 }
 
+// okuma antolojisi
+let nAnth = 0;
+const adir = path.join(root, "content/anthology");
+if (fs.existsSync(adir)) {
+  const ids = new Set();
+  fs.readdirSync(adir).filter((f) => /^e\d.*\.json$/.test(f)).forEach((f) => {
+    let e; try { e = JSON.parse(fs.readFileSync(path.join(adir, f), "utf8")); } catch (x) { return bad(`anthology/${f}: JSON okunamadı`); }
+    if (!/^e\d{8}-[0-9a-z]+$/.test(e.id || "") || ids.has(e.id)) bad(`anthology/${f}: sürüm id geçersiz/yinelenen (${e.id})`);
+    ids.add(e.id);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || "")) bad(`${e.id}: date geçersiz`);
+    (e.passages || []).forEach((p) => {
+      const t = `${e.id}#${p.n}`;
+      if (!p.title || !Array.isArray(p.paras) || !p.paras.length) return bad(`${t}: başlık/paragraf eksik`);
+      if (!["C1", "C2"].includes(p.level)) bad(`${t}: düzey C1/C2 olmalı`);
+      const bold = [...p.paras.join(" ").matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1].toLowerCase()), gl = (p.glossary || []).map((g) => g.t.toLowerCase());
+      bold.forEach((b) => { if (!gl.includes(b)) bad(`${t}: kalın kelime sözlükçede yok: ${b}`); });
+      gl.forEach((g) => { if (!bold.includes(g)) warn(`${t}: sözlükçe terimi metinde kalın değil: ${g}`); });
+      (p.glossary || []).forEach((g) => { if (!g.t || !g.def) bad(`${t}: sözlükçe girdisi eksik (${g.t})`); });
+      nAnth++;
+    });
+  });
+  const trgFile = path.join(adir, "trg.json");
+  if (fs.existsSync(trgFile)) { try { JSON.parse(fs.readFileSync(trgFile, "utf8")); } catch (x) { bad("anthology/trg.json okunamadı"); } }
+}
+
 if (warns.length) console.warn("UYARILAR:\n - " + warns.join("\n - "));
 if (errors.length) { console.error("HATALAR (" + errors.length + "):\n - " + errors.slice(0, 60).join("\n - ") + (errors.length > 60 ? "\n ... +" + (errors.length - 60) + " hata daha" : "")); process.exit(1); }
-console.log(`Tamam: ${win.VOCAB.length + packWords} kelime (${packWords} paketlerde), ${nq} soru, ${PACKS.length} paket, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf.`);
+console.log(`Tamam: ${win.VOCAB.length + packWords} kelime (${packWords} paketlerde), ${nq} soru, ${PACKS.length} paket, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf, ${nAnth} antoloji metni.`);

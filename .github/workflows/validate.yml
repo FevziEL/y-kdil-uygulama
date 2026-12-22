@@ -10,5 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node tools/build-packs.js && git diff --exit-code js/data/packs.js || (echo "js/data/packs.js güncel değil: node tools/build-packs.js çalıştır" && exit 1)
+      - name: Üretilen veri dosyaları güncel mi
+        run: |
+          node tools/build-packs.js
+          git diff --exit-code js/data/packs.js js/data/anthology.js
       - run: node tools/validate.js

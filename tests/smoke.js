@@ -359,6 +359,32 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   await ap.evaluate(() => window.onApkInstall({ state: "permission" }));
   ok((await ap.locator("#banner").innerText()).includes("izin ver"), "izin gerekince ne yapılacağı anlatılıyor");
 
+  console.log("v2.1: konu desteleri");
+  const dp = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  const derr = []; dp.on("pageerror", (e) => derr.push(e.message));
+  await dp.goto(base); await dp.waitForSelector(".deck-chips");
+  for (const id of ["pv", "prep", "conn", "syn", "exam"]) {
+    await dp.goto(base + "#/deck/" + id); await dp.waitForSelector("#dlist li");
+    await dp.click('[data-arg="study/' + id + '"]'); await dp.waitForSelector(".flash"); await dp.click('button[data-act="flip"]'); await dp.click('[data-arg="good"]');
+    await dp.goto(base + "#/deck/" + id); await dp.click('[data-act="deckQuiz"]'); await dp.waitForSelector(".opt");
+    const st = await dp.evaluate(() => ({ intro: window.__app.st().intro.n, mine: window.__app.st().introD, opts: document.querySelectorAll(".opt").length }));
+    ok(st.intro === 0 && st.mine[id] === 1 && st.opts === 5, id + ": kart çalışılıyor (genel yeni kart sınırı harcanmıyor), test 5 şıklı açılıyor");
+  }
+  const gen = await dp.evaluate(() => {
+    const A = window.__app; let bad = 0, n = 0;
+    for (const id of ["pv", "prep", "conn", "syn"]) {
+      const pool = A.deckWords(id);
+      pool.forEach((w, i) => { const q = A.makeDeckItem(id, w, pool, i); n++; if (q.o.length !== 5 || new Set(q.o.map((x) => String(x).toLowerCase())).size !== 5 || q.a < 0) bad++; });
+    }
+    return { n, bad, pv: A.deckWords("pv").length };
+  });
+  ok(gen.pv === 115 && gen.bad === 0, "115 phrasal verb destede; " + gen.n + " otomatik sorunun hepsinde 5 farklı şık");
+  await dp.goto(base + "#/deck/pv"); await dp.fill("#dsearch", "shed light");
+  ok((await dp.locator("#dlist li").count()) === 1, "deste içinde arama");
+  await dp.goto(base + "#/read"); await dp.waitForSelector('[data-arg="z1r1"]');
+  ok((await dp.locator('[data-arg^="z1"]').count()) === 14, "14 zor parça okuma sayfasında");
+  ok(derr.length === 0, "konu destelerinde JS hatası yok" + (derr.length ? ": " + derr.join("|") : ""));
+
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
   const np = await nctx.newPage();

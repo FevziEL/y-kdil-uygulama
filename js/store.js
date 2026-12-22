@@ -13,6 +13,7 @@
     days: {},       // günlük etkinlik: {"2026-12-20": {cards, qs, ok, newc}}
     exams: [],      // deneme sınavı geçmişi
     intro: { date: "", n: 0 },
+    introD: { date: "" }, // konu destelerinde bugün açılan yeni kartlar: {date, pv: n, ...}
     daily: [],      // internetten gelen günlük paragraflar (doğrulanmış)
     seen: [],       // açılmış günlük paragraf kimlikleri
     lastFetch: 0,   // son başarılı güncelleme zamanı
@@ -35,6 +36,7 @@
     state = Object.assign(d, raw);
     state.settings = Object.assign(d.settings, raw.settings || {});
     state.intro = Object.assign(d.intro, raw.intro || {});
+    state.introD = Object.assign(d.introD, raw.introD || {});
     // eski sürüm ayarları
     const s = state.settings;
     if (s.theme === "dark") s.theme = "night";

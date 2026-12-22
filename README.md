@@ -2,6 +2,13 @@
 
 YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı çalışan İngilizce çalışma uygulaması (Android + tarayıcı/PWA). Arada sağlık dışı konular da (çevre, teknoloji, ekonomi, toplum, psikoloji) gelir; oranı Ayarlar'dan seçilir.
 
+## 2.1 ile gelenler (internetten güncellenir, yeni APK gerekmez)
+- **Konu desteleri:** Phrasal Verb (115), Preposition (92), Bağlaç (88), Eş anlamlılar, Sınav kelimeleri; her birinde kart, test ve arama
+- **Sınav kelimeleri:** 2026 Mart YÖKDİL Sağlık ve 2026 Kasım YDS sınavlarında geçen kelimeler (ÖSYM soruları kopyalanmadı)
+- **Zor parçalar:** 10 okuma parçası (Türkçe çevirili), 4 cloze ve 69 yeni özgün soru
+- Phrasal verb anlam ve karşılıkları ydstime.com / bolkelime.com “115 Phrasal Verb” listesindendir
+- Desteler `js/data/decks.js` dosyasındadır; kelime ve sorular `content/packs/z1.js` içindedir
+
 ## 2.0 ile gelenler
 - **Yeni arayüz:** ana sayfa, alt menü, ikonlar; yarım kalan sınav/testi sürdürme, son kart puanını geri alma
 - **7 tema** (Otomatik, Açık, Sepya, Gece, AMOLED siyah, Lacivert, Orman) ve 5 vurgu rengi

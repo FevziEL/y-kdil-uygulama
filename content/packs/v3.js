@@ -3,7 +3,7 @@
   vocab: [
 /* ---------- Farmakoloji ve tedavi ---------- */
 ["analgesic","n","ağrı kesici (analjezik)","painkiller","Paracetamol is a commonly used analgesic for mild pain.","Parasetamol hafif ağrılar için sık kullanılan bir ağrı kesicidir.","h"],
-["antidote","n","panzehir","antitoxin, remedy","Naloxone acts as an antidote to opioid overdose.","Nalokson, opioid doz aşımına karşı bir panzehir olarak etki eder.","h"],
+["antidote","n","panzehir","remedy, counteragent","Naloxone acts as an antidote to opioid overdose.","Nalokson, opioid doz aşımına karşı bir panzehir olarak etki eder.","h"],
 ["antiviral","adj","antiviral, virüslere karşı etkili","","Antiviral drugs can shorten the duration of influenza.","Antiviral ilaçlar grip süresini kısaltabilir.","h"],
 ["antifungal","adj","mantar önleyici, antifungal","","The patient was given an antifungal cream for the skin infection.","Hastaya cilt enfeksiyonu için antifungal bir krem verildi.","h"],
 ["anticoagulant","n","pıhtılaşmayı önleyici ilaç (kan sulandırıcı)","blood thinner","Anticoagulant therapy lowers the risk of stroke in atrial fibrillation.","Antikoagülan tedavi, atriyal fibrilasyonda inme riskini azaltır.","h"],

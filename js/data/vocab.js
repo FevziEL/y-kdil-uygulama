@@ -227,7 +227,7 @@ window.VOCAB = [
 ["necessitate","v","gerektirmek, zorunlu kılmak","require, demand","Severe infection may necessitate hospital admission.","Ağır enfeksiyon hastaneye yatışı gerektirebilir.","a"],
 ["hinder","v","engellemek, aksatmak","hamper, impede","Lack of funding hinders medical research.","Fon eksikliği tıbbi araştırmayı engeller.","a"],
 ["hamper","v","engellemek, zorlaştırmak","hinder, obstruct","Bad weather hampered rescue efforts.","Kötü hava kurtarma çalışmalarını zorlaştırdı.","a"],
-["facilitate","v","kolaylaştırmak","ease, assist","Technology can facilitate communication between doctors.","Teknoloji doktorlar arası iletişimi kolaylaştırabilir.","a"],
+["facilitate","v","kolaylaştırmak","ease, assist, support","Technology can facilitate communication between doctors.","Teknoloji doktorlar arası iletişimi kolaylaştırabilir.","a"],
 ["foster","v","teşvik etmek, geliştirmek","promote, encourage","Schools should foster healthy eating habits.","Okullar sağlıklı beslenme alışkanlıklarını teşvik etmelidir.","a"],
 ["contribute","v","katkıda bulunmak; neden olmak","add, lead to","Stress contributes to high blood pressure.","Stres yüksek tansiyona katkıda bulunur.","a"],
 ["attribute","v","(-e) atfetmek, bağlamak","ascribe, credit","Doctors attribute the decline to better vaccination.","Doktorlar düşüşü daha iyi aşılamaya bağlıyor.","a"],

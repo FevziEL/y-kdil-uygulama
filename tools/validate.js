@@ -148,6 +148,24 @@ if (fs.existsSync(adir)) {
   if (fs.existsSync(trgFile)) { try { JSON.parse(fs.readFileSync(trgFile, "utf8")); } catch (x) { bad("anthology/trg.json okunamadı"); } }
 }
 
+// konu desteleri
+let nDeck = 0;
+{
+  vm.runInContext(fs.readFileSync(path.join(root, "js/data/decks.js"), "utf8"), win, { filename: "decks" });
+  const D = win.DECKS, known = new Set(win.VOCAB.concat(PACKS.flatMap((p) => p.vocab || [])).map((a) => a[0].toLowerCase()));
+  const uniq = (name, L, len) => { const s = new Set(); L.forEach((a, i) => { nDeck++; if (a.length !== len) bad(`decks.${name}#${i + 1}: ${len} alan olmalı (${a[0]})`); if (s.has(a[0])) bad(`decks.${name}: yinelenen ${a[0]}`); s.add(a[0]); }); };
+  uniq("pv", D.pv, 5); uniq("prep", D.prep, 6); uniq("conn", D.conn, 7);
+  D.pv.forEach((a) => { if (a.some((x) => !x.trim())) bad(`decks.pv ${a[0]}: boş alan`); });
+  D.prep.forEach((a) => {
+    const m = a[2].match(/\{[^}]+\}/g) || [], d = a[4].split(" ");
+    if (m.length !== 1) return bad(`decks.prep ${a[0]}: örnekte tek {edat} olmalı`);
+    if (d.length !== 4 || new Set(d.concat(m[0].slice(1, -1))).size !== 5) bad(`decks.prep ${a[0]}: 4 farklı çeldirici olmalı`);
+  });
+  D.conn.forEach((a) => { if (!/\{[^}]+\}/.test(a[4]) || !"PCAD".includes(a[1])) bad(`decks.conn ${a[0]}: tür veya {işaret} hatalı`); });
+  D.conn.forEach((a) => { const d = String(a[6]).split(";"); if (d.length !== 4 || new Set(d.concat(a[0])).size !== 5) bad(`decks.conn ${a[0]}: 4 farklı çeldirici olmalı`); });
+  Object.values(D.exam).flat().forEach((w) => { if (!known.has(w.toLowerCase())) bad(`decks.exam: destede olmayan kelime ${w}`); });
+}
+
 // bozuk bir JavaScript güncellemesi telefona gitmesin: tüm web dosyaları derlenebilmeli
 const jsFiles = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? jsFiles(dir + "/" + e.name) : e.name.endsWith(".js") ? [dir + "/" + e.name] : []));
 jsFiles("js").concat("sw.js").forEach((f) => {
@@ -156,4 +174,4 @@ jsFiles("js").concat("sw.js").forEach((f) => {
 
 if (warns.length) console.warn("UYARILAR:\n - " + warns.join("\n - "));
 if (errors.length) { console.error("HATALAR (" + errors.length + "):\n - " + errors.slice(0, 60).join("\n - ") + (errors.length > 60 ? "\n ... +" + (errors.length - 60) + " hata daha" : "")); process.exit(1); }
-console.log(`Tamam: ${win.VOCAB.length + packWords} kelime (${packWords} paketlerde), ${nq} soru, ${PACKS.length} paket, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf, ${nAnth} antoloji metni.`);
+console.log(`Tamam: ${win.VOCAB.length + packWords} kelime (${packWords} paketlerde), ${nq} soru, ${PACKS.length} paket, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf, ${nAnth} antoloji metni, ${nDeck} konu destesi ögesi.`);

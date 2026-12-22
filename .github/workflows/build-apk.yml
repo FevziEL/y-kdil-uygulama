@@ -18,7 +18,7 @@ jobs:
         run: node tools/validate.js
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+      # Android SDK, ubuntu-latest makinesinde hazır gelir; eksik paket olursa Gradle kendisi indirir.
       - name: APK derle
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease

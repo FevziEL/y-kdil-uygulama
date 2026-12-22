@@ -197,13 +197,15 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   await vp.goto(base + "#/stats"); await vp.waitForSelector(".spark");
   const stxt = await vtxt();
   ok(stxt.includes("Rozetler") && stxt.includes("konu haritası") && stxt.includes("Bu hafta"), "istatistikte rozet, konu haritası, haftalık özet");
-  await vp.evaluate(() => { window.__app.st().settings.fontSize = "xl"; Store.save(); });
+  await vp.evaluate(() => { window.__app.st().settings.zoom = 125; Store.save(); });
   await vp.goto(base); await vp.reload(); await vp.waitForSelector(".hero");
   ok(await vp.evaluate(() => document.documentElement.style.fontSize) === "125%", "yazı boyutu ayarı uygulanıyor");
   const cnt = await vp.evaluate(() => ({ w: window.__app.allWords().length, q: Object.keys(window.__app.QBYID).length }));
   ok(cnt.w > 1300 && cnt.q > 500, "içerik paketleri yüklendi: " + cnt.w + " kelime, " + cnt.q + " soru");
   ok(verr.length === 0, "v1.1 sayfasında JS hatası yok" + (verr.length ? ": " + verr.join("|") : ""));
 
+  ok(await vp.evaluate(() => window.__app.st().session && window.__app.st().session.mode === "exam"), "yarım kalan sınav saklanıyor");
+  await vp.evaluate(() => { window.__app.st().session = null; Store.save(); });
   console.log("Okuma antolojisi (EPUB içe aktarma)");
   await vp.goto(base + "#/read");
   ok((await vtxt()).includes("Okuma antolojisi"), "Okuma sekmesinde antoloji girişi");
@@ -231,6 +233,131 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   await vp.click(".opt >> nth=0");
   ok(await vp.locator(".fb").count() === 1, "sözlükçe testinde geri bildirim");
   if (shots) { await vp.goto(base + "#/anth"); await vp.click(".card.row >> nth=0"); await vp.click(".card.row >> nth=0"); await vp.waitForSelector(".article"); await vp.screenshot({ path: path.join(shots, "12-antoloji.png") }); }
+
+  console.log("v2.0: hata düzeltmeleri");
+  const bctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true });
+  const bp = await bctx.newPage();
+  const berr = [];
+  bp.on("pageerror", (e) => { berr.push(e.message); console.log("   [bp]", e.message); });
+  await bp.route("**/raw.githubusercontent.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(daily) }));
+  const btxt = () => bp.locator("#view").innerText();
+  await bp.goto(base); await bp.waitForSelector(".hero");
+  await bp.click('#tabs a[data-tab="practice"]'); await bp.click('[data-act="startPractice"]'); await bp.waitForSelector(".opt");
+  for (let g = 0; g < 80 && !bp.url().includes("results"); g++) {
+    if (await bp.locator('[data-act="next"]').count()) await bp.click('[data-act="next"]');
+    else if (await bp.locator(".opt:not([disabled])").count()) await bp.click(".opt >> nth=0");
+    await bp.waitForTimeout(20);
+  }
+  await bp.goBack(); await bp.waitForTimeout(200);
+  ok(bp.url().endsWith("#/practice"), "sonuçtan geri: soru sayfası");
+  await bp.goBack(); await bp.waitForTimeout(200);
+  ok(!bp.url().includes("practice") && !bp.url().includes("quiz"), "ikinci geri takılmıyor: " + bp.url().split("/").pop());
+
+  await bp.goto(base + "#/exam"); await bp.click('[data-arg="20"]'); await bp.waitForSelector("#timer");
+  await bp.click(".opt >> nth=1"); await bp.goBack(); await bp.waitForTimeout(200);
+  await bp.goto(base); await bp.reload(); await bp.waitForSelector(".hero");
+  ok((await btxt()).includes("Yarım kalan sınav"), "uygulama kapansa da sınav duruyor");
+  await bp.click('[data-act="resume"]'); await bp.waitForSelector("#timer");
+  ok(await bp.locator(".opt.chosen").count() === 1 && await bp.locator(".pal").count() === 20, "devam edince cevap korunuyor, tam 20 soru");
+  ok(await bp.locator(".uw, .vw").count() === 0, "sınavda kelime yardımı kapalı");
+  await bp.evaluate(() => { window.__app.st().session = null; Store.save(); });
+
+  await bp.goto(base + "#/study"); await bp.waitForSelector(".flash");
+  const word1 = await bp.locator(".fc-w").first().innerText();
+  await bp.click(".flash"); await bp.click('[data-arg="good"]');
+  await bp.click('[data-act="undo"]');
+  ok((await bp.locator(".fc-w").first().innerText()) === word1 && await bp.evaluate(() => Object.keys(window.__app.st().cards).length) === 0, "son kart puanı geri alınıyor");
+  await bp.click(".flash"); await bp.click('[data-arg="good"]');
+  await bp.evaluate(() => { const c = Object.values(window.__app.st().cards)[0]; const d = new Date(); d.setHours(23, 0, 0, 0); c.due = d.getTime(); c.b = 1; Store.save(); });
+  await bp.goto(base + "#/vocab");
+  ok((await btxt()).includes("(1 tekrar"), "bugün vadesi gelen kart, saatine bakılmadan tekrarda");
+
+  await bp.goto(base + "#/words"); await bp.click("details.card summary");
+  await bp.fill('#addw input[name="w"]', "yarimkelime");
+  await bp.locator("#wsearch").pressSequentially("alle", { delay: 30 });
+  ok(await bp.locator("#wsearch").inputValue() === "alle" && await bp.locator('#addw input[name="w"]').inputValue() === "yarimkelime", "arama yazarken form ve giriş korunuyor");
+  await bp.click(".list li >> nth=0");
+  ok(await bp.locator(".sheet-card").isVisible(), "kelime penceresi açıldı");
+  await bp.goBack(); await bp.waitForTimeout(200);
+  ok(await bp.locator("#sheet").isHidden() && bp.url().endsWith("#/words"), "geri tuşu yalnızca pencereyi kapatıyor");
+
+  console.log("v2.0: görünüm, temalar, metin boyutu");
+  await bp.goto(base); await bp.waitForSelector(".hero");
+  await bp.click('[data-act="appearance"]');
+  ok(await bp.locator(".swatch").count() === 7 && await bp.locator(".dotc").count() === 5, "7 tema, 5 vurgu rengi");
+  const bgs = {};
+  for (const t of ["light", "sepia", "night", "amoled", "navy", "forest"]) {
+    await bp.click('[data-arg="theme:' + t + '"]');
+    bgs[t] = await bp.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    if (shots) { await bp.click('.sheet-card .close'); await bp.screenshot({ path: path.join(shots, "t-" + t + ".png") }); await bp.click('[data-act="appearance"]'); }
+  }
+  ok(new Set(Object.values(bgs)).size === 6 && bgs.amoled === "rgb(0, 0, 0)", "temalar farklı; AMOLED tam siyah");
+  await bp.click('[data-arg="accent:violet"]');
+  ok(await bp.evaluate(() => document.documentElement.dataset.accent) === "violet", "vurgu rengi değişiyor");
+  await bp.click('[data-arg="step"], [data-act="step"][data-arg="zoom:5"]'); await bp.click('[data-act="step"][data-arg="zoom:5"]');
+  ok(await bp.evaluate(() => document.documentElement.style.fontSize) >= "105%", "A+ uygulama yazısını büyütüyor");
+  await bp.locator('[data-range="readScale"]').fill("150");
+  ok(await bp.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--read-scale").trim()) === "1.5", "okuma metni kaydırıcıyla büyüyor");
+  if (shots) await bp.screenshot({ path: path.join(shots, "20-appearance.png") });
+  await bp.click('[data-arg="serif:true"]');
+  ok(await bp.evaluate(() => document.documentElement.classList.contains("serif")), "serif okuma yazı tipi");
+  await bp.click('.sheet-card .close');
+  await bp.goto(base + "#/reading/r1"); await bp.waitForSelector(".article");
+  const f1 = await bp.locator(".article p").first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  await bp.click('[data-act="step"][data-arg="readScale:-10"]');
+  const f2 = await bp.locator(".article p").first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  ok(f2 < f1, "okuma ekranında A− küçültüyor (" + f1.toFixed(1) + " → " + f2.toFixed(1) + " px)");
+  // iki parmakla yakınlaştırma
+  const cdp = await bctx.newCDPSession(bp);
+  const box = await bp.locator(".article p").first().boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + 40;
+  const pts = (d) => [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(40) });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60) });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  const scale = await bp.evaluate(() => window.__app.st().settings.readScale);
+  ok(scale > 140, "iki parmakla yakınlaştırma okuma metnini büyütüyor (%" + scale + ")");
+  if (shots) await bp.screenshot({ path: path.join(shots, "21-reading.png") });
+  await bp.click('[data-act="focus"]');
+  ok(await bp.locator("#tabs").isHidden(), "odak modu alt menüyü gizliyor");
+  await bp.click('[data-act="focus"]');
+  await bp.evaluate(() => { const s = window.__app.st().settings; s.theme = "night"; s.zoom = 100; s.readScale = 100; s.serif = false; s.accent = "blue"; Store.save(); });
+  await bp.goto(base); await bp.reload(); await bp.waitForSelector(".hero");
+  if (shots) await bp.screenshot({ path: path.join(shots, "22-home-night.png") });
+  for (const h of ["", "vocab", "practice", "read", "grammar", "stats", "settings"]) {
+    await bp.goto(base + "#/" + h); await bp.waitForTimeout(80);
+    const over = await bp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (over > 1) ok(false, "yatay taşma: " + (h || "home") + " " + over + "px");
+  }
+  await bp.evaluate(() => { window.__app.st().settings.zoom = 160; Store.save(); });
+  await bp.goto(base); await bp.reload(); await bp.waitForSelector(".hero"); await bp.setViewportSize({ width: 360, height: 740 });
+  const over2 = await bp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  ok(over2 <= 1, "en büyük yazıda (%160, 360px) yatay taşma yok" + (over2 > 1 ? " (" + over2 + "px)" : ""));
+  if (shots) await bp.screenshot({ path: path.join(shots, "23-home-zoom.png") });
+  ok(berr.length === 0, "v2.0 sayfasında JS hatası yok" + (berr.length ? ": " + berr.join("|") : ""));
+
+  console.log("v2.0: APK güncelleme ve açılış onayı");
+  const actx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const ap = await actx.newPage();
+  await ap.addInitScript(() => {
+    window.__calls = [];
+    window.AndroidBridge = {
+      getInfo: () => JSON.stringify({ versionName: "2.0.0", versionCode: 4, build: 7, bundled: 7, source: "apk" }),
+      checkUpdate: () => {}, setReminder: () => {}, speak: () => {}, ready: () => window.__calls.push(["ready"]),
+      installUpdate: (u) => window.__calls.push(["install", u]), setBars: (c, l) => window.__calls.push(["bars", c, l])
+    };
+  });
+  await ap.route("**/raw.githubusercontent.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+    body: r.request().url().includes("update.json") ? JSON.stringify({ build: 9, apkCode: 5, apkName: "2.1.0", apk: "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk", files: {} }) : JSON.stringify(daily) }));
+  await ap.goto(base); await ap.waitForSelector("#banner:not([hidden])", { timeout: 8000 });
+  ok((await ap.locator("#banner").innerText()).includes("2.1.0"), "yeni APK bildirimi");
+  await ap.click('[data-act="installApk"]');
+  const acalls = await ap.evaluate(() => window.__calls);
+  ok(acalls.some((c) => c[0] === "install" && c[1].endsWith("YokdilSaglik.apk")), "'Güncelle' APK'yı indirip kurmayı başlatıyor");
+  ok(acalls.some((c) => c[0] === "ready"), "açılış başarılı sinyali gönderiliyor");
+  ok(acalls.some((c) => c[0] === "bars"), "sistem çubukları temaya uyduruluyor");
+  await ap.evaluate(() => window.onApkInstall({ state: "permission" }));
+  ok((await ap.locator("#banner").innerText()).includes("izin ver"), "izin gerekince ne yapılacağı anlatılıyor");
 
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama

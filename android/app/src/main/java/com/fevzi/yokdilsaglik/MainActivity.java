@@ -8,6 +8,10 @@ import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.graphics.Color;
+import android.view.View;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -23,6 +27,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
@@ -45,10 +50,39 @@ public class MainActivity extends Activity {
     private String versionName = "";
     private boolean askedPermission;
     private final AtomicBoolean checking = new AtomicBoolean();
+    private static WeakReference<MainActivity> current = new WeakReference<>(null);
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
+    /* Bozuk güncelleme koruması: internetten gelen içerik açılışta "hazırım" demezse APK içindeki sürüme dönülür. */
+    private final Runnable rollback = () -> {
+        if (activeDir == null || web == null) return;
+        prefs.edit().putInt("badBuild", currentBuild).apply();   // aynı sürüm yeniden indirilmez
+        Updater.deleteTree(new File(getFilesDir(), "www"));
+        Updater.deleteTree(new File(getFilesDir(), "www_next"));
+        activeDir = null;
+        currentBuild = bundledBuild;
+        prefs.edit().putInt("curBuild", currentBuild).apply();
+        web.clearCache(true);
+        web.loadUrl(START);
+    };
+
+    private void armRollback() {
+        handler.removeCallbacks(rollback);
+        if (activeDir != null) handler.postDelayed(rollback, 20000);
+    }
+
+    static void installState(String state, String msg) {
+        MainActivity a = current.get();
+        if (a == null) return;
+        try {
+            a.js("window.onApkInstall&&window.onApkInstall(" + new JSONObject().put("state", state).put("msg", msg) + ")");
+        } catch (Exception ignored) { }
+    }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        current = new WeakReference<>(this);
         prefs = getSharedPreferences("app", MODE_PRIVATE);
         try {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -88,6 +122,7 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(START + hashFor(getIntent()));
+        armRollback();
         Reminders.schedule(getApplicationContext(), false);
     }
 
@@ -206,7 +241,8 @@ public class MainActivity extends Activity {
             if (manual) postUpdate("checking", null, null);
             new Thread(() -> {
                 try {
-                    Updater.Result r = Updater.run(Config.BASE, currentBuild, versionCode, getFilesDir(), Updater::httpGet);
+                    int skip = Math.max(currentBuild, prefs.getInt("badBuild", 0));
+                    Updater.Result r = Updater.run(Config.BASE, skip, versionCode, getFilesDir(), Updater::httpGet);
                     prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
                     if (manual || "ready".equals(r.state) || "apk".equals(r.state)) postUpdate(r.state, r.manifest, null);
                 } catch (Exception e) {
@@ -220,7 +256,7 @@ public class MainActivity extends Activity {
         /** Hazırlanan güncellemeyi hemen uygular (sayfayı yeniler). */
         @JavascriptInterface
         public void applyUpdate() {
-            runOnUiThread(() -> { selectContent(); web.clearCache(true); web.loadUrl(START); });
+            runOnUiThread(() -> { selectContent(); web.clearCache(true); web.loadUrl(START); armRollback(); });
         }
 
         @JavascriptInterface
@@ -248,7 +284,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setWidget(String word, String meaning, int due, int fresh) {
             prefs.edit().putString("widgetWord", word == null ? "" : word).putString("widgetMeaning", meaning == null ? "" : meaning)
-                    .putInt("widgetDue", due).putInt("widgetNew", fresh).apply();
+                    .putInt("widgetDue", due).putInt("widgetNew", fresh).putString("widgetDay", WordWidget.today()).apply();
             WordWidget.refresh(getApplicationContext());
         }
 
@@ -260,6 +296,42 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
                 try { startActivity(Intent.createChooser(i, "Yedeği paylaş")); } catch (Exception ignored) { }
             });
+        }
+
+        /** Web tarafı açılışı tamamladı: içerik sağlam. */
+        @JavascriptInterface
+        public void ready() {
+            handler.removeCallbacks(rollback);
+        }
+
+        /** Yeni APK'yı indirip kurar. */
+        @JavascriptInterface
+        public void installUpdate(String url) {
+            Installer.install(MainActivity.this, url, MainActivity::installState);
+        }
+
+        /** Durum ve gezinme çubuklarını uygulama temasına uydurur. */
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void setBars(final String color, final boolean light) {
+            runOnUiThread(() -> {
+                try {
+                    int c = Color.parseColor(color);
+                    getWindow().setStatusBarColor(c);
+                    getWindow().setNavigationBarColor(c);
+                    View d = getWindow().getDecorView();
+                    int flags = d.getSystemUiVisibility();
+                    int bits = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    d.setSystemUiVisibility(light ? flags | bits : flags & ~bits);
+                    web.setBackgroundColor(c);
+                } catch (Exception ignored) { }
+            });
+        }
+
+        /** Widget'ın uygulama açılmadan da her gün yeni kelime göstermesi için önümüzdeki günlerin listesi. */
+        @JavascriptInterface
+        public void setWidgetWords(String json) {
+            if (json != null && json.length() < 20000) prefs.edit().putString("widgetWeek", json).apply();
         }
 
         @JavascriptInterface
@@ -279,6 +351,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacks(rollback);
         if (tts != null) { tts.stop(); tts.shutdown(); }
         if (web != null) web.destroy();
         super.onDestroy();

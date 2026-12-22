@@ -22,7 +22,10 @@ const files = {};
 for (const f of list) files[f] = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, f))).digest("hex");
 
 const prev = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")) : null;
-const same = prev && JSON.stringify(prev.files) === JSON.stringify(files);
+// en güncel APK sürümü (uygulama kurulu olandan yeniyse "Güncelle" önerir)
+const gradle = fs.readFileSync(path.join(root, "android/app/build.gradle"), "utf8");
+const apkCode = +/versionCode\s+(\d+)/.exec(gradle)[1], apkName = /versionName\s+"([^"]+)"/.exec(gradle)[1];
+const same = prev && prev.apkCode === apkCode && prev.apkName === apkName && JSON.stringify(prev.files) === JSON.stringify(files);
 
 const args = process.argv.slice(2);
 if (args.includes("--check")) {
@@ -36,7 +39,7 @@ if (same && minApk === (prev.minApk || 0) && !notes.length) { console.log("Deği
 
 const build = prev ? prev.build + 1 : 1;
 const doc = {
-  build, version: "1.0." + build, minApk,
+  build, version: "1.0." + build, minApk, apkCode, apkName,
   apk: `https://github.com/${REPO}/releases/download/latest/YokdilSaglik.apk`,
   notes: notes.length ? notes : (prev && prev.notes) || [],
   files

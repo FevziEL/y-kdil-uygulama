@@ -3,7 +3,8 @@
   const KEY = "yokdil.v1";
   const defaults = () => ({
     v: 1,
-    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true, remind: true, remindTime: "20:00", examDate: "", cardDir: "en", cardType: false, fontSize: "normal" },
+    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true, remind: true, remindTime: "20:00", examDate: "", cardDir: "en", cardType: false,
+      darkVariant: "night", accent: "blue", zoom: 100, readScale: 100, lineSpace: "normal", serif: false, reduceMotion: false, apkAuto: false },
     cards: {},      // kelime kartları: {id: {b: kutu 0-6, due: zaman, n: tekrar, ok: doğru}}
     custom: [],     // kullanıcının eklediği kelimeler (VOCAB ile aynı biçim)
     qstat: {},      // soru istatistiği: {id: {n, ok, last}}
@@ -17,7 +18,10 @@
     lastFetch: 0,   // son başarılı güncelleme zamanı
     reports: [],    // "hata bildir" ile işaretlenen sorular
     reads: {},      // okuma hızı kayıtları {paragrafId: {wpm, ts}}
-    anth: { read: {} } // antoloji: okunan metinler {"sürüm.n": {ts, wpm}}
+    anth: { read: {} }, // antoloji: okunan metinler {"sürüm.n": {ts, wpm}}
+    plan: { date: "", tag: "", type: "" },  // bugünün planında sabitlenen konu
+    session: null,  // yarım kalan soru/sınav oturumu
+    bestStreak: 0
   });
 
   let state = defaults();
@@ -31,6 +35,12 @@
     state = Object.assign(d, raw);
     state.settings = Object.assign(d.settings, raw.settings || {});
     state.intro = Object.assign(d.intro, raw.intro || {});
+    // eski sürüm ayarları
+    const s = state.settings;
+    if (s.theme === "dark") s.theme = "night";
+    if (s.fontSize === "large") s.zoom = 115;
+    if (s.fontSize === "xl") s.zoom = 125;
+    delete s.fontSize;
   }
 
   const pad = (n) => String(n).padStart(2, "0");

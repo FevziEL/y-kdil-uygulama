@@ -8,6 +8,11 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
-        Reminders.schedule(ctx.getApplicationContext(), false);
+        Context app = ctx.getApplicationContext();
+        Reminders.schedule(app, false, true);
+        WordWidget.refresh(app);
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            Notifier.post(app, "Uygulama güncellendi", "Yeni sürümü açmak için dokun.", "");
+        }
     }
 }

@@ -1,25 +1,30 @@
 {
- "build": 6,
- "version": "1.0.6",
+ "build": 7,
+ "version": "1.0.7",
  "minApk": 0,
+ "apkCode": 4,
+ "apkName": "2.0.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Depo adresi güncellendi (y-kdil-uygulama)"
+  "Yeni arayüz, 7 tema (AMOLED dahil), metin boyutu ve iki parmakla yakınlaştırma",
+  "Geri tuşu, yarım sınav, kart saati, bildirim ve ses hataları giderildi",
+  "Uygulama içinden güncelleme ve bozuk güncelleme koruması (yeni APK ile)"
  ],
  "files": {
-  "css/style.css": "399771b6e6f00b2ff02152ebb98159e95f25b4b96603ddb261ea049d65e67b62",
+  "css/style.css": "edc3e0f61a73fb0bcf849dc5b044df342a95de03aa16d0efaa24ffba4664497b",
   "icons/icon-192.png": "9422759d1400d44c190cb1419f318c41c89cbe7554697a0f3f9a357cc9ba874f",
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
-  "index.html": "a2e32bc5d6c308c52e02d901e0152bed08e988ce431b8fb6a47cf8e67355762e",
-  "js/app.js": "d3893c1f614e702a9f386e0a3af383673c8b564f6bf3c25f1d9c1ae2315ab520",
+  "index.html": "e0e00490e63d0c06da5c88d8fa22eab4ee98e13765d2baaad55e061fa145d278",
+  "js/app.js": "0adf26bb16eef842c4e2a44bd291e32910877237c5573590b52414eaaa62db40",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/packs.js": "4baf38ab387612fb3140d86893c7d261bbca950278dd4d5ead2a42a42aea42c0",
   "js/data/questions.js": "ac4d6a18da5274ba0cf841034e681d8c552d50699674e96455b41056816e119b",
   "js/data/vocab.js": "1a22e9894075b8f253e2e4c9bfc82a456f1a866b486c28c9d5ef6d97f8eb5abc",
-  "js/store.js": "3f0423a3c2f49dbac1765ed34e6a960ce6cf5f417da89daee05d0fbf0ae2c90b",
+  "js/store.js": "10578bf7b62f17f99568f8bda3f65ec136db4d61cf8e13d6665ad5f7168bce62",
+  "js/ui.js": "4bd52a363b4bb9a2fbd7537c1398ee865db0d23c923cffab5e5d695a7c6f6597",
   "js/validate.js": "279d2f4945be85a322ceb94ea0e117fa151c6b0d9edea7c99c09871600451d98",
   "manifest.json": "f1537f4043de15230c61a7d4f241c8481861eba5d47d9e93885c1e5aaa33a11a"
  }

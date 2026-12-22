@@ -5,7 +5,7 @@ name: Güncelleme manifesti
 on:
   push:
     branches: [main]
-    paths: ["index.html", "manifest.json", "css/**", "js/**", "icons/**", "content/packs/**"]
+    paths: ["index.html", "manifest.json", "css/**", "js/**", "icons/**", "content/packs/**", "content/anthology/**", "android/app/build.gradle"]
   workflow_dispatch:
 
 permissions:
@@ -21,10 +21,11 @@ jobs:
       - run: node tools/release.js
       - name: Değiştiyse commit'le
         run: |
-          if [ -n "$(git status --porcelain update.json js/data/packs.js)" ]; then
+          if [ -n "$(git status --porcelain update.json js/data)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add update.json js/data/packs.js
+            git add update.json js/data
             git commit -m "update.json: otomatik güncelleme manifesti [skip ci]"
-            git push
+            # bu arada yeni bir push geldiyse: onun iş akışı manifesti yeniden üretir
+            git push || echo "Daha yeni bir gönderim var; bu çalışma atlandı."
           fi

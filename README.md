@@ -2,6 +2,16 @@
 
 YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı çalışan İngilizce çalışma uygulaması (Android + tarayıcı/PWA). Arada sağlık dışı konular da (çevre, teknoloji, ekonomi, toplum, psikoloji) gelir; oranı Ayarlar'dan seçilir.
 
+## 2.0 ile gelenler
+- **Yeni arayüz:** ana sayfa, alt menü, ikonlar; yarım kalan sınav/testi sürdürme, son kart puanını geri alma
+- **7 tema** (Otomatik, Açık, Sepya, Gece, AMOLED siyah, Lacivert, Orman) ve 5 vurgu rengi
+- **Metin boyutu:** uygulama yazısı ve okuma metni ayrı ayrı; okuma ekranlarında **iki parmakla yakınlaştırma**, satır aralığı, serif yazı tipi, odak modu
+- **Uygulama içinden APK güncelleme** (ilk seferde "bu kaynaktan yükleme" izni istenir; Android 12+ sonrakileri çoğunlukla sormadan kurabilir)
+- **Bozuk güncelleme koruması:** internetten gelen sürüm açılışta "hazırım" demezse APK içindeki sürüme dönülür
+
+### Yeni APK yayınlarken
+`android/app/build.gradle` içinde `versionCode`/`versionName` artır, `node tools/release.js --note "…"` çalıştır ve push et. Uygulama `update.json` içindeki `apkCode` değerini görüp "Güncelle" önerir.
+
 ## Özellikler
 - **Kelime kartları** (1.300+ kelime: anatomi/fizyoloji, hastalıklar, ilaç/halk sağlığı/araştırma, akademik çekirdek, fiil+edat kalıpları, tıbbi kök/ek, sağlık dışı konular): aralıklı tekrar (1-2-4-8-16-32 gün), eş/zıt anlamlar, örnek cümle + çeviri, sesli telaffuz
   - kart yönü: İng→Tr, Tr→İng, **cümlede boşluk** ya da karışık; isteğe bağlı **yazarak cevaplama**; sık unutulan kartlar **"zor kart"** olarak işaretlenir (ipucu + kısa aralık)

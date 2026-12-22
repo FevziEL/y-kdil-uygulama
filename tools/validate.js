@@ -148,6 +148,12 @@ if (fs.existsSync(adir)) {
   if (fs.existsSync(trgFile)) { try { JSON.parse(fs.readFileSync(trgFile, "utf8")); } catch (x) { bad("anthology/trg.json okunamadı"); } }
 }
 
+// bozuk bir JavaScript güncellemesi telefona gitmesin: tüm web dosyaları derlenebilmeli
+const jsFiles = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? jsFiles(dir + "/" + e.name) : e.name.endsWith(".js") ? [dir + "/" + e.name] : []));
+jsFiles("js").concat("sw.js").forEach((f) => {
+  try { new vm.Script(fs.readFileSync(path.join(root, f), "utf8"), { filename: f }); } catch (e) { bad(`${f}: sözdizimi hatası: ${e.message}`); }
+});
+
 if (warns.length) console.warn("UYARILAR:\n - " + warns.join("\n - "));
 if (errors.length) { console.error("HATALAR (" + errors.length + "):\n - " + errors.slice(0, 60).join("\n - ") + (errors.length > 60 ? "\n ... +" + (errors.length - 60) + " hata daha" : "")); process.exit(1); }
 console.log(`Tamam: ${win.VOCAB.length + packWords} kelime (${packWords} paketlerde), ${nq} soru, ${PACKS.length} paket, ${win.GRAMMAR.length} gramer konusu, ${nd} günlük paragraf, ${nAnth} antoloji metni.`);

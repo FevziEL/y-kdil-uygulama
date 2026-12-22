@@ -18,6 +18,8 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 /** Günlük alarmda ne bildirileceğine karar verir: yeni paragraf > uygulama güncellemesi > çalışma hatırlatması. */
 final class Notifier {
@@ -28,6 +30,26 @@ final class Notifier {
     static void run(Context c) {
         SharedPreferences p = c.getSharedPreferences("app", Context.MODE_PRIVATE);
         if (!p.getBoolean("remind", false)) return;
+        // İnternet denetimi en çok 7 saniye beklenir; yetişmezse çevrimdışı hatırlatma gösterilir.
+        FutureTask<String[]> online = new FutureTask<>(() -> checkOnline(c, p));
+        new Thread(online, "notifier-net").start();
+        String[] found = null;
+        try { found = online.get(7, TimeUnit.SECONDS); } catch (Exception ignored) { online.cancel(true); }
+        if (found != null) { post(c, found[0], found[1], found[2]); return; }
+        String title = null, text = null, go = "";
+        // 3) Normal çalışma hatırlatması (bugün zaten çalışıldıysa gönderme)
+        if (title == null) {
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            if (today.equals(p.getString("activeDay", ""))) return;
+            title = "Çalışma zamanı";
+            text = p.getString("body", "");
+            if (text.isEmpty()) text = "Bugünkü kelime kartların ve sorular seni bekliyor.";
+        }
+        post(c, title, text, go);
+    }
+
+    /** Yeni paragraf veya uygulama güncellemesi varsa {başlık, metin, sayfa}; yoksa null. */
+    private static String[] checkOnline(Context c, SharedPreferences p) {
         String title = null, text = null, go = "";
 
         // 1) Yeni günlük paragraf
@@ -74,15 +96,7 @@ final class Notifier {
             } catch (Exception ignored) { /* çevrimdışı */ }
         }
 
-        // 3) Normal çalışma hatırlatması (bugün zaten çalışıldıysa gönderme)
-        if (title == null) {
-            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-            if (today.equals(p.getString("activeDay", ""))) return;
-            title = "Çalışma zamanı";
-            text = p.getString("body", "");
-            if (text.isEmpty()) text = "Bugünkü kelime kartların ve sorular seni bekliyor.";
-        }
-        post(c, title, text, go);
+        return title == null ? null : new String[]{title, text, go};
     }
 
     static void post(Context c, String title, String text, String go) {

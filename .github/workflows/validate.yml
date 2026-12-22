@@ -2,7 +2,7 @@ name: İçerik denetimi
 
 on:
   push:
-    paths: ["content/**", "js/**", "tools/**", "update.json"]
+    paths: ["content/**", "js/**", "tools/**", "update.json", "sw.js", ".github/workflows/**"]
   pull_request:
 
 jobs:

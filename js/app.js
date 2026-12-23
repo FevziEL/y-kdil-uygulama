@@ -863,7 +863,7 @@
 
   /* ---- Çıkmış sorular ---- */
   const pastCard = () => '<button class="card row" data-act="go" data-arg="past"><div><b>📄 Çıkmış sorular</b><div class="muted">' +
-    (PAST.length ? PAST.length + " sınav açık · " + (MOCKS.length ? MOCKS.length + " benzer deneme" : Object.keys(PAST_Q).length + " soru") : (window.VAULT ? "Kodunu gir, sınav adı ve soru numarasıyla çöz" : "Sınav dosyanı yükle, sınav adı ve soru numarasıyla çöz")) + '</div></div><span class="chev">›</span></button>';
+    (PAST.length ? PAST.length + " sınav açık · " + (MOCKS.length ? MOCKS.length + " benzer deneme" : Object.keys(PAST_Q).length + " soru") : (MOCKS.length ? MOCKS.length + " benzer deneme hazır · " : "") + (window.VAULT ? "gerçek sınavlar için kodunu gir" : "gerçek sınavlar için dosyanı yükle")) + '</div></div><span class="chev">›</span></button>';
   VIEWS.past = {
     tab: "practice",
     render() {

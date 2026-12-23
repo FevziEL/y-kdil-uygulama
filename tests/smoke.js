@@ -410,7 +410,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   ok((await pp.locator(".pal").count()) === 3, "sınav modu süreli açılıyor");
   await pp.goto(base + "#/pexam/deneme-2000-01"); await pp.click('[data-act="pastDelete"]'); await pp.click('[data-act="pastDelete"]');
   await pp.waitForSelector("#pfile", { state: "attached" });
-  ok((await pp.locator('[data-arg^="pexam/"]').count()) === 0, "sınav cihazdan silinebiliyor");
+  ok((await pp.locator('[data-arg^="pexam/"]:not([data-arg^="pexam/benzer"])').count()) === 0, "sınav cihazdan silinebiliyor");
   ok(perr.length === 0, "yükleme akışında JS hatası yok" + (perr.length ? ": " + perr.join("|") : ""));
 
   console.log("v2.2: şifreli sınav paketi (deneme verisiyle)");
@@ -424,7 +424,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await vp.route("**/js/data/vault.js*", (r) => r.fulfill({ contentType: "application/javascript", body: "window.VAULT = " + JSON.stringify(vault) + ";" }));
     await vp.goto(base + "#/past"); await vp.waitForSelector("#vcode");
     await vp.fill("#vcode", "yanlis"); await vp.click('[data-act="vaultOpen"]'); await vp.waitForSelector("text=Kod yanlış");
-    ok((await vp.locator('[data-arg^="pexam/"]').count()) === 0, "yanlış kod paketi açmıyor");
+    ok((await vp.locator('[data-arg^="pexam/"]:not([data-arg^="pexam/benzer"])').count()) === 0, "yanlış kod paketi açmıyor");
     await vp.fill("#vcode", "test-test-test-test-test"); await vp.click('[data-act="vaultOpen"]');
     await vp.waitForSelector('[data-arg="pexam/sifreli-2000-01"]');
     ok(true, "doğru kod paketi açıyor");
@@ -432,6 +432,31 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await vp.reload(); await vp.waitForSelector('[data-arg="pexam/sifreli-2000-01"]');
     ok(true, "güncellemeyle gelen paket kod sorulmadan açılıyor");
     await vc.close();
+  }
+
+  console.log("v2.2: uzun makaleler ve benzer denemeler");
+  {
+    const mc = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: shots ? 2 : 1 }), mp = await mc.newPage();
+    const merr = []; mp.on("pageerror", (e) => merr.push(e.message));
+    await mp.goto(base + "#/read"); await mp.waitForSelector('[data-arg="mkm1"]');
+    ok((await mp.locator('[data-arg^="mkm"]').count()) === 10, "10 uzun makale okuma sayfasında");
+    await mp.click('[data-arg="mkm1"]'); await mp.waitForSelector(".article");
+    const v = await mp.locator("#view").innerText();
+    ok(v.includes("aynı konuda") && v.includes("doi:10.") && v.includes("Lisans: CC BY") && (await mp.locator(".article p").count()) > 2, "makalede ilişki notu, kaynak, DOI, lisans ve paragraflar görünüyor");
+    if (shots) await mp.screenshot({ path: path.join(shots, "12-makale.png") });
+    await mp.goto(base + "#/past"); await mp.waitForSelector('[data-arg^="pexam/benzer"]');
+    const ids = await mp.locator('[data-arg^="pexam/benzer"]').evaluateAll((l) => l.map((e) => e.dataset.arg.split("/")[1]));
+    for (const id of ids) {
+      await mp.goto(base + "#/pexam/" + id); await mp.waitForSelector('[data-arg="' + id + '|all"]');
+      ok((await mp.locator('[data-act="pastDelete"]').count()) === 0 && (await mp.locator("#view").innerText()).includes("gerçek sınavdan değildir"), id + ": gerçek sınav olmadığı yazıyor, silme düğmesi yok");
+      await mp.click('[data-arg="' + id + '|all"]'); await mp.waitForSelector(".opt");
+      ok((await mp.locator(".pill.src").innerText()).includes("Benzer Deneme"), id + ": soru etiketinde 'Benzer Deneme' yazıyor");
+      await mp.click(".opt >> nth=0"); await mp.waitForSelector(".fb");
+      ok((await mp.locator(".fb").innerText()).includes("gerçek sınavdan değildir"), id + ": açıklama gösteriliyor");
+      if (shots) await mp.screenshot({ path: path.join(shots, "13-" + id + ".png") });
+    }
+    ok(merr.length === 0, "makale ve deneme sayfalarında JS hatası yok" + (merr.length ? ": " + merr.join("|") : ""));
+    await mc.close();
   }
 
   console.log("Android köprüsü (sahte): güncelleme + bildirim");

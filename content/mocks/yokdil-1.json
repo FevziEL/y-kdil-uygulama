@@ -1,0 +1,1275 @@
+{
+ "id": "benzer-yokdil-saglik-1",
+ "name": "Benzer Deneme 1 (YÖKDİL Sağlık düzeyi)",
+ "passages": {
+  "P1": {
+   "kind": "cloze",
+   "first": 21,
+   "last": 25,
+   "text": "Infections acquired during medical care remain a serious threat to patient safety all over the world. Many of them are spread on health workers' hands, which can easily pick up microorganisms (21) ---- contact with patients or contaminated surfaces. Applying an alcohol-based rub is a quick and inexpensive way (22) ---- this chain of transmission. (23) ---- its simplicity, studies repeatedly show that compliance with hand hygiene is far from ideal, especially in busy intensive care units. Lack of time, skin irritation and the mistaken belief that gloves make hand cleaning unnecessary are among the reasons. (24) ----, hospitals that combine staff training with easy access to hand rub and regular feedback have achieved (25) ---- improvements. Such programmes show that lasting change depends not on a single measure but on a culture in which everyone takes responsibility."
+  },
+  "P2": {
+   "kind": "cloze",
+   "first": 26,
+   "last": 30,
+   "text": "Obstructive sleep apnoea is a common disorder in which the upper airway repeatedly narrows or collapses during sleep. Each episode reduces or completely stops the flow of air (26) ---- the chest and abdominal muscles continue their effort to breathe. As oxygen levels fall, the brain briefly rouses the sleeper so that the airway can open again. This cycle (27) ---- dozens of times an hour without the person being aware of it. (28) ----, many patients cannot understand why they feel exhausted in the morning and struggle to stay alert during the day. Loud snoring and pauses in breathing, often noticed by a partner, are important warning signs. Excess body weight is a major risk factor, (29) ---- the condition can also occur in slim people with a naturally narrow airway. Left untreated, it raises the likelihood of high blood pressure and road accidents. Treatment with a machine that delivers air under gentle pressure through a mask keeps the airway open and can (30) ---- improve daytime alertness."
+  },
+  "P3": {
+   "kind": "reading",
+   "first": 66,
+   "last": 68,
+   "text": "The large intestine is home to trillions of microorganisms, most of which live peacefully with their host and help to keep harmful species in check. Antibiotics can upset this community. When protective bacteria are wiped out, a species called Clostridioides difficile may multiply and release toxins that cause severe diarrhoea and inflammation of the colon. The infection is usually treated with further antibiotics, but in a considerable number of patients it returns again and again. For such cases, doctors have turned to an unusual remedy known as faecal microbiota transplantation, in which processed stool from a carefully screened healthy donor is introduced into the patient's gut, for example during colonoscopy or in capsules. In a Dutch trial published in 2013, this approach proved so much more successful than antibiotic treatment alone that the study was stopped early. It has since found a place in clinical guidelines for recurrent infection. Enthusiasm has spread to other conditions, ranging from inflammatory bowel disease to obesity and even depression, yet the evidence for these uses is still limited and often inconsistent. Safety is another concern. Cases have been reported in which drug-resistant bacteria were passed from a donor to recipients with serious consequences, which led regulators to demand stricter testing. Moreover, no one knows for certain what the long-term effects of receiving another person's microbes may be. Researchers are therefore trying to identify which organisms are actually responsible for the benefit, in the hope of replacing donor stool with precisely defined mixtures."
+  },
+  "P4": {
+   "kind": "reading",
+   "first": 69,
+   "last": 71,
+   "text": "Glaucoma is a group of eye diseases that damage the optic nerve, the cable that carries visual information from the eye to the brain. In many cases, the damage is linked to raised pressure inside the eye, which builds up when the clear fluid produced within it cannot drain away properly. Nevertheless, some people develop glaucoma although their eye pressure is within the usual range, while others have high pressure for years without any harm. The most common form, known as open-angle glaucoma, progresses very slowly and painlessly. Side vision is usually affected first, and because one eye can compensate for the other and the brain is remarkably good at filling in gaps, patients may notice nothing until much of the nerve has been destroyed. It is estimated that around half of those who have the disease in developed countries are unaware of it, and the proportion is even higher in poorer regions. Sight that has already been lost cannot be recovered. Treatment with eye drops, laser or surgery aims to lower the pressure and thereby prevent or slow further damage. Age is an important risk factor: the disease is uncommon before forty, but it becomes steadily more frequent afterwards. People of African descent and those with an affected parent, brother or sister are also at greater risk. For this reason, specialists recommend regular eye examinations for such groups, even when their vision seems perfectly normal."
+  },
+  "P5": {
+   "kind": "reading",
+   "first": 72,
+   "last": 74,
+   "text": "Atrial fibrillation is an irregular heart rhythm that allows blood clots to form in the heart and travel to the brain. Because it may come and go without causing any symptoms, it can easily be missed during a short visit to a doctor. Researchers in the United States wondered whether a device that many people already wear could help. In a study of more than 400,000 volunteers, an application on a smartwatch checked the wearer's pulse from time to time and issued a warning if it appeared irregular. Only about one participant in two hundred received such a warning. These people were invited to an online consultation, after which many were sent a patch that recorded the electrical activity of the heart for up to a week. Atrial fibrillation was detected in roughly one third of those who returned the patch. This does not necessarily mean that the other warnings were false, since the irregularity may simply not have recurred while the patch was being worn. The investigators pointed out, however, that a watch cannot replace a proper medical assessment. It also remains to be shown whether screening of this kind actually prevents illness."
+  },
+  "P6": {
+   "kind": "reading",
+   "first": 75,
+   "last": 77,
+   "text": "Many students stay up all night before an examination, believing that every extra hour of study will improve their performance. Research on memory suggests that this strategy is likely to backfire. Sleep is not simply a period during which the brain switches off. While we sleep, recently acquired information is reactivated and gradually becomes more stable, a process known as consolidation. Deep sleep appears to be particularly important for remembering facts and events, whereas other stages may contribute to skills and emotional memories, although the exact division of labour is still debated. Sleep before learning matters too, because a tired brain finds it harder to take in new material in the first place. In experiments, people who slept after studying have generally remembered more than those who stayed awake for the same length of time. This does not mean that sleep can replace study, for nothing can be consolidated if it has never been learned. It does mean, however, that time spent in bed should not be regarded as time lost. A student who spreads revision over several days and sleeps well between sessions is likely to be better prepared than one who tries to learn everything in a single sleepless night."
+  },
+  "P7": {
+   "kind": "reading",
+   "first": 78,
+   "last": 80,
+   "text": "People with chronic obstructive pulmonary disease (COPD) often avoid physical effort because it leaves them breathless. Unfortunately, this understandable reaction creates a vicious circle: as the muscles weaken through lack of use, even simple tasks demand more effort, and breathlessness sets in sooner than before. Pulmonary rehabilitation is designed to break this circle. It is a programme, usually lasting at least six weeks, that combines supervised exercise with education about the disease, breathing techniques, advice on nutrition and psychological support. Exercise is matched to each patient's capacity, often beginning with short spells of walking or cycling and becoming gradually more demanding. The programme does not repair damaged lung tissue, and the results of breathing tests usually change very little. Nevertheless, participants can typically walk further, feel less short of breath and report a better quality of life. Benefits have also been observed in patients who start soon after being in hospital for a flare-up, with some studies showing fewer readmissions. These gains tend to fade over the following months, however, unless patients remain active once the supervised sessions have ended. Despite the strength of the evidence, only a small minority of those who could benefit take part, partly because programmes are not available everywhere and travelling to them can be difficult."
+  }
+ },
+ "questions": [
+  {
+   "no": 1,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Because the early ---- of sepsis are often vague, such as mild confusion or a fast pulse, the condition may not be recognised until it has become severe.",
+   "o": [
+    "regulations",
+    "precautions",
+    "remedies",
+    "manifestations",
+    "incentives"
+   ],
+   "a": "D",
+   "e": "'Manifestations' (belirtiler) sözcüğü, 'such as' ile verilen örneklerle (hafif bilinç bulanıklığı, hızlı nabız) uyumludur."
+  },
+  {
+   "no": 2,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Lying in bed for long periods after surgery increases a patient's ---- to clots in the deep veins of the legs, so early walking is encouraged.",
+   "o": [
+    "vulnerability",
+    "objection",
+    "indifference",
+    "immunity",
+    "resistance"
+   ],
+   "a": "A",
+   "e": "'Vulnerability to' bir duruma karşı yatkınlık/savunmasızlık demektir; 'resistance' ve 'immunity' anlamca tam tersidir."
+  },
+  {
+   "no": 3,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Some babies are born with a hearing impairment that is not immediately ----, which is why screening in the first weeks of life is essential.",
+   "o": [
+    "compulsory",
+    "apparent",
+    "accidental",
+    "eligible",
+    "compatible"
+   ],
+   "a": "B",
+   "e": "Tarama gerekliliği, sorunun hemen fark edilememesinden kaynaklanır: 'apparent' (belirgin)."
+  },
+  {
+   "no": 4,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Insulin doses for young children must be ---- calculated, since even a small error can cause a dangerous fall in blood sugar.",
+   "o": [
+    "meticulously",
+    "sporadically",
+    "arbitrarily",
+    "casually",
+    "approximately"
+   ],
+   "a": "A",
+   "e": "Küçük bir hata bile tehlikeli olduğu için doz 'meticulously' (büyük bir titizlikle) hesaplanmalıdır."
+  },
+  {
+   "no": 5,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "A diet rich in fibre not only relieves constipation but also ---- the growth of beneficial bacteria in the large intestine.",
+   "o": [
+    "hinders",
+    "suspends",
+    "conceals",
+    "forbids",
+    "fosters"
+   ],
+   "a": "E",
+   "e": "'Not only ... but also' iki olumlu etkiyi bağlar; 'fosters' (destekler, teşvik eder) uygundur."
+  },
+  {
+   "no": 6,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Patients are watched closely as the effects of the anaesthetic ----, since pain and nausea may appear during this period.",
+   "o": [
+    "look into",
+    "set up",
+    "wear off",
+    "put off",
+    "take after"
+   ],
+   "a": "C",
+   "e": "'Wear off' bir ilacın etkisinin giderek geçmesi anlamına gelir."
+  },
+  {
+   "no": 7,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "---- for more than a century, aspirin ---- one of the most familiar drugs in the world.",
+   "o": [
+    "Being used / to remain",
+    "Using / remaining",
+    "Having been used / remains",
+    "Having used / is remained",
+    "To use / had remained"
+   ],
+   "a": "C",
+   "e": "Aspirin kullanılan şey olduğu için edilgen ve öncelik bildiren 'Having been used', ana cümlede ise çekimli fiil 'remains' gerekir."
+  },
+  {
+   "no": 8,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Researchers have found that a lack of sleep ---- the body's response to some vaccines, a finding ---- the value of rest around the time of immunisation.",
+   "o": [
+    "to weaken / being highlighted",
+    "may weaken / highlighting",
+    "would have weakened / to be highlighted",
+    "may be weakened / which highlights",
+    "weakening / highlighted"
+   ],
+   "a": "B",
+   "e": "Yan cümlenin öznesi 'a lack of sleep' etken çekimli fiil ister; 'a finding highlighting' ise kısaltılmış sıfat cümleciğidir."
+  },
+  {
+   "no": 9,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Scurvy is a disease that results ---- a severe lack of vitamin C and can be cured ---- adding fresh fruit and vegetables to the diet.",
+   "o": [
+    "on / through",
+    "in / for",
+    "from / by",
+    "of / at",
+    "to / with"
+   ],
+   "a": "C",
+   "e": "'Result from' bir şeyden kaynaklanmak demektir; yöntem ise 'by + V-ing' ile anlatılır."
+  },
+  {
+   "no": 10,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Local anaesthetics prevent pain ---- blocking the passage of nerve signals, so the patient can remain awake ---- the procedure.",
+   "o": [
+    "from / until",
+    "at / since",
+    "with / between",
+    "by / throughout",
+    "for / among"
+   ],
+   "a": "D",
+   "e": "'By blocking' yöntemi, 'throughout the procedure' ise 'işlem boyunca' anlamını verir."
+  },
+  {
+   "no": 11,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Patients who are allergic ---- penicillin should tell their doctor, who can then choose a drug that is safe ---- them.",
+   "o": [
+    "to / for",
+    "by / on",
+    "with / of",
+    "against / in",
+    "from / at"
+   ],
+   "a": "A",
+   "e": "Doğru kalıplar 'allergic to' ve 'safe for' şeklindedir."
+  },
+  {
+   "no": 12,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Viruses lack the cellular structures that antibiotics attack; ----, these drugs bring no benefit against the common cold.",
+   "o": [
+    "for instance",
+    "consequently",
+    "nevertheless",
+    "in contrast",
+    "otherwise"
+   ],
+   "a": "B",
+   "e": "İkinci cümle birincinin sonucudur; bu nedenle 'consequently' (dolayısıyla) gerekir."
+  },
+  {
+   "no": 13,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Regular exercise considerably lowers the risk of heart disease; ----, it cannot completely cancel out the harm caused by smoking.",
+   "o": [
+    "likewise",
+    "even so",
+    "therefore",
+    "in addition",
+    "that is"
+   ],
+   "a": "B",
+   "e": "Olumlu etkiden sonra bir sınırlılık belirtildiği için karşıtlık bildiren 'even so' (buna rağmen) uygundur."
+  },
+  {
+   "no": 14,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Dehydration can cause dizziness and confusion in older adults; ----, it may raise the risk of urinary tract infections.",
+   "o": [
+    "by contrast",
+    "however",
+    "otherwise",
+    "furthermore",
+    "instead"
+   ],
+   "a": "D",
+   "e": "Susuzluğun olumsuz etkilerine bir yenisi eklendiği için 'furthermore' (ayrıca) kullanılır."
+  },
+  {
+   "no": 15,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "---- the liver is able to regenerate, a healthy person can donate part of it to a patient with liver failure.",
+   "o": [
+    "Whereas",
+    "Unless",
+    "Until",
+    "Lest",
+    "Since"
+   ],
+   "a": "E",
+   "e": "Karaciğerin yenilenebilmesi bağışın nedenidir; neden bildiren 'since' gerekir."
+  },
+  {
+   "no": 16,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "---- many people believe that cracking their knuckles leads to arthritis, research has so far found no convincing evidence for this.",
+   "o": [
+    "In case",
+    "Because",
+    "So that",
+    "Although",
+    "Provided that"
+   ],
+   "a": "D",
+   "e": "Yaygın inanış ile araştırma bulgusu çelişir; zıtlık bağlacı 'although' uygundur."
+  },
+  {
+   "no": 17,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "---- bacteria, many of which can reproduce on their own, viruses need a living host cell in order to multiply.",
+   "o": [
+    "In terms of",
+    "On behalf of",
+    "Owing to",
+    "In addition to",
+    "In contrast to"
+   ],
+   "a": "E",
+   "e": "Bakteriler ile virüslerin çoğalma biçimi karşılaştırılıyor: 'in contrast to' (-in aksine)."
+  },
+  {
+   "no": 18,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Lower doses of certain medicines are often prescribed for elderly patients ---- the gradual decline in kidney function that comes with age.",
+   "o": [
+    "in spite of",
+    "rather than",
+    "regardless of",
+    "instead of",
+    "owing to"
+   ],
+   "a": "E",
+   "e": "Dozun düşürülmesinin nedeni böbrek işlevindeki azalmadır; 'owing to' (nedeniyle)."
+  },
+  {
+   "no": 19,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Type 1 diabetes is caused ---- by eating too much sugar ---- by an immune attack on the cells that produce insulin.",
+   "o": [
+    "neither / or",
+    "so / that",
+    "not / but",
+    "as / as",
+    "either / nor"
+   ],
+   "a": "C",
+   "e": "'Not ... but ...' yapısı yanlış nedeni reddedip doğrusunu verir; diğer ikililer dil bilgisi ya da anlam bakımından uymaz."
+  },
+  {
+   "no": 20,
+   "section": "Kelime ve dil bilgisi",
+   "instr": "",
+   "q": "Haemophilia is an inherited disorder ---- the blood does not clot properly, so even minor injuries may cause prolonged bleeding.",
+   "o": [
+    "what",
+    "which",
+    "in which",
+    "whom",
+    "whose"
+   ],
+   "a": "C",
+   "e": "Ardından tam bir cümle geldiği ve 'bu hastalıkta' anlamı gerektiği için 'in which' kullanılır."
+  },
+  {
+   "no": 21,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(21)",
+   "o": [
+    "during",
+    "towards",
+    "without",
+    "since",
+    "beyond"
+   ],
+   "a": "A",
+   "passage": "P1",
+   "e": "Mikroorganizmalar temas 'sırasında' bulaşır: 'during contact'."
+  },
+  {
+   "no": 22,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(22)",
+   "o": [
+    "interrupted",
+    "to interrupt",
+    "to be interrupted",
+    "interrupts",
+    "having interrupted"
+   ],
+   "a": "B",
+   "passage": "P1",
+   "e": "'A way to do something' kalıbında etken mastar kullanılır."
+  },
+  {
+   "no": 23,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(23)",
+   "o": [
+    "In addition to",
+    "Because of",
+    "Despite",
+    "By means of",
+    "Similar to"
+   ],
+   "a": "C",
+   "passage": "P1",
+   "e": "Yöntem basit olmasına karşın uyum düşüktür; zıtlık için 'despite'."
+  },
+  {
+   "no": 24,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(24)",
+   "o": [
+    "In other words",
+    "For example",
+    "Otherwise",
+    "However",
+    "Likewise"
+   ],
+   "a": "D",
+   "passage": "P1",
+   "e": "Uyumsuzluk nedenlerinden sonra başarılı örneklere geçildiği için zıtlık bildiren 'however' gerekir."
+  },
+  {
+   "no": 25,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(25)",
+   "o": [
+    "reluctant",
+    "negligible",
+    "redundant",
+    "considerable",
+    "hazardous"
+   ],
+   "a": "D",
+   "passage": "P1",
+   "e": "Programların işe yaradığı anlatıldığı için 'considerable improvements' (kayda değer iyileşmeler)."
+  },
+  {
+   "no": 26,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(26)",
+   "o": [
+    "while",
+    "so that",
+    "unless",
+    "in case",
+    "as if"
+   ],
+   "a": "A",
+   "passage": "P2",
+   "e": "Hava akışı dururken solunum çabası sürer; eşzamanlılık ve karşıtlık bildiren 'while' uygundur."
+  },
+  {
+   "no": 27,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(27)",
+   "o": [
+    "should have been repeated",
+    "was being repeated",
+    "had been repeated",
+    "will have been repeated",
+    "may be repeated"
+   ],
+   "a": "E",
+   "passage": "P2",
+   "e": "Genel bir olasılık anlatıldığı için geniş zaman anlamlı 'may be repeated' gerekir."
+  },
+  {
+   "no": 28,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(28)",
+   "o": [
+    "Consequently",
+    "Otherwise",
+    "Nevertheless",
+    "For instance",
+    "In contrast"
+   ],
+   "a": "A",
+   "passage": "P2",
+   "e": "Kişi uyanmaların farkında olmadığından yorgunluğunun nedenini anlayamaz: sonuç bağlacı 'consequently'."
+  },
+  {
+   "no": 29,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(29)",
+   "o": [
+    "unless",
+    "although",
+    "because",
+    "so",
+    "whereby"
+   ],
+   "a": "B",
+   "passage": "P2",
+   "e": "Kilo fazlalığı önemli risk olsa da zayıf kişilerde de görülebilir: 'although'."
+  },
+  {
+   "no": 30,
+   "section": "Cloze test",
+   "instr": "",
+   "q": "(30)",
+   "o": [
+    "hardly",
+    "reluctantly",
+    "falsely",
+    "adversely",
+    "markedly"
+   ],
+   "a": "E",
+   "passage": "P2",
+   "e": "Tedavinin yararı anlatıldığı için 'markedly' (belirgin biçimde) uygundur."
+  },
+  {
+   "no": 31,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "Because the symptoms of an underactive thyroid develop slowly and resemble ordinary tiredness, ----.",
+   "o": [
+    "a simple blood test can measure thyroid hormone levels with great accuracy",
+    "the thyroid is a butterfly-shaped gland situated at the front of the neck",
+    "replacement treatment with a synthetic hormone is usually taken once a day",
+    "many patients attribute them to stress or ageing and delay seeing a doctor for months",
+    "a lack of iodine in the diet is still a problem in some mountainous regions of the world"
+   ],
+   "a": "D",
+   "e": "Belirtilerin yavaş gelişip sıradan yorgunluğa benzemesinin doğal sonucu, hastaların doktora geç başvurmasıdır."
+  },
+  {
+   "no": 32,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "Unless a course of treatment for tuberculosis is completed as prescribed, ----.",
+   "o": [
+    "the bacteria that survive may multiply again and become resistant to the drugs",
+    "the disease usually affects the lungs but can also spread to other organs",
+    "the vaccine given in infancy protects mainly against its severe forms in children",
+    "a persistent cough lasting several weeks is one of its most typical signs",
+    "crowded and poorly ventilated places made its spread considerably easier"
+   ],
+   "a": "A",
+   "e": "'Unless' koşulu sağlanmazsa ortaya çıkacak sonuç istenir: kalan bakteriler çoğalıp direnç kazanabilir."
+  },
+  {
+   "no": 33,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "---- so that air bubbles are not pushed into the patient's vein.",
+   "o": [
+    "Veins in the forearm are generally preferred for long infusions",
+    "Drugs given into a vein act much faster than those taken by mouth",
+    "Nurses fill the tubing of a drip with fluid before connecting it",
+    "The rate of flow is often calculated according to body weight",
+    "An infection may develop at the point where the catheter enters the skin"
+   ],
+   "a": "C",
+   "e": "'So that' amaç bildirir; hava kabarcığını önlemek için yapılan işlem, serum setinin önceden sıvıyla doldurulmasıdır."
+  },
+  {
+   "no": 34,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "Modern imaging allows surgeons to examine a tumour in three dimensions before they operate; ----.",
+   "o": [
+    "in other words, surgery is no longer needed for any kind of tumour",
+    "on the contrary, the first X-ray pictures were taken in the nineteenth century",
+    "as a result, they can plan a safer route and spare more healthy tissue",
+    "for instance, a number of patients are very afraid of general anaesthesia",
+    "however, tumours are classed as benign or malignant by their behaviour"
+   ],
+   "a": "C",
+   "e": "Üç boyutlu inceleme olanağının sonucu daha güvenli planlama ve sağlam dokunun korunmasıdır."
+  },
+  {
+   "no": 35,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "While paracetamol is generally safe when taken within the recommended limits, ----.",
+   "o": [
+    "too much of it can cause severe and even fatal liver damage",
+    "doctors often suggest it as a first choice for mild pain",
+    "it is sold under many different brand names around the world",
+    "it is frequently used to bring down fever in young children",
+    "the tablets should be stored in a cool and dry place out of children's reach"
+   ],
+   "a": "A",
+   "e": "'While' karşıtlık kurar: önerilen dozda güvenli, aşırı dozda ise karaciğere zararlıdır."
+  },
+  {
+   "no": 36,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "Since newborns cannot control their body temperature as efficiently as adults, ----.",
+   "o": [
+    "a yellow tinge of the skin is frequently seen in the first week of life",
+    "most of them sleep for the greater part of both the day and the night",
+    "the bones of their skull are not yet completely joined together",
+    "they need to be dried quickly and kept warm straight after birth",
+    "their weight and length are routinely recorded by a midwife or a nurse"
+   ],
+   "a": "D",
+   "e": "Vücut ısısını iyi düzenleyememelerinin sonucu, doğumdan hemen sonra kurulanıp sıcak tutulmaları gerekliliğidir."
+  },
+  {
+   "no": 37,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "----; however, it cannot bring back the hair cells of the inner ear that have already been destroyed.",
+   "o": [
+    "The inner ear also plays an important part in keeping one's balance",
+    "Age-related hearing loss usually affects the ability to hear high-pitched sounds first of all",
+    "A well-fitted hearing aid can make everyday conversation considerably easier to follow",
+    "Exposure to loud noise is one of the leading causes of hearing loss",
+    "A great many people put off having their hearing tested for several years"
+   ],
+   "a": "C",
+   "e": "'It' bir yarar sağlayan ama hasarı geri döndüremeyen şeyi, yani işitme cihazını karşılamalıdır."
+  },
+  {
+   "no": 38,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "Although physiotherapists often use heat, massage and electrical stimulation to relieve pain, ----.",
+   "o": [
+    "patients are frequently referred to them by orthopaedic surgeons",
+    "back pain is a leading reason for absence from work",
+    "some of these methods have been known and practised since ancient times",
+    "ice is generally applied to an ankle that has just been sprained",
+    "they regard active exercise as the key to lasting recovery"
+   ],
+   "a": "E",
+   "e": "'Although' karşıtlık ister: ağrıyı pasif yöntemlerle gidermelerine karşın asıl önemi aktif egzersize verirler."
+  },
+  {
+   "no": 39,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "Anaemia is a condition in which the blood cannot carry enough oxygen to the tissues; ----.",
+   "o": [
+    "however, red blood cells are produced mainly in the bone marrow of adults",
+    "accordingly, those who have it often tire easily and feel short of breath",
+    "for example, a red blood cell normally survives for about one hundred and twenty days",
+    "otherwise, iron tablets are absorbed best when taken on an empty stomach",
+    "in contrast, it is seen more often in women of childbearing age than in men"
+   ],
+   "a": "B",
+   "e": "Dokulara yeterli oksijen gitmemesinin sonucu çabuk yorulma ve nefes darlığıdır ('accordingly')."
+  },
+  {
+   "no": 40,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "A salt and sugar solution taken by mouth replaces the fluid lost through diarrhoea; ----.",
+   "o": [
+    "that is, it kills the microorganisms responsible for the infection",
+    "moreover, it is cheap and simple enough to be given at home",
+    "on the contrary, the glucose it contains helps the body to absorb sodium",
+    "nevertheless, it has saved the lives of millions of children",
+    "for this reason, diarrhoea is often spread by unsafe drinking water"
+   ],
+   "a": "B",
+   "e": "Çözeltinin bir yararına ikinci bir yarar eklenir: 'moreover'. Diğer seçeneklerde bağlaç ya da bilgi uyumsuzdur."
+  },
+  {
+   "no": 41,
+   "section": "Cümle tamamlama",
+   "instr": "",
+   "q": "In intensive care units, unconscious patients are turned every few hours ----.",
+   "o": [
+    "so that painful pressure sores do not develop on the parts that bear their weight",
+    "just as the control of infection is a priority in such units",
+    "although they are linked to monitors that record their vital signs continuously throughout the day",
+    "whereas their nutrition is often supplied through a feeding tube",
+    "even if relatives are allowed to visit them at certain times"
+   ],
+   "a": "A",
+   "e": "Hastaların düzenli olarak çevrilmesinin amacı bası yaralarını önlemektir ('so that')."
+  },
+  {
+   "no": 42,
+   "section": "İngilizce-Türkçe çeviri",
+   "instr": "",
+   "q": "Psoriasis, which shows itself as red, scaly patches on the skin, is not contagious, yet it can seriously lower patients' quality of life.",
+   "o": [
+    "Hastaların yaşam kalitesini ciddi ölçüde düşüren sedef hastalığı, deride kırmızı, pullu lekelerle kendini gösterebilir ancak bulaşıcı değildir.",
+    "Bulaşıcı olmayan sedef hastalığı, deride kırmızı, pullu lekelerle kendini gösterir ve bu yüzden hastaların yaşam kalitesini ciddi ölçüde düşürebilir.",
+    "Deride kırmızı, pullu lekelerle kendini gösteren sedef hastalığı, bulaşıcı olmadığı için hastaların yaşam kalitesini ciddi ölçüde düşürmeyebilir.",
+    "Deride kırmızı, pullu lekelerle kendini gösteren sedef hastalığı bulaşıcı değildir, ancak hastaların yaşam kalitesini ciddi ölçüde düşürebilir.",
+    "Sedef hastalığı bulaşıcı olmasa da deride oluşan kırmızı, pullu lekeler hastaların yaşam kalitesini her zaman ciddi ölçüde düşürmektedir."
+   ],
+   "a": "D",
+   "e": "'Which' cümleciği özneyi niteler; 'yet' zıtlığı ve 'can lower' (düşürebilir) ifadesi korunmalıdır."
+  },
+  {
+   "no": 43,
+   "section": "İngilizce-Türkçe çeviri",
+   "instr": "",
+   "q": "As the symptoms of appendicitis can be confused with those of other abdominal disorders, doctors often rely on imaging before deciding whether to operate.",
+   "o": [
+    "Apandisit belirtileri başka karın hastalıklarınınkilerle sıklıkla karıştırıldığından doktorlar, görüntülemeden sonra ameliyat edip etmeyeceklerini hemen açıklamak zorundadır.",
+    "Apandisit belirtileri başka karın hastalıklarınınkilerle karıştırılabildiğinden doktorlar, ameliyat edip etmemeye karar vermeden önce sıklıkla görüntülemeye başvurur.",
+    "Apandisit belirtileri başka karın hastalıklarınınkilerle karıştırılabilse de doktorlar, ameliyat edip etmemeye karar verirken nadiren görüntülemeye başvurur.",
+    "Doktorların ameliyata karar vermeden önce sıklıkla görüntülemeye başvurması, apandisit belirtilerinin başka karın hastalıklarına yol açabilmesinden kaynaklanır.",
+    "Doktorlar, apandisit belirtileri başka karın hastalıklarınınkilerle karıştırılmasın diye ameliyata karar vermeden önce sıklıkla görüntülemeye başvurur."
+   ],
+   "a": "B",
+   "e": "'As' neden bildirir; 'can be confused with' (karıştırılabildiğinden) ve 'whether to operate' doğru aktarılmalıdır."
+  },
+  {
+   "no": 44,
+   "section": "İngilizce-Türkçe çeviri",
+   "instr": "",
+   "q": "Sunlight enables the skin to produce vitamin D, but spending too long in the sun without protection increases the risk of skin cancer.",
+   "o": [
+    "Güneş ışığı derinin D vitamini üretmesini sağlasa da korunmasız olarak güneşte çok uzun süre kalan herkeste deri kanseri gelişir.",
+    "Güneş ışığı alan deri D vitamini üretebildiği için güneşte korunmasız olarak çok uzun süre kalmak deri kanseri riskini artırmaz.",
+    "Güneş ışığı derinin D vitamini üretmesini sağlar, ancak güneşte korunmasız olarak çok uzun süre kalmak deri kanseri riskini artırır.",
+    "Güneşte korunmasız olarak çok uzun süre kalmak, derinin D vitamini üretmesini sağlarken deri kanseri riskini de artırabilir.",
+    "Derinin D vitamini üretmesi için güneş ışığı gerekir, ancak deri kanserinden korunmak amacıyla güneşte uzun süre kalınmamalıdır."
+   ],
+   "a": "C",
+   "e": "'Enables' sağlar, 'but' ancak, 'increases the risk' riskini artırır; ek bir genelleme ya da zorunluluk yoktur."
+  },
+  {
+   "no": 45,
+   "section": "İngilizce-Türkçe çeviri",
+   "instr": "",
+   "q": "Unless a dislocated shoulder is put back into place promptly, the surrounding muscles may tighten and make the procedure far more difficult.",
+   "o": [
+    "Çıkan bir omuz hemen yerine oturtulmazsa çevresindeki kaslarda tedavisi çok daha zor bir hasar oluşur.",
+    "Çıkan bir omuz hemen yerine oturtulsa bile çevresindeki kaslar kasılarak işlemi çok daha zor hâle getirebilir.",
+    "Çıkan bir omuz hemen yerine oturtulmazsa çevresindeki kaslar kasılarak işlemi çok daha zor hâle getirebilir.",
+    "Çıkan bir omuz hemen yerine oturtulduğunda çevresindeki kaslar gevşeyerek işlemi çok daha kolay hâle getirebilir.",
+    "Çevresindeki kaslar kasıldığı için çıkan bir omzu hemen yerine oturtmak çok daha zor bir işlem olabilir."
+   ],
+   "a": "C",
+   "e": "'Unless' olumsuz koşuldur (-mazsa); 'may tighten' olasılık bildirir."
+  },
+  {
+   "no": 46,
+   "section": "İngilizce-Türkçe çeviri",
+   "instr": "",
+   "q": "It is widely accepted that children growing up in homes where adults smoke are more likely to suffer from ear infections and asthma attacks.",
+   "o": [
+    "Yaygın kanıya göre, yetişkinlerin sigara içtiği evlerde büyüyen her çocuk mutlaka kulak enfeksiyonu ve astım atağı geçirmektedir.",
+    "Kulak enfeksiyonu ve astım atağı geçiren çocukların büyük olasılıkla yetişkinlerin sigara içtiği evlerde büyüdüğü yaygın olarak kabul edilmektedir.",
+    "Yetişkinlerin evde sigara içmesinin, çocuklarda kulak enfeksiyonuna bağlı astım ataklarının sıklığını artırdığı yaygın olarak kabul edilmektedir.",
+    "Yetişkinlerin sigara içtiği evlerde büyüyen çocukların kulak enfeksiyonu ve astım atağı geçirme olasılığının daha yüksek olduğu yaygın olarak kabul edilmektedir.",
+    "Yetişkinlerin sigara içtiği evlerde büyüyen çocuklarda kulak enfeksiyonu ve astım ataklarının daha ağır seyrettiği yaygın olarak bilinmektedir."
+   ],
+   "a": "D",
+   "e": "'Children ... are more likely to suffer' çocukların geçirme olasılığının daha yüksek olduğunu belirtir; özne ve karşılaştırma korunmalıdır."
+  },
+  {
+   "no": 47,
+   "section": "İngilizce-Türkçe çeviri",
+   "instr": "",
+   "q": "Gout, a painful form of arthritis that often starts in the big toe, occurs when uric acid builds up in the blood and forms crystals inside the joints.",
+   "o": [
+    "Sıklıkla ayak başparmağında başlayan gut, ürik asit kanda birikip eklemlerin içinde kristaller oluşturduğunda ağrılı bir artrit türüne dönüşür.",
+    "Ürik asit kanda birikip eklemlerin içinde kristaller oluşturduğunda ortaya çıkan gut, her zaman ayak başparmağında başlayan ağrılı bir artrit türüdür.",
+    "Gut gibi ağrılı artrit türleri, sıklıkla ayak başparmağında başlar ve ürik asidin kanda birikip eklemlerde kristalleşmesiyle ortaya çıkar.",
+    "Ağrılı bir artrit türü olan gut, sıklıkla ayak başparmağında başlar ve eklemlerde oluşan kristallerin kanda ürik asit olarak birikmesine yol açar.",
+    "Sıklıkla ayak başparmağında başlayan ağrılı bir artrit türü olan gut, ürik asidin kanda birikip eklemlerin içinde kristaller oluşturmasıyla ortaya çıkar."
+   ],
+   "a": "E",
+   "e": "Virgüller arasındaki bölüm 'gut'u tanımlayan açıklamadır; 'occurs when' ortaya çıkma koşulunu verir."
+  },
+  {
+   "no": 48,
+   "section": "Türkçe-İngilizce çeviri",
+   "instr": "",
+   "q": "Yoğun bakımdaki hastalar, bağışıklıkları zayıfladığı ve sıklıkla kateter gibi araçlara bağlı oldukları için enfeksiyonlara karşı özellikle savunmasızdır.",
+   "o": [
+    "The weakened immunity of patients in intensive care makes them particularly vulnerable to the infections that are often caused by devices such as catheters.",
+    "Since patients in intensive care are often connected to devices such as catheters, their immunity is weakened and they become particularly vulnerable to infections.",
+    "Patients in intensive care, whose immunity is particularly weakened by infections, are vulnerable because they are often connected to devices such as catheters.",
+    "Although patients in intensive care have weakened immunity, they are not particularly vulnerable to infections unless devices such as catheters are often used.",
+    "Patients in intensive care are particularly vulnerable to infections because their immunity is weakened and they are often connected to devices such as catheters."
+   ],
+   "a": "E",
+   "e": "Türkçe cümlede iki neden (zayıf bağışıklık ve araçlara bağlı olma) birlikte verilir; yalnızca doğru seçenek ikisini de neden olarak korur."
+  },
+  {
+   "no": 49,
+   "section": "Türkçe-İngilizce çeviri",
+   "instr": "",
+   "q": "Bazı insanlar süt ürünleri tükettikten sonra şişkinlik yaşar; bunun nedeni, vücutlarının süt şekerini parçalayan enzimden yeterince üretememesidir.",
+   "o": [
+    "Some people experience bloating after consuming dairy products; therefore, their bodies cannot produce enough of the enzyme that breaks down milk sugar.",
+    "The reason why some people's bodies cannot produce enough of the enzyme that breaks down milk sugar is that they experience bloating after consuming dairy products.",
+    "Some people who experience bloating after consuming dairy products may have bodies that cannot produce enough of the enzyme that breaks down milk sugar.",
+    "Some people experience bloating after consuming dairy products; this is because their bodies cannot produce enough of the enzyme that breaks down milk sugar.",
+    "Since their bodies cannot break down milk sugar, some people produce too much of the enzyme and experience bloating after consuming dairy products."
+   ],
+   "a": "D",
+   "e": "'Bunun nedeni ... üretememesidir' yapısı 'this is because' ile karşılanır; neden-sonuç yönü ters çevrilmemelidir."
+  },
+  {
+   "no": 50,
+   "section": "Türkçe-İngilizce çeviri",
+   "instr": "",
+   "q": "Bir ilacın, güvenli ve etkili olduğunun kanıtlanması için piyasaya sürülmeden önce birkaç aşamalı klinik denemelerden geçmesi gerekir.",
+   "o": [
+    "Before a drug is marketed, it has to go through several phases of clinical trials to prove that it is safe and effective.",
+    "Several phases of clinical trials are needed to make a drug safe and effective before it can be marketed.",
+    "Before a safe and effective drug is marketed, it may go through several phases of clinical trials to prove its value.",
+    "After a drug is marketed, it has to go through several phases of clinical trials to prove that it is safe and effective.",
+    "A drug that has gone through several phases of clinical trials is proven to be safe and effective before it is marketed."
+   ],
+   "a": "A",
+   "e": "'Piyasaya sürülmeden önce' = 'before it is marketed', 'gerekir' = 'has to'."
+  },
+  {
+   "no": 51,
+   "section": "Türkçe-İngilizce çeviri",
+   "instr": "",
+   "q": "Kan basıncı genellikle hiçbir belirti vermeden yükseldiğinden yetişkinlerin, kendilerini sağlıklı hissetseler bile onu düzenli olarak ölçtürmeleri önerilir.",
+   "o": [
+    "Although blood pressure usually rises without causing any symptoms, adults are advised to have it measured regularly only if they feel unwell.",
+    "Since blood pressure usually rises without causing any symptoms, adults are advised to have it measured regularly even if they feel healthy.",
+    "Adults whose blood pressure rises without causing any symptoms are advised to have it measured regularly so that they can feel healthy.",
+    "Since adults usually feel healthy, they are advised to have their blood pressure measured regularly before it causes any symptoms.",
+    "As blood pressure rarely rises without causing symptoms, adults who feel healthy are not advised to have it measured regularly."
+   ],
+   "a": "B",
+   "e": "Neden cümlesi 'since', ödün anlamı 'even if' ve ettirgen 'have it measured' yapısı doğru seçenekte bulunur."
+  },
+  {
+   "no": 52,
+   "section": "Türkçe-İngilizce çeviri",
+   "instr": "",
+   "q": "Antibiyotiklerin gereksiz yere kullanılması, dirençli bakterilerin ortaya çıkmasına yol açarak ileride basit enfeksiyonların bile tedavisini güçleştirebilir.",
+   "o": [
+    "Unless antibiotics are used needlessly, resistant bacteria will not emerge, and even simple infections will be easy to treat in the future.",
+    "The emergence of resistant bacteria can lead to the needless use of antibiotics, making even simple infections difficult to treat in the future.",
+    "The needless use of antibiotics has led to the emergence of resistant bacteria, which make simple infections impossible to treat today.",
+    "The needless use of antibiotics can lead to the emergence of resistant bacteria, making even simple infections difficult to treat in the future.",
+    "As even simple infections are difficult to treat, the needless use of antibiotics may lead to more resistant bacteria in the future."
+   ],
+   "a": "D",
+   "e": "Sıralama 'gereksiz kullanım → dirençli bakteri → güç tedavi' şeklindedir ve 'güçleştirebilir' olasılık bildirir."
+  },
+  {
+   "no": 53,
+   "section": "Türkçe-İngilizce çeviri",
+   "instr": "",
+   "q": "Cerrahlar artık birçok ameliyatı küçük kesilerden yapabildiği için hastalar daha az ağrı duymakta ve evlerine daha erken dönmektedir.",
+   "o": [
+    "Because surgeons can now perform many operations through small incisions, patients feel less pain and return home sooner.",
+    "Patients who feel less pain after operations through small incisions can return home sooner than their surgeons expect.",
+    "Surgeons now perform many operations through small incisions so that patients may feel no pain and return home at once.",
+    "Because patients feel less pain and return home sooner, surgeons can now perform many operations through small incisions.",
+    "Although surgeons can now perform many operations through small incisions, patients still feel pain and return home later."
+   ],
+   "a": "A",
+   "e": "Neden cerrahların küçük kesilerle ameliyat edebilmesi, sonuç ise daha az ağrı ve erken taburculuktur."
+  },
+  {
+   "no": 54,
+   "section": "Paragraf tamamlama",
+   "instr": "",
+   "q": "An artificial pacemaker is a small battery-powered device placed under the skin to help control an abnormal heart rhythm. It is most often used when the heart beats too slowly, causing dizziness, fainting or unusual tiredness. ---- In this way, the heart rate is kept at a level that can meet the body's needs.",
+   "o": [
+    "Some people with rhythm problems are also advised to cut down on the amount of caffeine and alcohol they consume.",
+    "The earliest devices of this kind were so bulky that they had to remain outside the patient's body.",
+    "A heart attack, by contrast, occurs if an artery feeding the heart muscle becomes blocked.",
+    "The battery of a modern pacemaker usually needs to be replaced only after a good number of years.",
+    "Fine wires link it to the heart, where it detects slow beats and sends small electrical impulses when required."
+   ],
+   "a": "E",
+   "e": "'In this way' cihazın kalp hızını nasıl düzenlediğini anlatan bir cümleye gönderme yapar."
+  },
+  {
+   "no": 55,
+   "section": "Paragraf tamamlama",
+   "instr": "",
+   "q": "Donated blood saves the lives of accident victims, surgical patients and people receiving cancer treatment. However, it cannot be manufactured, and it can be stored only for a limited time. Red blood cells, for example, last about six weeks, while platelets must be used within a few days. ---- For this reason, blood services encourage people to give regularly rather than only after a disaster.",
+   "o": [
+    "The collection itself usually takes only about ten minutes while the donor sits or lies comfortably.",
+    "People with the blood group O negative are often described as universal donors of red cells.",
+    "Volunteers are asked a number of questions about their health and recent travel beforehand.",
+    "Every unit collected is carefully tested for infections such as hepatitis before it is used.",
+    "Hospitals cannot simply build up large reserves, so they depend on new donations all year round."
+   ],
+   "a": "E",
+   "e": "Sınırlı saklama süresinin sonucu sürekli bağış gereksinimidir; son cümledeki 'for this reason' da buna dayanır."
+  },
+  {
+   "no": 56,
+   "section": "Paragraf tamamlama",
+   "instr": "",
+   "q": "Before the middle of the nineteenth century, surgery was a terrifying ordeal. Patients remained conscious and often had to be held down while the surgeon worked as quickly as possible. ---- The public demonstration of ether anaesthesia in Boston in 1846 changed this situation, allowing operations to become longer, more careful and far more humane.",
+   "o": [
+    "Deaths from infection after surgery fell sharply once antiseptic methods had been widely adopted.",
+    "Alcohol and opium offered some relief, but neither could reliably prevent the agony of the knife.",
+    "Today, anaesthetists continuously monitor the patient's breathing, heart rate and blood pressure.",
+    "Local anaesthetics are now sufficient for many minor procedures on the teeth and the skin.",
+    "Ether was later replaced by agents that are less likely to catch fire and are better tolerated."
+   ],
+   "a": "B",
+   "e": "Boşluk, 1846 öncesindeki ağrı sorununu sürdüren ve 'this situation' ifadesine zemin hazırlayan bir cümle gerektirir."
+  },
+  {
+   "no": 57,
+   "section": "Paragraf tamamlama",
+   "instr": "",
+   "q": "Fever is often regarded as an enemy that must be defeated at once. In fact, a raised body temperature is part of the body's defence against infection. ---- Therefore, a mild fever in an otherwise healthy adult does not always need to be treated.",
+   "o": [
+    "It can slow the growth of some microorganisms and make certain immune responses more effective.",
+    "However, any fever in a baby under three months of age calls for urgent medical assessment.",
+    "Digital thermometers have largely replaced the mercury ones that were once found in most homes.",
+    "Drugs such as paracetamol act on the centre in the brain that regulates body temperature.",
+    "Body temperature is normally a little lower in the early morning than it is in the late afternoon or evening."
+   ],
+   "a": "A",
+   "e": "Boşluk, ateşin savunmaya nasıl katkı verdiğini açıklamalıdır; 'therefore' ile gelen sonuç buna dayanır."
+  },
+  {
+   "no": 58,
+   "section": "Paragraf tamamlama",
+   "instr": "",
+   "q": "Ultrasound imaging uses high-frequency sound waves to produce pictures of structures inside the body. A hand-held probe sends the waves into the tissues and picks up the echoes that bounce back. ---- For this reason, it is widely preferred for following the growth of a baby during pregnancy.",
+   "o": [
+    "Unlike X-rays, the technique involves no ionising radiation and can safely be repeated.",
+    "A special gel is spread on the skin to remove any air between its surface and the probe.",
+    "The quality of the images depends to a large extent on the skill of the person operating it.",
+    "Before a scan of the abdomen, patients may be asked not to eat anything for several hours.",
+    "Sound waves at these frequencies do not pass easily through bone or through gas in the bowel."
+   ],
+   "a": "A",
+   "e": "Gebelik takibinde tercih edilmesinin nedeni, iyonlaştırıcı radyasyon içermemesi ve güvenle tekrarlanabilmesidir."
+  },
+  {
+   "no": 59,
+   "section": "Paragraf tamamlama",
+   "instr": "",
+   "q": "Occupational therapy helps people to carry out the everyday activities that illness or injury has made difficult. ---- A person with severe arthritis, for instance, may learn to use specially adapted kitchen tools, while someone with a hand injury may practise buttoning a shirt.",
+   "o": [
+    "Arthritis is among the most frequent causes of long-term disability in the older population.",
+    "The therapist first finds out what matters most to each patient and then sets practical goals.",
+    "In many countries, qualifying in this field requires three or four years of university study.",
+    "Physiotherapists, on the other hand, are frequently employed by professional sports teams.",
+    "The profession expanded considerably during and in the years following the First World War."
+   ],
+   "a": "B",
+   "e": "'For instance' ile gelen örnekler, hedeflerin kişiye göre belirlendiğini söyleyen cümleyi örneklendirir."
+  },
+  {
+   "no": 60,
+   "section": "Anlatım bütünlüğünü bozan cümle",
+   "instr": "",
+   "q": "(I) The skin is far more than a simple wrapping; it is a large and active organ with several vital functions. (II) It forms a barrier that keeps out microorganisms and harmful chemicals while limiting the loss of water. (III) The worldwide market for anti-ageing creams has expanded rapidly, and new brands appear every year. (IV) It also helps to regulate body temperature through sweating and changes in blood flow near the surface. (V) In addition, the nerve endings within it allow us to sense touch, pain, heat and cold.",
+   "o": [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V"
+   ],
+   "a": "C",
+   "e": "Paragraf derinin işlevlerini anlatırken III. cümle kozmetik piyasasına geçerek bütünlüğü bozar."
+  },
+  {
+   "no": 61,
+   "section": "Anlatım bütünlüğünü bozan cümle",
+   "instr": "",
+   "q": "(I) Influenza viruses keep changing their surface proteins, which makes them difficult targets for the immune system. (II) For this reason, the composition of the influenza vaccine is reviewed regularly. (III) Experts study the strains circulating around the world and predict which are likely to dominate the next season. (IV) Influenza can often be told apart from a common cold by its sudden onset, high fever and aching muscles. (V) People at risk are therefore advised to be vaccinated every year, even if they had a dose the year before.",
+   "o": [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V"
+   ],
+   "a": "D",
+   "e": "Paragraf aşının her yıl güncellenmesini anlatır; IV. cümle grip ile soğuk algınlığının ayrımına sapar."
+  },
+  {
+   "no": 62,
+   "section": "Anlatım bütünlüğünü bozan cümle",
+   "instr": "",
+   "q": "(I) Coeliac disease is a disorder in which eating gluten sets off an immune reaction that damages the small intestine. (II) Gluten is valued by bakers because it makes dough elastic and helps bread to hold its shape as it rises. (III) As a result of this damage, the intestine cannot absorb nutrients properly. (IV) Patients may therefore suffer from diarrhoea, weight loss or anaemia, although some have only mild complaints. (V) At present, the only effective treatment is a strict gluten-free diet that is followed for life.",
+   "o": [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V"
+   ],
+   "a": "B",
+   "e": "II. cümle glütenin fırıncılıktaki yararından söz eder ve III. cümledeki 'this damage' bağlantısını koparır."
+  },
+  {
+   "no": 63,
+   "section": "Anlatım bütünlüğünü bozan cümle",
+   "instr": "",
+   "q": "(I) The discovery of the ABO blood groups at the start of the twentieth century paved the way for safer transfusion. (II) Until then, patients who received another person's blood sometimes suffered violent and even fatal reactions. (III) Karl Landsteiner showed that the blood of one person may contain antibodies that attack the red cells of another. (IV) Matching donors with recipients eventually became a routine precaution before any transfusion. (V) Red blood cells owe their colour to haemoglobin, an iron-containing protein that carries oxygen.",
+   "o": [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V"
+   ],
+   "a": "E",
+   "e": "Paragraf kan gruplarının keşfi ve güvenli nakil üzerinedir; V. cümle hemoglobine geçer."
+  },
+  {
+   "no": 64,
+   "section": "Anlatım bütünlüğünü bozan cümle",
+   "instr": "",
+   "q": "(I) Caffeine is probably the most widely consumed stimulant in the world. (II) It acts mainly by blocking the receptors for adenosine, a substance that builds up in the brain and promotes sleepiness. (III) This is why a cup of coffee can make a person feel more alert within a short time. (IV) Coffee plants grow best in tropical regions where temperatures remain mild throughout the year. (V) The effect may last for several hours, so drinking it late in the day can disturb sleep.",
+   "o": [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V"
+   ],
+   "a": "D",
+   "e": "Paragraf kafeinin vücuttaki etkisini anlatır; IV. cümle kahve bitkisinin yetiştiği bölgelerle ilgilidir."
+  },
+  {
+   "no": 65,
+   "section": "Anlatım bütünlüğünü bozan cümle",
+   "instr": "",
+   "q": "(I) Asthma inhalers deliver medication directly to the airways, so a small dose can act with relatively few side effects. (II) Their benefit, however, depends heavily on how well they are used. (III) Asthma is among the most common long-term conditions of childhood in many countries. (IV) With a pressurised inhaler, for example, pressing and breathing in must be coordinated, or much of the drug stays in the throat. (V) Health professionals should therefore check each patient's technique regularly and correct any mistakes.",
+   "o": [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V"
+   ],
+   "a": "C",
+   "e": "Paragraf inhaler kullanım tekniği üzerinedir; III. cümle astımın çocuklardaki sıklığına sapar."
+  },
+  {
+   "no": 66,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "According to the passage, Clostridioides difficile ----.",
+   "o": [
+    "is the most numerous organism in the large intestine of a healthy person",
+    "is responsible for inflammatory bowel disease as well as for severe diarrhoea",
+    "can flourish when antibiotics destroy the bacteria that normally restrain it",
+    "is usually passed from donors to patients in the course of transplantation",
+    "can no longer be treated with antibiotics once it has caused diarrhoea"
+   ],
+   "a": "C",
+   "passage": "P3",
+   "e": "Parçada koruyucu bakteriler yok olunca C. difficile'nin çoğalabileceği açıkça belirtilir."
+  },
+  {
+   "no": 67,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "The passage implies that the Dutch trial was ended early because ----.",
+   "o": [
+    "dangerous drug-resistant bacteria had been transmitted from the donors to several of the participants",
+    "it no longer seemed justified to go on treating some of the patients with antibiotics alone",
+    "not enough healthy donors could be found to supply all the patients",
+    "the infection had returned after transplantation far more often than expected",
+    "regulators had insisted that donor samples be tested more strictly"
+   ],
+   "a": "B",
+   "passage": "P3",
+   "e": "Yeni yöntem çok daha başarılı olduğundan bazı hastaları yalnızca antibiyotik grubunda tutmanın anlamı kalmadığı çıkarılabilir."
+  },
+  {
+   "no": 68,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "What is the author's attitude towards the use of faecal transplantation for conditions other than recurrent infection?",
+   "o": [
+    "Dismissive",
+    "Sarcastic",
+    "Enthusiastic",
+    "Indifferent",
+    "Cautious"
+   ],
+   "a": "E",
+   "passage": "P3",
+   "e": "Yazar kanıtların henüz sınırlı ve tutarsız olduğunu vurgular; tutumu temkinlidir, tümden reddedici değildir."
+  },
+  {
+   "no": 69,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "Which statement about glaucoma does the passage make?",
+   "o": [
+    "The disease is far more frequent in developed countries than in poorer ones.",
+    "Modern surgery is able to restore the sight that glaucoma has taken away.",
+    "A raised pressure inside the eye does not invariably harm the optic nerve.",
+    "Glaucoma cannot develop if eye pressure is normal.",
+    "Open-angle glaucoma usually begins with severe pain and blurred central vision."
+   ],
+   "a": "C",
+   "passage": "P4",
+   "e": "Parçada bazı kişilerin yıllarca yüksek göz basıncıyla zarar görmeden yaşadığı belirtilir."
+  },
+  {
+   "no": 70,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "According to the passage, open-angle glaucoma often goes unnoticed for a long time because ----.",
+   "o": [
+    "eye examinations are unable to detect it until a very late stage",
+    "it begins to affect central vision only after both of the eyes have already received treatment",
+    "the pressure inside the eye stays normal in the majority of those affected",
+    "patients assume that losing side vision is a normal part of growing old",
+    "it causes no pain and the gaps that appear in side vision are easily masked"
+   ],
+   "a": "E",
+   "passage": "P4",
+   "e": "Hastalık ağrısızdır; diğer göz ve beyin görme boşluklarını telafi ettiği için fark edilmez."
+  },
+  {
+   "no": 71,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "Why does the author mention age, African descent and family history?",
+   "o": [
+    "To indicate who should be examined even without any complaints",
+    "To compare how successful the treatments are in different groups",
+    "To show that glaucoma can easily be prevented by changing one's habits",
+    "To explain why fluid fails to drain from the eye in certain people",
+    "To prove that the disease never occurs in people younger than forty"
+   ],
+   "a": "A",
+   "passage": "P4",
+   "e": "Bu risk etkenleri, şikâyeti olmasa da düzenli muayene önerilen grupları belirlemek için verilir."
+  },
+  {
+   "no": 72,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "What is true of the smartwatch study?",
+   "o": [
+    "It included only people who had already been diagnosed with a heart disease.",
+    "All of the participants wore a patch that recorded the heart for a week.",
+    "It used an everyday device to search for a disorder that often gives no sign.",
+    "Most of the volunteers were warned that their pulse appeared irregular.",
+    "The watch recorded the electrical activity of the heart without any interruption."
+   ],
+   "a": "C",
+   "passage": "P5",
+   "e": "Akıllı saat (günlük bir cihaz), çoğu zaman belirti vermeyen ritim bozukluğunu aramak için kullanılmıştır."
+  },
+  {
+   "no": 73,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "We learn from the text that a patch showing no atrial fibrillation ----.",
+   "o": [
+    "proved beyond doubt that the application on the watch had malfunctioned",
+    "was obtained in only very few of the people who returned it",
+    "meant that the wearer would never develop the condition",
+    "persuaded the investigators to stop using the application",
+    "did not rule out an irregular rhythm that only appears now and then"
+   ],
+   "a": "E",
+   "passage": "P5",
+   "e": "Düzensizlik yama takılıyken tekrarlamamış olabilir; dolayısıyla temiz sonuç aralıklı ritim bozukluğunu dışlamaz."
+  },
+  {
+   "no": 74,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "Which title would suit this text best?",
+   "o": [
+    "How Mobile Phone Applications Are Rapidly Replacing Heart Specialists",
+    "A Proven Way of Preventing Heart Disease through Screening",
+    "The Growing Popularity of Wearable Devices among the Young",
+    "Can a Watch on the Wrist Help to Reveal a Hidden Rhythm Disorder?",
+    "Why Blood Clots Form in the Heart and How They Travel"
+   ],
+   "a": "D",
+   "passage": "P5",
+   "e": "Parça, akıllı saatin gizli kalabilen bir ritim bozukluğunu saptayıp saptayamayacağını tartışır."
+  },
+  {
+   "no": 75,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "Which point about sleep is made directly in the text?",
+   "o": [
+    "Studying all night is the best way of strengthening recent memories.",
+    "The brain is wholly inactive during deep sleep.",
+    "Sleeping well can make up for not having studied a subject at all.",
+    "Scientists fully agree on which stage of sleep serves each type of memory.",
+    "Being short of sleep can make it harder to take in new information."
+   ],
+   "a": "E",
+   "passage": "P6",
+   "e": "Parçada yorgun bir beynin yeni bilgiyi almakta daha çok zorlandığı açıkça söylenir."
+  },
+  {
+   "no": 76,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "One may conclude from the text that consolidation ----.",
+   "o": [
+    "is restricted to emotional experiences and physical skills",
+    "helps recently learned material to become more firmly established",
+    "takes place only while a person is actively revising a subject",
+    "cannot begin until several days have passed without interruption",
+    "makes it completely unnecessary to go over the same information ever again"
+   ],
+   "a": "B",
+   "passage": "P6",
+   "e": "Pekiştirme (consolidation) yeni bilginin uykuda daha kalıcı hale gelmesi olarak tanımlanır."
+  },
+  {
+   "no": 77,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "Why does the author mention students who stay up all night?",
+   "o": [
+    "To show that examinations are the main cause of sleep disorders",
+    "To introduce a common habit that research calls into question",
+    "To suggest that memory works better at night than during the day",
+    "To praise the determination of young people",
+    "To argue that schools ought to change the timing of examinations"
+   ],
+   "a": "B",
+   "passage": "P6",
+   "e": "Yazar yaygın bir alışkanlıkla başlayıp araştırmaların bunun ters tepebileceğini gösterdiğini belirtir."
+  },
+  {
+   "no": 78,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "The writer states that pulmonary rehabilitation ----.",
+   "o": [
+    "offers patient education and emotional support besides physical training",
+    "gradually repairs the lung tissue that has been damaged by the disease",
+    "follows an identical exercise plan for every patient who joins it",
+    "brings about a marked improvement in the results of breathing tests",
+    "is intended only for those patients who have never before been admitted to hospital"
+   ],
+   "a": "A",
+   "passage": "P7",
+   "e": "Programın egzersizin yanında hastalık eğitimi ve psikolojik destek içerdiği belirtilir."
+  },
+  {
+   "no": 79,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "The text suggests that the gain in patients' walking ability ----.",
+   "o": [
+    "does not result mainly from any improvement in their lungs",
+    "can be predicted from the breathing tests carried out beforehand",
+    "lasts for the rest of their lives without further effort",
+    "is seen only in mild forms of the disease",
+    "is produced by the stronger drugs given during the programme"
+   ],
+   "a": "A",
+   "passage": "P7",
+   "e": "Akciğer dokusu onarılmadığı ve solunum testleri pek değişmediği hâlde yürüme artıyorsa kazanım esas olarak akciğerden kaynaklanmaz."
+  },
+  {
+   "no": 80,
+   "section": "Okuma parçası",
+   "instr": "",
+   "q": "Which of the following is given as a reason for the low rate of participation?",
+   "o": [
+    "The sessions are too short to produce any noticeable results.",
+    "Patients prefer to be treated in hospital whenever they have a flare-up.",
+    "Many doctors doubt whether the method is really effective.",
+    "Not every patient has such a programme within easy reach.",
+    "Most patients find that the exercises are dangerous for their lungs."
+   ],
+   "a": "D",
+   "passage": "P7",
+   "e": "Programların her yerde bulunmaması ve ulaşımın zorluğu neden olarak gösterilir."
+  }
+ ]
+}

@@ -1,12 +1,12 @@
 {
- "build": 10,
- "version": "1.0.10",
+ "build": 11,
+ "version": "1.0.11",
  "minApk": 0,
  "apkCode": 5,
  "apkName": "2.2.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Yeni: 2 benzer deneme (2x80 özgün soru) ve 10 uzun makale okuması (kaynaklı)."
+  "Yeni: ÖSYM'nin yayımladığı 2020-2026 YÖKDİL Sağlık örnek soruları (şifreli pakette)."
  ],
  "files": {
   "css/style.css": "717e3cb2a3e86a614e9dbf4c2669234f97562a5ee59891c7050e5d83eb79ae3d",
@@ -14,7 +14,7 @@
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "674af7702fa52f35bb5920192651f0554d393bde40dfd43a1dca15b15ff9cf36",
-  "js/app.js": "b03442a8894a5e5f59bb5170aea7d3bfcd5243eeea76b370371fbc6211639e86",
+  "js/app.js": "b288f76b40e2094b3a69ed52b17a0d262339b648af236ea967d5f1fc8ef2d5c7",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
@@ -22,7 +22,7 @@
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",
   "js/data/packs.js": "a1b8a793408e8eb1e606b246c3ba0d7cbd7c29997f817762925e316709aa88b0",
   "js/data/questions.js": "ac4d6a18da5274ba0cf841034e681d8c552d50699674e96455b41056816e119b",
-  "js/data/vault.js": "d81d77ee7cafaa30a3ca4192393a2316eb0dce9e63fc494d301cb70a8e82ccf2",
+  "js/data/vault.js": "a0f20e9e5c5f7f3c6ca812177e74f282aa706ad90ce48b6bc87f1bb34585ebca",
   "js/data/vocab.js": "8c773482a1691ea080c07960271c617353a7f96663385708a6b7de1a0065a31c",
   "js/store.js": "bcfcfa488c5591253b19d42b508002814b8a82feb5386e1f13097d4f5db4272b",
   "js/ui.js": "4bd52a363b4bb9a2fbd7537c1398ee865db0d23c923cffab5e5d695a7c6f6597",

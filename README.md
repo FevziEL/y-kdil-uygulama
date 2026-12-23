@@ -4,6 +4,7 @@ YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı 
 
 ## 2.2 ile gelenler
 - **Çıkmış sorular:** kendi sınav dosyanı (.json) yükle; her soruda sınav adı ve soru numarası yazar; sınav modu, bölüm ve metin bazında çalışma. ÖSYM soruları telifli olduğu için **bu depoda yer almaz**; içerik yalnızca cihazında açık hâle gelir. Güncellemeyle yalnızca şifreli kişisel paket (`js/data/vault.js`, AES-256-GCM) gelir; kodu olmayan okuyamaz
+- **ÖSYM örnek soruları:** 2020–2025 sağlık sınavlarından ÖSYM’nin yayımladığı %10’luk örnekler de şifreli kişisel pakettedir; depoda düz metin yoktur
 - **Benzer denemeler:** YÖKDİL Sağlık ve YDS soru türleri ve sırasıyla, baştan yazılmış 2 × 80 soru (`content/mocks/`); gerçek sınav sorusu değildir
 - **Uzun makale okumaları:** açık lisanslı (CC BY) PubMed Central makalelerinden alıntılar; her birinde kaynak, DOI ve lisans
 - Dosya seçme ve uzun metni sesli okuma için APK 2.2.0 gerekir (uygulama içinden güncellenir); eski APK'da sınav dosyasının metni yapıştırılabilir

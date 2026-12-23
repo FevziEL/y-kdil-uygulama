@@ -862,13 +862,16 @@
   };
 
   /* ---- Çıkmış sorular ---- */
+  const isSample = (x) => /^osym-ornek/.test(x.id);
   const pastCard = () => '<button class="card row" data-act="go" data-arg="past"><div><b>📄 Çıkmış sorular</b><div class="muted">' +
-    (PAST.length ? PAST.length + " sınav açık · " + (MOCKS.length ? MOCKS.length + " benzer deneme" : Object.keys(PAST_Q).length + " soru") : (MOCKS.length ? MOCKS.length + " benzer deneme hazır · " : "") + (window.VAULT ? "gerçek sınavlar için kodunu gir" : "gerçek sınavlar için dosyanı yükle")) + '</div></div><span class="chev">›</span></button>';
+    (PAST.length ? PAST.reduce((n, x) => n + x.questions.length, 0) + " çıkmış soru açık" + (MOCKS.length ? " · " + MOCKS.length + " benzer deneme" : "") : (MOCKS.length ? MOCKS.length + " benzer deneme hazır · " : "") + (window.VAULT ? "gerçek sınavlar için kodunu gir" : "gerçek sınavlar için dosyanı yükle")) + '</div></div><span class="chev">›</span></button>';
   VIEWS.past = {
     tab: "practice",
     render() {
-      const row = (ex) => '<button class="card row" data-act="go" data-arg="pexam/' + ex.id + '"><div><b>' + esc(ex.name) + '</b><div class="muted">' + ex.questions.length + " soru · " + Object.keys(ex.passages).length + ' metin</div></div><span class="chev">›</span></button>';
-      const rows = (PAST.length ? '<h3 class="pad">Sınavlarım</h3>' + PAST.map(row).join("") : "");
+      const row = (ex) => '<button class="card row" data-act="go" data-arg="pexam/' + ex.id + '"><div><b>' + esc(ex.name) + '</b><div class="muted">' + ex.questions.length + " soru" + (Object.keys(ex.passages).length ? " · " + Object.keys(ex.passages).length + " metin" : "") + '</div></div><span class="chev">›</span></button>';
+      const full = PAST.filter((x) => !isSample(x)), samples = PAST.filter(isSample);
+      const rows = (full.length ? '<h3 class="pad">Sınavlarım</h3>' + full.map(row).join("") : "") +
+        (samples.length ? '<h3 class="pad">ÖSYM’nin yayımladığı örnek sorular</h3>' + samples.map(row).join("") : "");
       const mocks = MOCKS.length ? '<h3 class="pad">Benzer denemeler (yeni yazılmış sorular)</h3>' + MOCKS.map(row).join("") : "";
       const locked = window.VAULT && localStorage.getItem(SEEN_KEY) !== vaultStamp();
       const unlock = window.VAULT && (locked || !PAST.length) ?
@@ -877,7 +880,7 @@
         '<section class="card"><h3 style="margin-top:0">Sınav dosyası yükle</h3><p class="muted">Sana ayrıca gönderilen <b>.json</b> sınav dosyasını seç. Sorular yalnızca bu cihazda saklanır, internete gönderilmez.</p>' +
         '<label class="btn big filebtn">Dosya seç<input type="file" id="pfile" accept=".json,application/json"></label>' +
         '<details><summary>Dosya seçilemiyorsa: metni yapıştır</summary><textarea id="ptext" rows="4" placeholder="Dosyanın tüm içeriğini buraya yapıştır…"></textarea><button class="btn ghost" data-act="pastPaste">Metni yükle</button></details></section>' +
-        '<section class="card"><p class="muted" style="margin-top:0">ÖSYM sınavları telif korumalıdır; bu yüzden sorular uygulamayla birlikte dağıtılmaz. Yayımlanan kitapçıklar için ÖSYM sitesine bakabilirsin.</p><a class="btn ghost" href="https://www.osym.gov.tr" target="_blank" rel="noopener">ÖSYM sitesini aç</a></section>';
+        '<section class="card"><p class="muted" style="margin-top:0">ÖSYM sınavları telif korumalıdır; bu yüzden sorular uygulamada açık olarak dağıtılmaz. Yayımlanan kitapçıklar için ÖSYM sitesine bakabilirsin.</p><a class="btn ghost" href="https://www.osym.gov.tr" target="_blank" rel="noopener">ÖSYM sitesini aç</a></section>';
     }
   };
   let pastDelArmed = "";

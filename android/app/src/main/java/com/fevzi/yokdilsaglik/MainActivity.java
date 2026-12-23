@@ -14,6 +14,8 @@ import android.graphics.Color;
 import android.view.View;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -121,9 +123,37 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");   // bazı telefonlar .json dosyasını farklı türle gösteriyor
+                try {
+                    startActivityForResult(i, FILE_REQUEST);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.loadUrl(START + hashFor(getIntent()));
         armRollback();
         Reminders.schedule(getApplicationContext(), false);
+    }
+
+    private static final int FILE_REQUEST = 41;
+    private ValueCallback<Uri[]> fileCallback;
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != FILE_REQUEST || fileCallback == null) return;
+        fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        fileCallback = null;
     }
 
     /** Bildirime dokunulunca açılacak sayfa (yalnızca a-z ve / kabul edilir). */
@@ -338,8 +368,17 @@ public class MainActivity extends Activity {
         public void speak(String text) {
             if (!ttsReady || text == null || text.isEmpty()) return;
             int max = TextToSpeech.getMaxSpeechInputLength();
-            if (text.length() > max) text = text.substring(0, max);
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "yokdil");
+            int from = 0, mode = TextToSpeech.QUEUE_FLUSH;
+            while (from < text.length()) {   // uzun metinler sınırı aşmayacak parçalarla sıraya eklenir
+                int to = Math.min(text.length(), from + max);
+                if (to < text.length()) {
+                    int dot = text.lastIndexOf(". ", to - 1);
+                    if (dot > from) to = dot + 1;
+                }
+                tts.speak(text.substring(from, to), mode, null, "yokdil");
+                mode = TextToSpeech.QUEUE_ADD;
+                from = to;
+            }
         }
     }
 

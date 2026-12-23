@@ -5,7 +5,7 @@
   const st = () => S.state;
   const DAY = 86400000;
   const INTERVALS = [0, 1, 2, 4, 8, 16, 32]; // kutuya göre gün
-  const APP_VERSION = "2.1.0";
+  const APP_VERSION = "2.2.0";
   const ic = window.UI.icon;
 
   /* ================= Yardımcılar ================= */
@@ -16,7 +16,7 @@
   const LET = ["A", "B", "C", "D", "E"];
   const isCore = (cat) => cat === "h" || cat === "a" || cat === "u";
   const isDeck = (cat) => cat === "pv" || cat === "prep" || cat === "conn";   // phrasal verb, edat, bağlaç: kendi destelerinde çalışılır
-  const catName = (c) => (c === "u" ? "Kendi kelimem" : c === "pv" ? "Phrasal verb" : c === "prep" ? "Preposition" : c === "conn" ? "Bağlaç" : window.TOPICS[c] || (c === "env" ? "Çevre" : c));
+  const catName = (c) => (c === "u" ? "Kendi kelimem" : c === "pv" ? "Phrasal verb" : c === "prep" ? "Preposition" : c === "conn" ? "Bağlaç" : c === "past" ? "Çıkmış soru" : window.TOPICS[c] || (c === "env" ? "Çevre" : c));
 
   function speak(text) {
     if (!st().settings.tts) return;
@@ -93,7 +93,7 @@
   PACKS.forEach((p) => Object.keys(p.q || {}).forEach((type) => p.q[type].forEach((r, i) => addSingle(type, r, i, p.id + "."))));
   const addSet = (s0) => {
     if (SETS.some((x) => x.id === s0.id)) return;
-    const set = { id: s0.id, type: s0.type, level: s0.level || "", topic: s0.topic || "h", title: s0.title, text: s0.text, tr: s0.tr || TR_EXTRA[s0.id] || "", qs: [] };
+    const set = { id: s0.id, type: s0.type, source: s0.source || null, related: s0.related || "", level: s0.level || "", topic: s0.topic || "h", title: s0.title, text: s0.text, tr: s0.tr || TR_EXTRA[s0.id] || "", qs: [] };
     s0.qs.forEach((r, i) => {
       const q = { id: s0.id + "." + (i + 1), type: s0.type, q: r[0], o: r[1], a: LET.indexOf(r[2]), e: r[3], topic: set.topic, setId: s0.id, passage: s0.text, title: s0.title, n: i + 1 };
       QBYID[q.id] = q; set.qs.push(q);
@@ -516,6 +516,85 @@
     return weakest(pool, n).map((w, i) => makeDeckItem(id, w, pool, i));
   }
 
+  /* ================= Çıkmış sorular: kullanıcının yüklediği dosyadan, yalnızca bu cihazda ================= */
+  const PAST_KEY = "yokdil.exams";
+  let PAST = [];
+  const PAST_Q = {};
+  const MOCKS = (window.MOCKS || []).map((m) => Object.assign({ mock: true }, m));   // yeni yazılmış benzer denemeler (js/data/mocks.js)
+  const examById = (id) => MOCKS.concat(PAST).find((x) => x.id === id);
+  const qById = (id) => QBYID[id] || PAST_Q[id];
+  const pastItem = (ex, x) => {
+    const p = x.passage ? ex.passages[x.passage] : null;
+    return { id: "osym:" + ex.id + ":" + x.no, past: true, examId: ex.id, no: x.no, type: "p:" + x.section, topic: "past", instr: x.instr || "", q: x.q, o: x.o, a: LET.indexOf(x.a),
+      src: ex.name + " · Soru " + x.no, e: ex.mock ? (x.e || "") + " (Benzer deneme sorusu; gerçek sınavdan değildir.)" : "Kaynak: " + ex.name + ", " + x.no + ". soru (" + x.section + "). Doğru şık sınavın cevap anahtarındandır." + (x.note ? " Not: " + x.note : ""),
+      origin: p && p.source ? p.source : null,
+      passage: p ? p.text : "", title: p ? (p.kind === "cloze" ? "Cloze metni" : "Okuma parçası") + " · " + ex.name + " (Soru " + p.first + "–" + p.last + ")" : "" };
+  };
+  /* metnin bulunabilen asıl kaynağı: yalnızca https bağlantısı açılır */
+  const originHTML = (o) => (o && o.label ? '<p class="muted src-note">🔎 ' + esc(o.label) + (/^https:\/\//.test(o.url || "") ? ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener">Aç</a>' : "") + "</p>" : "");
+  function buildPast() {
+    Object.keys(PAST_Q).forEach((k) => delete PAST_Q[k]);
+    MOCKS.concat(PAST).forEach((ex) => ex.questions.forEach((x) => { const it = pastItem(ex, x); PAST_Q[it.id] = it; }));
+  }
+  function readPack(text) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { throw new Error("Dosya okunamadı (JSON değil)"); }
+    if (!d || d.type !== "yokdil-exam-pack" || !Array.isArray(d.exams) || !d.exams.length) throw new Error("Bu bir sınav dosyası değil");
+    d.exams.forEach((ex) => {
+      if (!ex || !/^[\w-]{1,40}$/.test(ex.id) || typeof ex.name !== "string" || !Array.isArray(ex.questions) || !ex.questions.length) throw new Error("Dosyada hatalı sınav kaydı var");
+      ex.passages = ex.passages || {};
+      ex.questions.forEach((x) => {
+        const p = x.passage ? ex.passages[x.passage] : null;
+        if (!Number.isInteger(x.no) || typeof x.q !== "string" || typeof x.section !== "string" || !Array.isArray(x.o) || x.o.length !== 5 ||
+          x.o.some((o) => typeof o !== "string") || LET.indexOf(x.a) < 0 || (x.passage && !(p && typeof p.text === "string"))) throw new Error("Hatalı soru: " + ex.name + " " + x.no);
+      });
+    });
+    return d.exams;
+  }
+  function importPack(text) {
+    const list = readPack(text);
+    const merged = PAST.filter((a) => !list.some((b) => b.id === a.id)).concat(list);
+    try { localStorage.setItem(PAST_KEY, JSON.stringify(merged)); } catch (e) { throw new Error("Cihazda yer kalmadı"); }
+    PAST = merged; buildPast();
+    return list;
+  }
+  try { PAST = JSON.parse(localStorage.getItem(PAST_KEY) || "[]"); buildPast(); } catch (e) { PAST = []; buildPast(); }
+  /* ---- güncellemeyle gelen şifreli kişisel sınav paketi (js/data/vault.js) ---- */
+  const CODE_KEY = "yokdil.vaultCode", SEEN_KEY = "yokdil.vaultSeen";
+  const vaultStamp = () => (window.VAULT ? window.VAULT.iv : "");
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function openVault(code) {
+    const V = window.VAULT, clean = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!V || !window.crypto || !crypto.subtle) throw new Error("Bu cihazda şifre çözülemiyor");
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clean), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(V.salt), iterations: V.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    let plain;
+    try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(V.iv) }, key, b64(V.data)); }
+    catch (e) { throw new Error("Kod yanlış"); }
+    const list = importPack(new TextDecoder().decode(plain));
+    localStorage.setItem(CODE_KEY, clean); localStorage.setItem(SEEN_KEY, vaultStamp());
+    return list;
+  }
+  // kod bir kez girildiyse, sonraki güncellemelerle gelen yeni paket kendiliğinden açılır
+  function autoVault() {
+    const code = localStorage.getItem(CODE_KEY);
+    if (!code || !window.VAULT || localStorage.getItem(SEEN_KEY) === vaultStamp()) return;
+    openVault(code).then((list) => { toast(list.length + " sınav güncellendi"); if (/^(#\/(past|practice)?)?$/.test(location.hash)) rerender(); }).catch(() => {});
+  }
+  function startPast(examId, sel) {
+    const ex = examById(examId); if (!ex) return;
+    let qs = ex.questions;
+    if (sel.startsWith("s:")) qs = qs.filter((x) => x.section === sel.slice(2));
+    else if (sel.startsWith("p:")) qs = qs.filter((x) => x.passage === sel.slice(2));
+    const items = qs.map((x) => pastItem(ex, x)), exam = sel === "exam";
+    startQuiz(items, exam ? "exam" : "practice", ex.name, exam ? items.length * 135 : 0);
+  }
+  /* sınav kelimelerinin hangi sınavda geçtiği */
+  const EXAM_NAMES = { yokdil: "2026 Mart YÖKDİL Sağlık Bilimleri", yds: "2026 Kasım YDS" };
+  const EXAM_OF = {};
+  Object.keys(EXAM_NAMES).forEach((k) => DK.exam[k].forEach((w) => { const key = w.toLowerCase(); (EXAM_OF[key] = EXAM_OF[key] || []).push(EXAM_NAMES[k]); }));
+  const examNote = (w) => (EXAM_OF[w.id.toLowerCase()] ? '<div class="muted src-note">📌 Geçtiği sınav: ' + esc(Array.from(new Set(EXAM_OF[w.id.toLowerCase()])).join(" ve ")) + "</div>" : "");
+
   /* ================= Oturum durumları ================= */
   let Q = null;       // soru oturumu
   let LAST = null;    // son sonuç
@@ -608,7 +687,7 @@
       const due = dueWords().length, newAvail = Math.min(newSlotsToday(), unseenCount());
       const todays = dailySets().filter((x) => x.date === key);
       const h = new Date().getHours(), hello = h < 5 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
-      const wrongN = s.wrong.filter((id) => QBYID[id]).length, ses = s.session;
+      const wrongN = s.wrong.filter((id) => qById(id)).length, ses = s.session;
       const tile = (act_, arg, icon, hue, title, sub) => '<button class="card tile hue-' + hue + '" data-act="' + act_ + '" data-arg="' + arg + '"><span class="tile-ico">' + ic(icon) + "</span><b>" + title + '</b><span class="muted">' + sub + "</span></button>";
       return headerBar("YÖKDİL Sağlık", false,
         '<button class="icon" data-act="go" data-arg="stats" aria-label="İstatistik">' + ic("chart") + '</button><button class="icon" data-act="go" data-arg="settings" aria-label="Ayarlar">' + ic("gear") + "</button>") +
@@ -622,6 +701,7 @@
         tile("go", "exam", "timer", 3, "Deneme sınavı", "20 / 40 / 80 soru") +
         tile("startWrong", "", "redo", 4, "Yanlışlarım", wrongN + " soru") +
         "</section>" +
+        pastCard() +
         '<div class="sec-h pad"><h3>Konu desteleri</h3></div><div class="chips deck-chips">' + Object.keys(DECKS).map((k) => '<button class="chip" data-act="go" data-arg="deck/' + k + '">' + DECKS[k].name + "</button>").join("") + "</div>" +
         '<section class="card"><div class="sec-h"><h3>Bugünün planı</h3><span class="pill">' + done + "/" + tasks.length + '</span></div><div class="meter thin"><i style="width:' + pct(done, tasks.length) + '%"></i></div><ul class="plan">' + tasks.map((t) =>
           '<li class="' + (t.done ? "done" : "") + '"><button data-act="' + t.act + '" data-arg="' + esc(t.arg) + '"><span class="chk">' + (t.done ? "✓" : ic(t.ico)) + "</span><div><b>" + esc(t.t) + '</b><div class="muted">' + esc(t.sub) + "</div></div>" + ic("chev", "chev") + "</button></li>").join("") + "</ul></section>" +
@@ -781,6 +861,48 @@
     }
   };
 
+  /* ---- Çıkmış sorular ---- */
+  const pastCard = () => '<button class="card row" data-act="go" data-arg="past"><div><b>📄 Çıkmış sorular</b><div class="muted">' +
+    (PAST.length ? PAST.length + " sınav açık · " + (MOCKS.length ? MOCKS.length + " benzer deneme" : Object.keys(PAST_Q).length + " soru") : (window.VAULT ? "Kodunu gir, sınav adı ve soru numarasıyla çöz" : "Sınav dosyanı yükle, sınav adı ve soru numarasıyla çöz")) + '</div></div><span class="chev">›</span></button>';
+  VIEWS.past = {
+    tab: "practice",
+    render() {
+      const row = (ex) => '<button class="card row" data-act="go" data-arg="pexam/' + ex.id + '"><div><b>' + esc(ex.name) + '</b><div class="muted">' + ex.questions.length + " soru · " + Object.keys(ex.passages).length + ' metin</div></div><span class="chev">›</span></button>';
+      const rows = (PAST.length ? '<h3 class="pad">Sınavlarım</h3>' + PAST.map(row).join("") : "");
+      const mocks = MOCKS.length ? '<h3 class="pad">Benzer denemeler (yeni yazılmış sorular)</h3>' + MOCKS.map(row).join("") : "";
+      const locked = window.VAULT && localStorage.getItem(SEEN_KEY) !== vaultStamp();
+      const unlock = window.VAULT && (locked || !PAST.length) ?
+        '<section class="card"><h3 style="margin-top:0">🔒 Sınavlarını aç</h3><p class="muted">Güncellemeyle gelen kişisel sınav paketin şifreli. Sana verilen kodu bir kez gir.</p><input class="search" id="vcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn big" data-act="vaultOpen">Aç</button></section>' : "";
+      return headerBar("Çıkmış sorular", true) + rows + unlock + mocks +
+        '<section class="card"><h3 style="margin-top:0">Sınav dosyası yükle</h3><p class="muted">Sana ayrıca gönderilen <b>.json</b> sınav dosyasını seç. Sorular yalnızca bu cihazda saklanır, internete gönderilmez.</p>' +
+        '<label class="btn big filebtn">Dosya seç<input type="file" id="pfile" accept=".json,application/json"></label>' +
+        '<details><summary>Dosya seçilemiyorsa: metni yapıştır</summary><textarea id="ptext" rows="4" placeholder="Dosyanın tüm içeriğini buraya yapıştır…"></textarea><button class="btn ghost" data-act="pastPaste">Metni yükle</button></details></section>' +
+        '<section class="card"><p class="muted" style="margin-top:0">ÖSYM sınavları telif korumalıdır; bu yüzden sorular uygulamayla birlikte dağıtılmaz. Yayımlanan kitapçıklar için ÖSYM sitesine bakabilirsin.</p><a class="btn ghost" href="https://www.osym.gov.tr" target="_blank" rel="noopener">ÖSYM sitesini aç</a></section>';
+    }
+  };
+  let pastDelArmed = "";
+  VIEWS.pexam = {
+    tab: "practice",
+    render(arg) {
+      const ex = examById(arg);
+      if (!ex) { redirect("past"); return ""; }
+      const sections = Array.from(new Set(ex.questions.map((x) => x.section)));
+      const done = ex.questions.filter((x) => st().qstat["osym:" + ex.id + ":" + x.no]).length;
+      const passages = Object.keys(ex.passages).map((k) => {
+        const p = ex.passages[k];
+        return '<button class="card row" data-act="pastStart" data-arg="' + ex.id + "|p:" + esc(k) + '"><div><b>' + (p.kind === "cloze" ? "Cloze metni" : "Okuma parçası") + " · Soru " + p.first + "–" + p.last + '</b><div class="muted">' + esc(p.text.slice(0, 90)) + '…</div></div><span class="chev">›</span></button>';
+      }).join("");
+      return headerBar(ex.name, true) +
+        '<section class="card"><p class="muted" style="margin:0">' + ex.questions.length + " sorudan " + done + " tanesini çözdün. Her soruda sınav adı ve soru numarası yazar.</p></section>" +
+        '<button class="btn big" data-act="pastStart" data-arg="' + ex.id + '|exam">Sınav modunda çöz · ' + ex.questions.length + " soru · " + Math.round((ex.questions.length * 135) / 60) + " dk</button>" +
+        '<button class="btn ghost big" data-act="pastStart" data-arg="' + ex.id + '|all">Sırayla çöz (cevaplar hemen görünür)</button>' +
+        '<section class="card"><h3 style="margin-top:0">Bölüme göre</h3><div class="chips">' + sections.map((s) => '<button class="chip" data-act="pastStart" data-arg="' + ex.id + "|s:" + esc(s) + '">' + esc(s) + " (" + ex.questions.filter((x) => x.section === s).length + ")</button>").join("") + "</div></section>" +
+        (passages ? '<h3 class="pad">Metinler</h3>' + passages : "") +
+        (ex.mock ? '<p class="foot">Bu sorular gerçek sınavdan değildir; sınavın soru türleri ve sırasına göre bu uygulama için yeni yazılmıştır.</p>' :
+          '<button class="btn ghost" data-act="pastDelete" data-arg="' + ex.id + '">' + (pastDelArmed === ex.id ? "Emin misin? Tekrar dokun" : "Bu sınavı cihazdan sil") + "</button>");
+    }
+  };
+
   /* ---- Soru ana sayfa ---- */
   VIEWS.practice = {
     tab: "practice",
@@ -795,6 +917,7 @@
         '<h3>Soru sayısı</h3><div class="chips">' + [10, 20, 30].map((n) => '<button class="chip' + (prefs.count === n ? " on" : "") + '" data-act="setCount" data-arg="' + n + '">' + n + "</button>").join("") + "</div>" +
         '<p class="muted">Sağlık dışı konu oranı: %' + s.settings.otherRatio + " (Ayarlar). Daha önce yapmadığın ve yanlış yaptığın sorular öne alınır.</p>" +
         '<button class="btn big" data-act="startPractice">Başla</button></section>' +
+        pastCard() +
         '<section class="card"><h3>Konu testleri</h3><div class="chips">' + Object.keys(DECKS).map((k) => '<button class="chip" data-act="deckQuiz" data-arg="' + k + '">' + DECKS[k].name + "</button>").join("") + "</div></section>" +
         '<section class="grid2"><button class="card tile" data-act="startWrong"><span class="tile-ico">♻️</span><b>Yanlışlarım</b><span class="muted">' + s.wrong.length + ' soru</span></button>' +
         '<button class="card tile" data-act="go" data-arg="exam"><span class="tile-ico">⏳</span><b>Deneme sınavı</b><span class="muted">Süreli</span></button></section>' +
@@ -827,9 +950,10 @@
       if (it.passage) {
         let html = exam ? esc(it.passage) : hl(it.passage, true);   // sınavda kelime yardımı yok
         if (it.type === "cloze") html = html.replace("(" + it.n + ") ------", "<mark>(" + it.n + ") ------</mark>");
-        passage = '<details class="card passage zoomable" open><summary>' + esc(it.title || "Metin") + "</summary><p>" + html + "</p></details>";
+        if (it.past) html = html.replace("(" + it.no + ") ----", "<mark>(" + it.no + ") ----</mark>").replace(/\n+/g, "</p><p>");
+        passage = '<details class="card passage zoomable" open><summary>' + esc(it.title || "Metin") + "</summary><p>" + html + "</p>" + (it.past && !exam ? originHTML(it.origin) : "") + "</details>";
       }
-      const stem = it.type === "cloze" ? "Boşluk " + esc(it.q) : esc(it.q);
+      const stem = it.type === "cloze" || (it.past && /^\(\d+\)$/.test(it.q)) ? "Boşluk " + esc(it.q) : esc(it.q);
       const opts = it.o.map((o, i) => {
         let cls = "opt";
         if (!exam && answered) { if (i === it.a) cls += " right"; else if (i === sel) cls += " wrong"; }
@@ -852,15 +976,16 @@
       const right = exam ? '<span class="pill timer" id="timer">' + fmtTime(remaining()) + "</span>" : "";
       return headerBar(Q.label + " " + (Q.i + 1) + "/" + Q.items.length, true, right) +
         '<div class="progress"><i style="width:' + pct(Q.i + (!exam && answered ? 1 : 0), Q.items.length) + '%"></i></div>' +
-        '<div class="badges"><span class="pill">' + esc(typeName) + '</span><span class="pill">' + esc(catName(it.topic)) + "</span></div>" +
+        '<div class="badges"><span class="pill">' + esc(typeName) + '</span><span class="pill' + (it.past ? " src" : "") + '">' + esc(it.past ? "📌 " + it.src : catName(it.topic)) + "</span></div>" +
+        (it.past && it.instr ? '<p class="muted pad">' + esc(it.instr) + "</p>" : "") +
         passage + '<section class="card q zoomable"><div class="stem">' + stem + '</div><div class="opts">' + opts + "</div></section>" + fb + nav;
     },
     after() { if (Q && Q.mode === "exam") startTimer(); const f = $(".fb"); if (f) f.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   };
 
   const TYPE_NAMES = { vq: "Kelime testi", gq: "Sözlükçe testi", pvq: "Phrasal verb testi", prq: "Preposition testi", cnq: "Bağlaç testi", snq: "Eş anlam testi" };
-  const typeLabel = (t) => TYPE_NAMES[t] || window.QTYPES[t].name;
-  const reportBtn = (it) => it.ephemeral ? "" : '<button class="btn small ghost" data-act="report" data-arg="' + esc(it.id) + '">🚩 Hata bildir</button>';
+  const typeLabel = (t) => TYPE_NAMES[t] || (window.QTYPES[t] ? window.QTYPES[t].name : String(t).replace(/^p:/, ""));
+  const reportBtn = (it) => it.ephemeral || it.past ? "" : '<button class="btn small ghost" data-act="report" data-arg="' + esc(it.id) + '">🚩 Hata bildir</button>';
   function touchQ() { if (Q && Q.shownAt) { Q.spent[Q.i] = (Q.spent[Q.i] || 0) + Date.now() - Q.shownAt; Q.shownAt = 0; } }
   const remaining = () => Math.max(0, Q.limit - Math.floor((Date.now() - Q.start) / 1000));
   const fmtTime = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -905,7 +1030,7 @@
       const review = L.items.map((it, i) => {
         const a = L.ans[i], ok = a === it.a;
         if (ok) return "";
-        return '<details class="card rev"><summary>' + (i + 1) + ". " + esc(it.q.length > 90 ? it.q.slice(0, 90) + "…" : it.q) + '</summary><div class="stem">' + esc(it.q) + "</div>" +
+        return '<details class="card rev"><summary>' + (i + 1) + ". " + esc(it.q.length > 90 ? it.q.slice(0, 90) + "…" : it.q) + '</summary>' + (it.past ? '<div class="muted">📌 ' + esc(it.src) + "</div>" : "") + '<div class="stem">' + esc(it.q) + "</div>" +
           "<p>Senin cevabın: <b>" + (a === null ? "boş" : LET[a] + ") " + esc(it.o[a])) + "</b></p><p>Doğru cevap: <b>" + LET[it.a] + ") " + esc(it.o[it.a]) + "</b></p><p class=\"muted\">" + esc(it.e) + "</p>" + reportBtn(it) + "</details>";
       }).join("");
       return headerBar("Sonuç") +
@@ -928,6 +1053,7 @@
         '<p class="muted pad">Metindeki altı çizili kelimelere dokun: anlamını gör, kartlara ekle. Günlük paragraflar internetten gelir.</p>' +
         (ANTH.length ? '<button class="card row" data-act="go" data-arg="anth"><div><b>📚 Okuma antolojisi</b><div class="muted">' + ANTH.length + " sürüm · " + ANTH.reduce((a, e) => a + e.passages.length, 0) + ' uzun metin · C1/C2 · İng-İng sözlükçe</div></div><span class="chev">›</span></button>' : "") +
         (dailySets().length ? "<h3 class=\"pad\">Günlük paragraflar</h3>" + dailySets().map((s) => row(s, !st().seen.includes(s.id))).join("") : "") +
+        (SETS.some((s) => s.level === "makale") ? "<h3 class=\"pad\">Uzun makale okumaları (açık erişim)</h3>" + SETS.filter((s) => s.level === "makale").map(row).join("") : "") +
         "<h3 class=\"pad\">Zor parçalar (sınav ayarı)</h3>" + SETS.filter((s) => s.level === "zor").map(row).join("") +
         "<h3 class=\"pad\">Okuma parçaları</h3>" + SETS.filter((s) => s.type === "reading" && !s.daily && !s.level).map(row).join("") +
         "<h3 class=\"pad\">Cloze metinleri</h3>" + SETS.filter((s) => s.type === "cloze" && !s.level).map(row).join("");
@@ -945,10 +1071,12 @@
       if (!readStart || readStart.id !== s.id) readStart = { id: s.id, t: Date.now() };
       const last = st().reads[s.id];
       return headerBar(s.title, true) + readTools() +
-        '<section class="card article zoomable"><div class="badges"><span class="pill">' + esc(window.QTYPES[s.type].name) + '</span><span class="pill">' + esc(catName(s.topic)) + "</span>" + (s.date ? '<span class="pill">' + esc(s.date) + "</span>" : "") + '</div><p>' + hl(s.text, true) + "</p>" +
+        '<section class="card article zoomable"><div class="badges"><span class="pill">' + esc(window.QTYPES[s.type].name) + '</span><span class="pill">' + esc(catName(s.topic)) + "</span>" + (s.date ? '<span class="pill">' + esc(s.date) + "</span>" : "") + "</div>" + (s.related ? '<p class="muted src-note">📌 ' + esc(s.related) + "</p>" : "") +
+        s.text.split("\n\n").map((para) => "<p>" + hl(para, true) + "</p>").join("") +
         '<button class="btn ghost small" data-act="speakSet" data-arg="' + s.id + '">🔊 Metni dinle</button>' +
         (last ? '<div class="muted">Son okuma hızın ≈ ' + last.wpm + " kelime/dk</div>" : "") + "</section>" +
-        (s.tr ? '<details class="card tr"><summary>🇹🇷 Türkçe çeviriyi göster</summary><p>' + esc(s.tr) + "</p></details>" : "") +
+        (s.tr ? '<details class="card tr"><summary>🇹🇷 ' + (s.level === "makale" ? "Türkçe özeti göster" : "Türkçe çeviriyi göster") + "</summary><p>" + esc(s.tr) + "</p></details>" : "") +
+        (s.source ? '<section class="card"><h3 style="margin-top:0">Kaynak</h3><p>' + esc(s.source.cite) + '</p><p class="muted">' + esc(s.source.note) + '</p><a class="btn ghost small" href="' + esc(s.source.url) + '" target="_blank" rel="noopener">Makalenin aslını aç</a></section>' : "") +
         '<button class="btn big" data-act="startSet" data-arg="' + s.id + '">Soruları çöz (' + s.qs.length + ")</button>" +
         '<p class="foot">Altı çizili kelimelere dokun: tanıdık olanların anlamı çıkar, tanımadıklarını kartlara ekleyebilirsin.</p>';
     }
@@ -1212,7 +1340,18 @@
   }
   function go(h) { location.hash = "#/" + h; }
 
+  function loadPackText(text) {
+    try { const list = importPack(text); toast(list.length + " sınav yüklendi"); rerender(); }
+    catch (e) { toast(e.message); }
+  }
   function bindForms() {
+    const pf = $("#pfile");
+    if (pf) pf.addEventListener("change", () => {
+      const file = pf.files && pf.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) { toast("Dosya çok büyük"); return; }
+      file.text().then(loadPackText).catch(() => toast("Dosya okunamadı"));
+    });
     const f = $("#addw");
     if (f) f.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1233,7 +1372,7 @@
     sh.innerHTML = '<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-card"><button class="icon close" data-act="closeSheet" aria-label="Kapat">✕</button>' +
       '<div class="wod-w">' + esc(w.w) + ' <button class="icon" data-act="speak" data-arg="' + esc(w.w) + '" aria-label="Dinle">🔊</button></div><div class="muted">' + esc(w.pos) + " · " + esc(catName(w.cat)) + "</div>" +
       "<h3>" + esc(w.tr) + "</h3>" + (w.syn ? '<div class="fc-syn">≈ ' + esc(w.syn) + "</div>" : "") +
-      (w.ex ? '<div class="ex">' + esc(w.ex) + "</div>" + (w.exTr ? '<div class="ex-tr">' + esc(w.exTr) + "</div>" : "") : "") +
+      (w.ex ? '<div class="ex">' + esc(w.ex) + "</div>" + (w.exTr ? '<div class="ex-tr">' + esc(w.exTr) + "</div>" : "") : "") + examNote(w) +
       '<div class="muted pad">' + (c ? "Kutu " + c.b + " · " + c.n + " tekrar" : "Henüz çalışılmadı") + "</div>" +
       '<button class="btn" data-act="promote" data-arg="' + esc(w.id) + '">' + (c ? "Şimdi tekrar et" : "Çalışma kuyruğuna ekle") + "</button>" +
       (w.cat === "u" ? ' <button class="btn ghost" data-act="delWord" data-arg="' + esc(w.id) + '">Sil</button>' : "") + "</div>";
@@ -1372,13 +1511,25 @@
     },
     glossQuiz: (a) => { const items = makeGlossQuiz(a, 10); if (items.length) startQuiz(items, "practice", "Sözlükçe"); else toast("Test oluşturulamadı"); },
     startWrong: () => {
-      const items = st().wrong.map((id) => QBYID[id]).filter(Boolean);
+      const items = st().wrong.map(qById).filter(Boolean);
       if (!items.length) { toast("Yanlış listen boş. Harika!"); return; }
       startQuiz(shuffle(items).slice(0, 20), "practice", "Yanlışlar");
     },
     vocabQuiz: () => startQuiz(makeVocabQuiz(10), "practice", "Kelime"),
     deckQuiz: (a) => startQuiz(makeDeckQuiz(a, 10), "practice", DECKS[a].name),
     examSrc: (a) => { examFilter.src = a; STUDY = null; rerender(); },
+    pastStart: (a) => { const i = a.indexOf("|"); startPast(a.slice(0, i), a.slice(i + 1)); },
+    pastPaste: () => loadPackText($("#ptext").value.trim()),
+    vaultOpen: () => {
+      const code = $("#vcode").value;
+      if (!code.trim()) { toast("Kodu yaz"); return; }
+      toast("Açılıyor…");
+      openVault(code).then((list) => { toast(list.length + " sınav açıldı"); rerender(); }).catch((e) => toast(e.message));
+    },
+    pastDelete: (a) => {
+      if (pastDelArmed !== a) { pastDelArmed = a; setTimeout(() => { pastDelArmed = ""; }, 5000); rerender(); return; }
+      pastDelArmed = ""; PAST = PAST.filter((x) => x.id !== a); localStorage.setItem(PAST_KEY, JSON.stringify(PAST)); buildPast(); toast("Sınav silindi"); go("past");
+    },
     startExam: (a) => {
       const n = Math.min(+a, totalQ());
       let items;
@@ -1480,5 +1631,6 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   });
-  window.__app = { deckWords, deckQueue, makeDeckQuiz, makeDeckItem, checkApk, saveSession, syncReminder, reminderBody, fetchDaily, loadDaily, dailySets, VIEWS, ACT, st, allWords, pickQuestions, SINGLES, SETS, QBYID, makeVocabQuiz, route };
+  window.__app = { openVault, autoVault, importPack, PAST_Q, deckWords, deckQueue, makeDeckQuiz, makeDeckItem, checkApk, saveSession, syncReminder, reminderBody, fetchDaily, loadDaily, dailySets, VIEWS, ACT, st, allWords, pickQuestions, SINGLES, SETS, QBYID, makeVocabQuiz, route };
+  autoVault();
 })();

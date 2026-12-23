@@ -14,5 +14,10 @@ const trg = fs.existsSync(trgFile) ? JSON.parse(fs.readFileSync(trgFile, "utf8")
 eds.sort((a, b) => (b.date + b.slot + b.id).localeCompare(a.date + a.slot + a.id));
 eds.forEach((e) => e.passages.forEach((p) => p.glossary.forEach((g, i) => { const k = e.id + "#" + p.n + "#" + i; if (trg[k]) g.tr = trg[k]; })));
 fs.writeFileSync(path.join(__dirname, "../js/data/anthology.js"), "/* OTOMATİK ÜRETİLİR: node tools/build-packs.js — content/anthology/*.json dosyalarından. Elle düzenleme. */\nwindow.ANTHOLOGY = " + JSON.stringify(eds) + ";\n");
+// Benzer denemeler: content/mocks/*.json → js/data/mocks.js
+const mdir = path.join(__dirname, "../content/mocks");
+const mocks = fs.existsSync(mdir) ? fs.readdirSync(mdir).filter((f) => f.endsWith(".json")).sort().reverse().map((f) => JSON.parse(fs.readFileSync(path.join(mdir, f), "utf8"))) : [];
+fs.writeFileSync(path.join(__dirname, "../js/data/mocks.js"), "/* OTOMATİK ÜRETİLİR: node tools/build-packs.js — content/mocks/*.json dosyalarından. Elle düzenleme. */\nwindow.MOCKS = " + JSON.stringify(mocks) + ";\n");
+console.log("mocks.js: " + mocks.length + " deneme");
 console.log("anthology.js: " + eds.length + " sürüm, " + eds.reduce((a, e) => a + e.passages.length, 0) + " metin");
 console.log("packs.js: " + files.length + " paket (" + files.join(", ") + ")");

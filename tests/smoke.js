@@ -385,6 +385,55 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   ok((await dp.locator('[data-arg^="z1"]').count()) === 14, "14 zor parça okuma sayfasında");
   ok(derr.length === 0, "konu destelerinde JS hatası yok" + (derr.length ? ": " + derr.join("|") : ""));
 
+  console.log("v2.2: çıkmış soru dosyası yükleme");
+  const pp = await (await browser.newContext({ viewport: { width: 390, height: 800 } })).newPage();
+  const perr = []; pp.on("pageerror", (e) => perr.push(e.message));
+  const opt = ["one", "two", "three", "four", "five"];
+  const pack = { type: "yokdil-exam-pack", exams: [{ id: "deneme-2000-01", name: "2000 Ocak DENEME", passages: { P1: { kind: "reading", first: 2, last: 3, text: "A made-up passage <b>not html</b> about the liver." } },
+    questions: [{ no: 1, section: "Kelime", instr: "Choose.", q: "The nurse ---- the dose.", o: opt, a: "B" }, { no: 2, section: "Okuma parçası", q: "What is it about?", o: opt, a: "A", passage: "P1" }, { no: 3, section: "Okuma parçası", q: "Which is true?", o: opt, a: "C", passage: "P1" }] }] };
+  await pp.goto(base + "#/past"); await pp.waitForSelector("#pfile", { state: "attached" });
+  await pp.setInputFiles("#pfile", { name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"type":"baska"}') });
+  await pp.waitForTimeout(200);
+  ok((await pp.locator('[data-arg="pexam/deneme-2000-01"]').count()) === 0, "yanlış dosya reddediliyor");
+  await pp.setInputFiles("#pfile", { name: "s.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(pack)) });
+  await pp.waitForSelector('[data-arg="pexam/deneme-2000-01"]');
+  await pp.reload(); await pp.click('[data-arg="pexam/deneme-2000-01"]');
+  await pp.click('[data-arg="deneme-2000-01|p:P1"]'); await pp.waitForSelector(".opt");
+  let v = await pp.locator("#view").innerText();
+  ok(v.includes("2000 Ocak DENEME · Soru 2") && v.includes("<b>not html</b>"), "yeniden açınca sınav duruyor; soruda sınav adı ve numarası yazıyor, metin HTML olarak işlenmiyor");
+  await pp.click(".opt >> nth=1"); await pp.waitForSelector(".fb");
+  ok((await pp.locator('[data-act="report"]').count()) === 0, "çıkmış soruda dışarı gönderen 'Hata bildir' yok");
+  await pp.click('[data-act="next"]'); await pp.click(".opt >> nth=2"); await pp.click('[data-act="next"]'); await pp.waitForSelector("text=Sonuç");
+  const wrong = await pp.evaluate(() => window.__app.st().wrong.filter((x) => x.startsWith("osym:")));
+  ok(wrong.length === 1 && wrong[0] === "osym:deneme-2000-01:2", "yanlış cevap yanlış listesine giriyor");
+  await pp.goto(base + "#/pexam/deneme-2000-01"); await pp.click('[data-arg="deneme-2000-01|exam"]'); await pp.waitForSelector("#timer");
+  ok((await pp.locator(".pal").count()) === 3, "sınav modu süreli açılıyor");
+  await pp.goto(base + "#/pexam/deneme-2000-01"); await pp.click('[data-act="pastDelete"]'); await pp.click('[data-act="pastDelete"]');
+  await pp.waitForSelector("#pfile", { state: "attached" });
+  ok((await pp.locator('[data-arg^="pexam/"]').count()) === 0, "sınav cihazdan silinebiliyor");
+  ok(perr.length === 0, "yükleme akışında JS hatası yok" + (perr.length ? ": " + perr.join("|") : ""));
+
+  console.log("v2.2: şifreli sınav paketi (deneme verisiyle)");
+  {
+    const crypto = require("crypto"), salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+    const plain = JSON.stringify({ type: "yokdil-exam-pack", exams: [{ id: "sifreli-2000-01", name: "2000 DENEME", passages: {}, questions: [{ no: 1, section: "Kelime", q: "----", o: ["a", "b", "c", "d", "e"], a: "A" }] }] });
+    const c = crypto.createCipheriv("aes-256-gcm", crypto.pbkdf2Sync("TESTTESTTESTTESTTEST", salt, 1000, 32, "sha256"), iv);
+    const data = Buffer.concat([c.update(plain), c.final(), c.getAuthTag()]);
+    const vault = { v: 1, iter: 1000, salt: salt.toString("base64"), iv: iv.toString("base64"), data: data.toString("base64") };
+    const vc = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: "block" }), vp = await vc.newPage();
+    await vp.route("**/js/data/vault.js*", (r) => r.fulfill({ contentType: "application/javascript", body: "window.VAULT = " + JSON.stringify(vault) + ";" }));
+    await vp.goto(base + "#/past"); await vp.waitForSelector("#vcode");
+    await vp.fill("#vcode", "yanlis"); await vp.click('[data-act="vaultOpen"]'); await vp.waitForSelector("text=Kod yanlış");
+    ok((await vp.locator('[data-arg^="pexam/"]').count()) === 0, "yanlış kod paketi açmıyor");
+    await vp.fill("#vcode", "test-test-test-test-test"); await vp.click('[data-act="vaultOpen"]');
+    await vp.waitForSelector('[data-arg="pexam/sifreli-2000-01"]');
+    ok(true, "doğru kod paketi açıyor");
+    await vp.evaluate(() => { localStorage.setItem("yokdil.exams", "[]"); localStorage.setItem("yokdil.vaultSeen", "eski"); });
+    await vp.reload(); await vp.waitForSelector('[data-arg="pexam/sifreli-2000-01"]');
+    ok(true, "güncellemeyle gelen paket kod sorulmadan açılıyor");
+    await vc.close();
+  }
+
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
   const np = await nctx.newPage();

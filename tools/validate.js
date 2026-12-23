@@ -83,6 +83,7 @@ PACKS.forEach((p) => {
     if (!["cloze", "reading"].includes(st.type)) bad(`${st.id}: set türü cloze/reading olmalı`);
     if (!st.title || !st.text || st.text.length < 60) bad(`${st.id}: başlık/metin eksik`);
     if (st.type === "reading" && (!st.tr || st.tr.length < 40)) warn(`${st.id}: Türkçe çeviri (tr) yok`);
+    if (st.level === "makale" && !(st.source && st.source.cite && /^https:\/\/doi\.org\//.test(st.source.url) && /Lisans: CC(0| BY)/.test(st.source.note) && !/-N[CD]/.test(st.source.note))) bad(`${st.id}: makale alıntısında kaynak/lisans eksik`);
     if (st.type === "reading" && (st.qs || []).length < 3) bad(`${st.id}: okuma parçasında en az 3 soru olmalı`);
     (st.qs || []).forEach((q, i) => {
       nq++; checkQ(q, `${st.id}.${i + 1}`);
@@ -164,6 +165,17 @@ let nDeck = 0;
   D.conn.forEach((a) => { if (!/\{[^}]+\}/.test(a[4]) || !"PCAD".includes(a[1])) bad(`decks.conn ${a[0]}: tür veya {işaret} hatalı`); });
   D.conn.forEach((a) => { const d = String(a[6]).split(";"); if (d.length !== 4 || new Set(d.concat(a[0])).size !== 5) bad(`decks.conn ${a[0]}: 4 farklı çeldirici olmalı`); });
   Object.values(D.exam).flat().forEach((w) => { if (!known.has(w.toLowerCase())) bad(`decks.exam: destede olmayan kelime ${w}`); });
+}
+
+// benzer denemeler
+const mockDir = path.join(root, "content/mocks");
+for (const f of fs.existsSync(mockDir) ? fs.readdirSync(mockDir).filter((x) => x.endsWith(".json")) : []) {
+  const m = JSON.parse(fs.readFileSync(path.join(mockDir, f), "utf8"));
+  (m.questions || []).forEach((q, i) => {
+    const p = q.passage ? (m.passages || {})[q.passage] : null;
+    if (q.no !== i + 1 || !q.q || !q.e || !q.section || !Array.isArray(q.o) || q.o.length !== 5 || new Set(q.o.map((o) => o.trim().toLowerCase())).size !== 5 || !/^[A-E]$/.test(q.a) || (q.passage && !(p && q.no >= p.first && q.no <= p.last))) bad(`${f} soru ${q.no}: hatalı kayıt`);
+  });
+  if ((m.questions || []).length !== 80) bad(`${f}: 80 soru olmalı`);
 }
 
 // bozuk bir JavaScript güncellemesi telefona gitmesin: tüm web dosyaları derlenebilmeli

@@ -2,6 +2,11 @@
 
 YÖKDİL / YDS **Sağlık bilimleri** için Türkçe arayüzlü, çevrimdışı çalışan İngilizce çalışma uygulaması (Android + tarayıcı/PWA). Arada sağlık dışı konular da (çevre, teknoloji, ekonomi, toplum, psikoloji) gelir; oranı Ayarlar'dan seçilir.
 
+## 2.2 ile gelenler
+- **Çıkmış sorular:** kendi sınav dosyanı (.json) yükle; her soruda sınav adı ve soru numarası yazar; sınav modu, bölüm ve metin bazında çalışma. ÖSYM soruları telifli olduğu için **bu depoda yer almaz**; içerik yalnızca cihazında açık hâle gelir. Güncellemeyle yalnızca şifreli kişisel paket (`js/data/vault.js`, AES-256-GCM) gelir; kodu olmayan okuyamaz
+- **Uzun makale okumaları:** açık lisanslı (CC BY) PubMed Central makalelerinden alıntılar; her birinde kaynak, DOI ve lisans
+- Dosya seçme ve uzun metni sesli okuma için APK 2.2.0 gerekir (uygulama içinden güncellenir); eski APK'da sınav dosyasının metni yapıştırılabilir
+
 ## 2.1 ile gelenler (internetten güncellenir, yeni APK gerekmez)
 - **Konu desteleri:** Phrasal Verb (115), Preposition (92), Bağlaç (88), Eş anlamlılar, Sınav kelimeleri; her birinde kart, test ve arama
 - **Sınav kelimeleri:** 2026 Mart YÖKDİL Sağlık ve 2026 Kasım YDS sınavlarında geçen kelimeler (ÖSYM soruları kopyalanmadı)

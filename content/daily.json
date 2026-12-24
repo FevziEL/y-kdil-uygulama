@@ -1,7 +1,355 @@
 {
  "v": 1,
- "updated": "2027-01-18",
+ "updated": "2027-01-20",
  "items": [
+  {
+   "id": "d20270120-1",
+   "date": "2027-01-20",
+   "title": "Yenidoğan sarılığı ve ışık tedavisi",
+   "text": "Many healthy newborns develop a yellowish tinge to the skin and eyes during their first week of life. The colour comes from bilirubin, a substance produced when old red blood cells are broken down. Babies have a relatively high turnover of these cells, while their livers are not yet able to process bilirubin efficiently. In most cases the condition fades on its own. At very high levels, however, bilirubin can cross into the brain and cause lasting damage, so affected infants are monitored carefully. When treatment is needed, the baby is usually placed under blue light. The light changes bilirubin in the skin into forms that can be excreted without first being processed by the liver. Jaundice that appears within the first twenty-four hours, or that persists for more than two weeks in a full-term baby, is not typical and calls for further investigation to identify the cause.",
+   "tr": "Birçok sağlıklı yenidoğanın cildinde ve gözlerinde yaşamın ilk haftasında sarımsı bir renk gelişir. Bu renk, yaşlı alyuvarlar parçalandığında oluşan bilirubin adlı maddeden kaynaklanır. Bebeklerde bu hücrelerin yenilenme hızı görece yüksektir, karaciğerleri ise henüz bilirubini verimli biçimde işleyemez. Çoğu durumda tablo kendiliğinden geçer. Ancak çok yüksek düzeylerde bilirubin beyne geçip kalıcı hasara yol açabileceği için bu bebekler dikkatle izlenir. Tedavi gerektiğinde bebek genellikle mavi ışık altına alınır. Işık, derideki bilirubini karaciğerde önceden işlenmesine gerek kalmadan atılabilen biçimlere dönüştürür. İlk yirmi dört saat içinde ortaya çıkan ya da zamanında doğmuş bir bebekte iki haftadan uzun süren sarılık olağan değildir ve nedenin belirlenmesi için ileri inceleme gerektirir.",
+   "topic": "h",
+   "qs": [
+    [
+     "The passage states that jaundice is common in newborns partly because their ------.",
+     [
+      "skin absorbs too much daylight",
+      "kidneys produce extra red cells",
+      "diet contains large amounts of bilirubin",
+      "brains release bilirubin after birth",
+      "livers are still immature"
+     ],
+     "E",
+     "Karaciğer henüz bilirubini verimli işleyemez."
+    ],
+    [
+     "How does blue light treatment help?",
+     [
+      "It stops red blood cells from being broken down.",
+      "It converts bilirubin into forms the body can get rid of more easily.",
+      "It speeds up the growth of the baby's liver.",
+      "It stops the baby's body from producing any more bilirubin in the blood.",
+      "It raises body temperature so that bilirubin evaporates."
+     ],
+     "B",
+     "Işık bilirubini karaciğerde işlenmeden atılabilen biçimlere çevirir."
+    ],
+    [
+     "It can be inferred from the passage that jaundice seen six hours after birth ------.",
+     [
+      "should be investigated rather than simply watched at home",
+      "is the most typical and least worrying form of jaundice in newborns",
+      "will certainly cause permanent brain damage",
+      "is caused by the blue light used in hospitals",
+      "shows that the liver is working unusually well"
+     ],
+     "A",
+     "İlk 24 saatte görülen sarılık olağan değildir ve araştırılmalıdır."
+    ],
+    [
+     "The word “persists” in the passage is closest in meaning to ------.",
+     [
+      "disappears",
+      "varies",
+      "spreads",
+      "continues",
+      "improves"
+     ],
+     "D",
+     "persist = sürmek, devam etmek (continue)."
+    ]
+   ]
+  },
+  {
+   "id": "d20270120-2",
+   "date": "2027-01-20",
+   "title": "Uzayda kemik kaybı",
+   "text": "Bone is living tissue that constantly adapts to the loads placed upon it. In the near weightlessness of orbit, the hips, spine and legs no longer have to support the body, and they begin to lose mineral. Astronauts on long missions can lose roughly one per cent or more of the mineral in these bones each month, a far faster rate than that usually seen in older people on Earth. The released calcium may also raise the risk of kidney stones. To counter the loss, crew members exercise for around two hours a day, including resistance training on special machines, and pay close attention to their diet. These measures slow the process considerably but do not always prevent it, and recovery after return can take years. What researchers learn from astronauts may also benefit patients who are confined to bed for long periods.",
+   "tr": "Kemik, üzerine binen yüklere sürekli uyum sağlayan canlı bir dokudur. Yörüngedeki ağırlıksıza yakın ortamda kalça, omurga ve bacakların artık vücudu taşıması gerekmez ve mineral kaybetmeye başlarlar. Uzun görevlerdeki astronotlar bu kemiklerdeki mineralin ayda yaklaşık yüzde bir veya daha fazlasını kaybedebilir; bu, Dünya'da yaşlılarda genellikle görülenden çok daha hızlıdır. Açığa çıkan kalsiyum böbrek taşı riskini de artırabilir. Kaybı önlemek için mürettebat, özel makinelerde yapılan direnç antrenmanı dahil günde yaklaşık iki saat egzersiz yapar ve beslenmesine dikkat eder. Bu önlemler süreci önemli ölçüde yavaşlatır ama her zaman engellemez; dönüşten sonra toparlanma yıllar alabilir. Araştırmacıların astronotlardan öğrendikleri, uzun süre yatağa bağlı kalan hastalara da yarar sağlayabilir.",
+   "topic": "h",
+   "qs": [
+    [
+     "According to the passage, bones lose mineral in orbit mainly because they ------.",
+     [
+      "are exposed to very low temperatures",
+      "receive too little calcium from food",
+      "no longer have to carry the body's weight",
+      "are damaged by the launch of the spacecraft",
+      "grow more quickly without gravity"
+     ],
+     "C",
+     "Ağırlıksız ortamda kemikler vücudu taşımaz ve mineral kaybeder."
+    ],
+    [
+     "It is stated in the passage that exercise and diet in space ------.",
+     [
+      "reduce the loss greatly but may not stop it entirely",
+      "are enough to make astronauts' bones stronger than they were before",
+      "have been abandoned because they take too long",
+      "cause kidney stones in most crew members",
+      "are needed only after astronauts return to Earth"
+     ],
+     "A",
+     "‘slow the process considerably but do not always prevent it’."
+    ],
+    [
+     "The last sentence suggests that space research on bone ------.",
+     [
+      "is of no use to medicine on Earth",
+      "has already solved the health problems caused by long bed rest",
+      "should focus only on astronauts' safety",
+      "may be relevant to people who are immobile for a long time",
+      "shows that bed rest is better than exercise"
+     ],
+     "D",
+     "Yatağa bağlı hastalar için de yararlı olabilir."
+    ],
+    [
+     "The word “counter” in the passage is closest in meaning to ------.",
+     [
+      "measure",
+      "offset",
+      "record",
+      "ignore",
+      "hasten"
+     ],
+     "B",
+     "counter the loss = kaybı dengelemek, karşı koymak (offset)."
+    ]
+   ]
+  },
+  {
+   "id": "d20270120-3",
+   "date": "2027-01-20",
+   "title": "Zona ve aşıyla korunma",
+   "text": "Anyone who has had chickenpox still carries the virus that caused it. After the rash heals, the varicella-zoster virus remains hidden in nerve cells, where it can stay silent for decades. If immunity declines, as it tends to with age or during certain illnesses and treatments, the virus may reawaken and cause shingles. This typically appears as a painful band of blisters on one side of the body. Some patients go on to experience nerve pain that lasts for months or even years after the skin has cleared. Antiviral drugs can shorten the illness, particularly when they are started within about three days of the rash appearing. Prevention is also possible: a two-dose vaccine has been shown to reduce the risk of shingles substantially in older adults. A person with shingles cannot pass on shingles itself, but can transmit chickenpox to someone who is not immune.",
+   "tr": "Suçiçeği geçirmiş herkes, hastalığa yol açan virüsü hâlâ taşır. Döküntü iyileştikten sonra da varisella-zoster virüsü sinir hücrelerinde gizlenmeye devam eder; orada onlarca yıl sessiz kalabilir. Yaşla ya da bazı hastalık ve tedaviler sırasında olduğu gibi bağışıklık azalırsa virüs yeniden etkinleşip zonaya neden olabilir. Zona tipik olarak vücudun bir yanında ağrılı, şerit biçiminde kabarcıklar olarak görülür. Bazı hastalarda deri iyileştikten sonra aylar hatta yıllar süren sinir ağrısı gelişir. Antiviral ilaçlar, özellikle döküntü çıktıktan sonraki yaklaşık üç gün içinde başlandığında hastalığı kısaltabilir. Korunmak da mümkündür: iki dozluk bir aşının yaşlı yetişkinlerde zona riskini belirgin biçimde azalttığı gösterilmiştir. Zonalı bir kişi zonayı bulaştıramaz, ancak bağışık olmayan birine suçiçeği bulaştırabilir.",
+   "topic": "h",
+   "qs": [
+    [
+     "Shingles occurs when ------.",
+     [
+      "a previously unknown virus enters the body through broken skin",
+      "a person catches chickenpox for the first time",
+      "antiviral drugs are taken for too long",
+      "the vaccine causes a mild form of the disease",
+      "a virus already present in the body becomes active again"
+     ],
+     "E",
+     "Sinir hücrelerinde saklı virüs yeniden etkinleşir."
+    ],
+    [
+     "According to the passage, antiviral treatment works especially well if it ------.",
+     [
+      "is combined with a second vaccine dose",
+      "is begun soon after the rash appears",
+      "continues for several years",
+      "is given before the person has ever met the virus",
+      "is applied only to the healed skin"
+     ],
+     "B",
+     "Döküntüden sonraki yaklaşık üç gün içinde başlanması."
+    ],
+    [
+     "It can be understood from the passage that a child who has never had chickenpox or its vaccine ------.",
+     [
+      "could develop chickenpox after contact with a shingles patient",
+      "would immediately develop shingles after such contact",
+      "is completely protected against the virus",
+      "carries the virus in nerve cells already",
+      "should be given antiviral drugs every year"
+     ],
+     "A",
+     "Zonalı kişi bağışık olmayan birine suçiçeği bulaştırabilir."
+    ],
+    [
+     "The word “declines” in the passage is closest in meaning to ------.",
+     [
+      "strengthens",
+      "returns",
+      "weakens",
+      "settles",
+      "matures"
+     ],
+     "C",
+     "decline = zayıflamak, azalmak (weaken)."
+    ]
+   ]
+  },
+  {
+   "id": "d20270119-1",
+   "date": "2027-01-19",
+   "title": "Göz tembelliği ve erken tarama",
+   "text": "Amblyopia, commonly known as lazy eye, is a condition in which vision, usually in one eye, fails to develop properly during early childhood. It usually arises because the brain receives a clearer image from one eye than from the other, for instance when the eyes are not aligned or when one eye needs much stronger glasses. The brain gradually learns to ignore the weaker input. Because the healthy eye compensates, a child may show no obvious sign of difficulty and is unlikely to complain. For this reason, vision screening before school age is widely recommended. Treatment typically involves correcting any underlying cause, for example with glasses or cataract surgery, and, where necessary, making the weaker eye work harder, either by covering the stronger eye with a patch or by blurring it with eye drops. Results are generally best when treatment begins early, although some older children can still benefit.",
+   "tr": "Halk arasında göz tembelliği olarak bilinen ambliyopi, erken çocuklukta, genellikle tek gözde, görmenin düzgün gelişemediği bir durumdur. Genellikle beyin bir gözden diğerine göre daha net görüntü aldığında ortaya çıkar; örneğin gözler aynı hizada olmadığında ya da bir göz çok daha güçlü gözlüğe ihtiyaç duyduğunda. Beyin zamanla zayıf görüntüyü yok saymayı öğrenir. Sağlam göz açığı kapattığı için çocuk belirgin bir güçlük göstermeyebilir ve şikâyet etmesi pek olası değildir. Bu nedenle okul çağından önce görme taraması yaygın olarak önerilir. Tedavide genellikle altta yatan neden, örneğin gözlük veya katarakt ameliyatıyla giderilir; gerektiğinde güçlü göz bantla kapatılarak ya da damlayla bulanıklaştırılarak zayıf gözün daha fazla çalışması sağlanır. Sonuçlar genellikle tedaviye erken başlandığında daha iyidir, ancak bazı büyük çocuklar da yararlanabilir.",
+   "topic": "h",
+   "qs": [
+    [
+     "Why may a child with amblyopia go unnoticed?",
+     [
+      "The condition causes pain only at night.",
+      "Parents usually refuse to have their children examined.",
+      "The stronger eye makes up for the weaker one.",
+      "Both eyes lose their sharpness at the same rate.",
+      "Symptoms do not appear until adulthood."
+     ],
+     "C",
+     "‘Because the healthy eye compensates, a child may show no obvious sign’ cümlesi sağlam gözün açığı kapattığını söyler."
+    ],
+    [
+     "According to the passage, the stronger eye is patched or blurred in order to ------.",
+     [
+      "force the brain to make use of the weaker eye",
+      "protect it from infection after surgery",
+      "prevent the eyes from becoming misaligned",
+      "reduce the need for any further eye tests",
+      "rest it because it has been working too hard"
+     ],
+     "A",
+     "Amaç zayıf gözü daha fazla çalıştırmaktır (‘making the weaker eye work harder’)."
+    ],
+    [
+     "It can be inferred from the passage that ------.",
+     [
+      "wearing glasses on its own cures every single case of amblyopia in childhood",
+      "eye drops are more effective than patches",
+      "older children should not be offered treatment",
+      "waiting for a child to complain is an unreliable way to detect the condition",
+      "surgery is the first choice for most children"
+     ],
+     "D",
+     "Çocuk şikâyet etmeyebileceği için taramaya ihtiyaç vardır; şikâyet beklemek güvenilir değildir."
+    ],
+    [
+     "The word “compensates” in the passage is closest in meaning to ------.",
+     [
+      "deteriorates",
+      "makes up for it",
+      "gives in",
+      "breaks down",
+      "holds back"
+     ],
+     "B",
+     "‘compensate’ = açığı kapatmak, telafi etmek (make up)."
+    ]
+   ]
+  },
+  {
+   "id": "d20270119-2",
+   "date": "2027-01-19",
+   "title": "Yanıkta doğru ilk yardım",
+   "text": "What is done in the first few minutes after a burn can affect how deep the injury becomes. The recommended first step is to hold the burnt area under cool running water for about twenty minutes. This draws heat out of the tissue, eases pain and may limit further damage. Clothing and jewellery near the burn should be removed before swelling starts, unless they are stuck to the skin. Ice should be avoided, since it can injure the skin further and lower body temperature, particularly in small children. Traditional remedies such as butter, toothpaste or yoghurt are also unsuitable because they may trap heat and introduce microorganisms. After cooling, the wound can be covered loosely with a clean, non-fluffy material. Large or deep burns, burns to the face, hands or genitals, and those caused by electricity or chemicals require urgent medical assessment.",
+   "tr": "Yanıktan sonraki ilk dakikalarda yapılanlar yaralanmanın ne kadar derinleşeceğini etkileyebilir. Önerilen ilk adım, yanık bölgeyi yaklaşık yirmi dakika serin akan suyun altında tutmaktır. Bu, dokudaki ısıyı uzaklaştırır, ağrıyı hafifletir ve ek hasarı sınırlayabilir. Deriye yapışmadıkça, yanığa yakın giysi ve takılar şişlik başlamadan çıkarılmalıdır. Buz, deriye daha fazla zarar verebileceği ve özellikle küçük çocuklarda vücut ısısını düşürebileceği için kullanılmamalıdır. Tereyağı, diş macunu veya yoğurt gibi geleneksel yöntemler de ısıyı hapsedip mikroorganizma bulaştırabileceğinden uygun değildir. Soğutmadan sonra yara temiz ve tüy bırakmayan bir malzemeyle gevşekçe örtülebilir. Geniş veya derin yanıklar, yüz, el veya genital bölge yanıkları ile elektrik ya da kimyasal kaynaklı yanıklar acil tıbbi değerlendirme gerektirir.",
+   "topic": "h",
+   "qs": [
+    [
+     "What is the main purpose of the passage?",
+     [
+      "To compare the costs of several different burn treatments",
+      "To explain why burns are more common among young children",
+      "To argue that most burns need hospital care",
+      "To describe how skin grafts are performed",
+      "To outline appropriate first aid for burns"
+     ],
+     "E",
+     "Parça yanıkta yapılması ve yapılmaması gerekenleri anlatır."
+    ],
+    [
+     "According to the passage, jewellery near a burn should be taken off early because ------.",
+     [
+      "metal always causes a second, chemical burn",
+      "swelling may soon make it harder to remove",
+      "it prevents water from being cool enough",
+      "it is by far the most frequent source of wound infection",
+      "doctors cannot examine the wound otherwise"
+     ],
+     "B",
+     "‘removed before swelling starts’: şişlik başlamadan çıkarılmalıdır."
+    ],
+    [
+     "The passage advises against butter and toothpaste because they ------.",
+     [
+      "may hold heat in and carry germs",
+      "make the skin lose water very quickly",
+      "can lower the body temperature too much",
+      "react with the chemicals in clean dressings",
+      "delay the onset of swelling for hours"
+     ],
+     "A",
+     "‘they may trap heat and introduce microorganisms’."
+    ],
+    [
+     "It is implied in the passage that a small burn caused by electricity ------.",
+     [
+      "can safely be treated at home with ice",
+      "is less serious than one caused by hot water",
+      "should be assessed by a doctor despite its size",
+      "does not need to be covered with anything",
+      "heals faster if butter is applied to it"
+     ],
+     "C",
+     "Elektrik yanıkları boyutundan bağımsız olarak acil değerlendirme gerektirenler arasında sayılır."
+    ]
+   ]
+  },
+  {
+   "id": "d20270119-3",
+   "date": "2027-01-19",
+   "title": "Anne sütü bankaları",
+   "text": "Babies born very prematurely have immature intestines and are vulnerable to a serious bowel disease called necrotising enterocolitis. A mother's own milk offers the best protection, but some mothers cannot produce enough in the days after an early birth. In many countries, neonatal units can then turn to donor milk banks. Women who donate are screened for infections and questioned about their health and medication. The collected milk is usually pasteurised, a heating process that destroys most harmful microorganisms. Unfortunately, heat also reduces some of the milk's protective components, so donor milk is not identical to fresh milk from the baby's mother. Nevertheless, studies show that premature infants given donor milk rather than formula have a lower risk of necrotising enterocolitis. Donor milk is therefore regarded as a bridge, used while the mother is supported to establish her own supply.",
+   "tr": "Çok erken doğan bebeklerin bağırsakları olgunlaşmamıştır ve nekrotizan enterokolit adı verilen ciddi bir bağırsak hastalığına yatkındırlar. En iyi korumayı bebeğin kendi annesinin sütü sağlar; ancak bazı anneler erken doğumdan sonraki günlerde yeterli süt üretemez. Birçok ülkede yenidoğan üniteleri bu durumda bağışçı süt bankalarına başvurabilir. Bağışçı kadınlar enfeksiyonlar açısından taranır, sağlık durumları ve ilaç kullanımları sorgulanır. Toplanan süt genellikle pastörize edilir; bu ısıtma işlemi zararlı mikroorganizmaların çoğunu yok eder. Ne yazık ki ısı sütün bazı koruyucu bileşenlerini de azaltır, bu yüzden bağışçı sütü annenin taze sütüyle aynı değildir. Yine de araştırmalar, mama yerine bağışçı sütü verilen erken doğmuş bebeklerde nekrotizan enterokolit riskinin daha düşük olduğunu göstermektedir. Bu nedenle bağışçı sütü, anne kendi süt üretimini oturtana kadar kullanılan bir köprü sayılır.",
+   "topic": "h",
+   "qs": [
+    [
+     "According to the passage, pasteurisation ------.",
+     [
+      "makes donor milk superior to a mother's own milk",
+      "removes the need to screen the women who donate",
+      "increases the amount of protective substances",
+      "kills most harmful germs but weakens some benefits",
+      "is applied to formula rather than to human milk"
+     ],
+     "D",
+     "Isı mikroorganizmaların çoğunu yok eder ama bazı koruyucu bileşenleri de azaltır."
+    ],
+    [
+     "Donor milk is described as a “bridge” because it ------.",
+     [
+      "is meant to fill the gap until the mother's own supply is sufficient",
+      "links hospitals in different countries with one another",
+      "can be used instead of medical treatment for bowel disease",
+      "is given to full-term babies before they leave hospital",
+      "combines the features of formula and of cow's milk"
+     ],
+     "A",
+     "Anne kendi sütünü oturtana kadar geçici olarak kullanılır."
+    ],
+    [
+     "It can be understood from the passage that formula, compared with donor milk, ------.",
+     [
+      "contains more living protective cells",
+      "is less likely to carry microorganisms from donors, so it prevents bowel disease",
+      "is associated with a higher risk of necrotising enterocolitis in premature babies",
+      "is recommended by neonatal units as the first choice after very early births",
+      "has exactly the same effect on the immature gut"
+     ],
+     "C",
+     "Mama yerine bağışçı sütü alanlarda risk daha düşüktür; yani mamayla risk daha yüksektir."
+    ],
+    [
+     "The word “vulnerable” in the passage is closest in meaning to ------.",
+     [
+      "resistant",
+      "susceptible",
+      "indifferent",
+      "accustomed",
+      "superior"
+     ],
+     "B",
+     "vulnerable = susceptible: yatkın, korunmasız."
+    ]
+   ]
+  },
   {
    "id": "d20270118-1",
    "date": "2027-01-18",

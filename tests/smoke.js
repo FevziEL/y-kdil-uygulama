@@ -425,6 +425,7 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await vp.goto(base + "#/past"); await vp.waitForSelector("#vcode");
     await vp.fill("#vcode", "yanlis"); await vp.click('[data-act="vaultOpen"]'); await vp.waitForSelector("text=Kod yanlış");
     ok((await vp.locator('[data-arg^="pexam/"]:not([data-arg^="pexam/benzer"])').count()) === 0, "yanlış kod paketi açmıyor");
+    ok((await vp.locator("#verr").innerText()).includes("Kod yanlış"), "yanlış kod iletisi kutunun altında kalıyor");
     await vp.fill("#vcode", "test-test-test-test-test"); await vp.click('[data-act="vaultOpen"]');
     await vp.waitForSelector('[data-arg="pexam/sifreli-2000-01"]');
     ok(true, "doğru kod paketi açıyor");
@@ -455,6 +456,9 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
       ok((await mp.locator(".fb").innerText()).includes("gerçek sınavdan değildir"), id + ": açıklama gösteriliyor");
       if (shots) await mp.screenshot({ path: path.join(shots, "13-" + id + ".png") });
     }
+    await mp.goto(base + "#/past"); await mp.waitForSelector('[data-arg^="pexam/benzer"]');
+    const rows = await mp.locator('[data-arg^="pexam/benzer"]').allInnerTexts();
+    ok(rows.length === ids.length && rows.every((t) => /1 çözüldü · %(0|100) doğru/.test(t)), "sınav listesinde çözülen soru sayısı ve doğru oranı görünüyor");
     ok(merr.length === 0, "makale ve deneme sayfalarında JS hatası yok" + (merr.length ? ": " + merr.join("|") : ""));
     await mc.close();
   }

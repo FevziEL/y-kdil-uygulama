@@ -1,12 +1,12 @@
 {
- "build": 11,
- "version": "1.0.11",
+ "build": 12,
+ "version": "1.0.12",
  "minApk": 0,
  "apkCode": 5,
  "apkName": "2.2.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Yeni: ÖSYM'nin yayımladığı 2020-2026 YÖKDİL Sağlık örnek soruları (şifreli pakette)."
+  "Sınav listesinde kaç soru çözdüğün ve doğru oranın görünüyor; yanlış kod uyarısı artık kaybolmuyor."
  ],
  "files": {
   "css/style.css": "717e3cb2a3e86a614e9dbf4c2669234f97562a5ee59891c7050e5d83eb79ae3d",
@@ -14,7 +14,7 @@
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "674af7702fa52f35bb5920192651f0554d393bde40dfd43a1dca15b15ff9cf36",
-  "js/app.js": "b288f76b40e2094b3a69ed52b17a0d262339b648af236ea967d5f1fc8ef2d5c7",
+  "js/app.js": "639aaf1c3e8f0921d28d5b473bfd6fa1ecea2488c8493ba82e00fa7d8c0b3526",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",

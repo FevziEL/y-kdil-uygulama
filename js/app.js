@@ -868,14 +868,19 @@
   VIEWS.past = {
     tab: "practice",
     render() {
-      const row = (ex) => '<button class="card row" data-act="go" data-arg="pexam/' + ex.id + '"><div><b>' + esc(ex.name) + '</b><div class="muted">' + ex.questions.length + " soru" + (Object.keys(ex.passages).length ? " · " + Object.keys(ex.passages).length + " metin" : "") + '</div></div><span class="chev">›</span></button>';
+      const done = (ex) => {   // bu setten kaç soru çözüldü ve doğru oranı
+        let k = 0, n = 0, ok = 0;
+        ex.questions.forEach((x) => { const q = st().qstat[pastItem(ex, x).id]; if (q) { k++; n += q.n; ok += q.ok; } });
+        return k ? " · " + k + " çözüldü · %" + pct(ok, n) + " doğru" : "";
+      };
+      const row = (ex) => '<button class="card row" data-act="go" data-arg="pexam/' + ex.id + '"><div><b>' + esc(ex.name) + '</b><div class="muted">' + ex.questions.length + " soru" + (Object.keys(ex.passages).length ? " · " + Object.keys(ex.passages).length + " metin" : "") + done(ex) + '</div></div><span class="chev">›</span></button>';
       const full = PAST.filter((x) => !isSample(x)), samples = PAST.filter(isSample);
       const rows = (full.length ? '<h3 class="pad">Sınavlarım</h3>' + full.map(row).join("") : "") +
         (samples.length ? '<h3 class="pad">ÖSYM’nin yayımladığı örnek sorular</h3>' + samples.map(row).join("") : "");
       const mocks = MOCKS.length ? '<h3 class="pad">Benzer denemeler (yeni yazılmış sorular)</h3>' + MOCKS.map(row).join("") : "";
       const locked = window.VAULT && localStorage.getItem(SEEN_KEY) !== vaultStamp();
       const unlock = window.VAULT && (locked || !PAST.length) ?
-        '<section class="card"><h3 style="margin-top:0">🔒 Sınavlarını aç</h3><p class="muted">Güncellemeyle gelen kişisel sınav paketin şifreli. Sana verilen kodu bir kez gir.</p><input class="search" id="vcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn big" data-act="vaultOpen">Aç</button></section>' : "";
+        '<section class="card"><h3 style="margin-top:0">🔒 Sınavlarını aç</h3><p class="muted">Güncellemeyle gelen kişisel sınav paketin şifreli. Sana verilen kodu bir kez gir.</p><input class="search" id="vcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="muted" id="verr" role="alert"></p><button class="btn big" data-act="vaultOpen">Aç</button></section>' : "";
       return headerBar("Çıkmış sorular", true) + rows + unlock + mocks +
         '<section class="card"><h3 style="margin-top:0">Sınav dosyası yükle</h3><p class="muted">Sana ayrıca gönderilen <b>.json</b> sınav dosyasını seç. Sorular yalnızca bu cihazda saklanır, internete gönderilmez.</p>' +
         '<label class="btn big filebtn">Dosya seç<input type="file" id="pfile" accept=".json,application/json"></label>' +
@@ -1527,7 +1532,7 @@
       const code = $("#vcode").value;
       if (!code.trim()) { toast("Kodu yaz"); return; }
       toast("Açılıyor…");
-      openVault(code).then((list) => { toast(list.length + " sınav açıldı"); rerender(); }).catch((e) => toast(e.message));
+      openVault(code).then((list) => { toast(list.length + " sınav açıldı"); rerender(); }).catch((e) => { const el = $("#verr"); if (el) el.textContent = "⚠️ " + e.message + ". Harfleri kontrol edip tekrar dene."; toast(e.message); });
     },
     pastDelete: (a) => {
       if (pastDelArmed !== a) { pastDelArmed = a; setTimeout(() => { pastDelArmed = ""; }, 5000); rerender(); return; }

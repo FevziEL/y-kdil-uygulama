@@ -409,11 +409,9 @@
     const first = (t) => t.split(/[,;]/)[0].trim();
     return pool.map((w, i) => {
       const toTR = i % 2 === 0;
-      const same = words.filter((x) => x.id !== w.id && x.pos === w.pos);
-      const others = same.length >= 4 ? same : words.filter((x) => x.id !== w.id);
-      const bad = shuffle(others).filter((x) =>
-        toTR ? first(x.tr) !== first(w.tr)
-             : !(w.syn || "").toLowerCase().split(/,\s*/).includes(x.w.toLowerCase()) && first(x.tr) !== first(w.tr)).slice(0, 4);
+      // çeldiriciler hedefle anlam ortaklığı taşımaz (tek doğru şık kalır)
+      let bad = unrelated(w, words.filter((x) => x.pos === w.pos), 4);
+      if (bad.length < 4) bad = unrelated(w, words, 4);
       const opts = shuffle([w].concat(bad));
       const info = w.w + " (" + w.pos + "): " + w.tr + (w.syn ? " — eş anlamlı: " + w.syn : "");
       return {

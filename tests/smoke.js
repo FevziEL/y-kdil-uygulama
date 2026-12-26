@@ -136,6 +136,25 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     return { singles: a.SINGLES.length, sets: a.SETS.length, vq: vq.length, vqOk: vq.every((q) => q.o.length === 5 && q.a >= 0 && new Set(q.o).size === 5) };
   });
   ok(info.vqOk && info.vq === 10, "otomatik kelime testi geçerli 5 şıklı sorular üretiyor");
+  const amb = await page.evaluate(() => {
+    const a = window.__app, all = a.allWords(), by = {};
+    all.forEach((w) => { by[w.w] = w; });
+    const meanings = (t) => String(t || "").toLocaleLowerCase("tr").replace(/\([^)]*\)/g, " ").split(/[,;\/]/).map((x) => x.trim()).filter((x) => x.length > 1);
+    const byId = {}; all.forEach((w) => { byId[w.id] = w; });
+    let n = 0; const bad = [];
+    for (let i = 0; i < 60; i++) a.makeVocabQuiz(10).forEach((q) => {
+      const t = byId[q.id.slice(3)], mine = meanings(t.tr), syn = meanings(t.syn);
+      n++;
+      q.o.forEach((o, k) => {
+        if (k === q.a) return;
+        const x = by[o];   // TR→EN sorusunda şık bir İngilizce kelime; EN→TR sorusunda bir Türkçe anlam
+        const clash = x ? meanings(x.tr).some((m) => mine.includes(m)) || syn.includes(o.toLowerCase()) || meanings(x.syn).includes(t.w.toLowerCase()) : meanings(o).some((m) => mine.includes(m));
+        if (clash) bad.push(t.w + " ~ " + o);
+      });
+    });
+    return { n, bad: bad.slice(0, 5), count: bad.length };
+  });
+  ok(amb.n === 600 && amb.count === 0, "kelime testinde ikinci bir doğru şık yok (" + amb.n + " soru)" + (amb.count ? ": " + amb.bad.join(" | ") : ""));
 
   console.log("v1.1 özellikleri");
   const vctx = await browser.newContext({ viewport: { width: 390, height: 800 } });

@@ -1436,40 +1436,65 @@
   /* ================= Kelime kartı penceresi ================= */
   const POS_TR = { noun: "isim", verb: "fiil", adjective: "sıfat", adverb: "zarf", preposition: "edat", conjunction: "bağlaç", pronoun: "zamir" };
   const gtrCache = {};
-  function renderGTrans(el, word, res) {
+  function renderGTrans(el, word, res, err) {
     if ($("#gtr") !== el) return;
     const webUrl = "https://www.google.com/search?q=" + encodeURIComponent("translate " + word + " to turkish");
     if (!res) {
-      el.innerHTML = '<div class="gtr-box"><div class="muted">Google Çeviri alınamadı (çevrimdışı olabilirsin).</div><a href="' + esc(webUrl) + '" target="_blank" rel="noopener">Google\'da aç ↗</a></div>';
+      el.innerHTML = '<div class="gtr-box"><div class="muted">Çeviri alınamadı' + (err ? " (" + esc(err) + ")" : "") + '.</div><a href="' + esc(webUrl) + '" target="_blank" rel="noopener">Google\'da aç ↗</a></div>';
       return;
     }
     const dictHtml = res.dict.map((d) => '<div class="muted"><b>' + esc(POS_TR[d.pos] || d.pos) + ":</b> " + esc(d.terms.join(", ")) + "</div>").join("");
-    el.innerHTML = '<div class="gtr-box"><div><b>Google Çeviri:</b> <span class="wod-tr">' + esc(res.main) + "</span></div>" + dictHtml +
+    el.innerHTML = '<div class="gtr-box"><div><b>' + esc(res.src || "Google Çeviri") + ':</b> <span class="wod-tr">' + esc(res.main) + "</span></div>" + dictHtml +
       '<div style="margin-top:.35rem"><a href="' + esc(webUrl) + '" target="_blank" rel="noopener">Google\'da aç ↗</a></div></div>';
     const inp = $('#addu input[name="tr"]');
     if (inp && !inp.value.trim() && res.main) inp.value = res.main;
   }
+  async function getJson(url, ms) {
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms || 6000);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, referrerPolicy: "no-referrer" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
   async function fetchGTrans(word) {
     const el = $("#gtr");
     if (!el || !word) return;
-    const key = String(word).trim().toLowerCase();
+    const key = String(word).trim().toLowerCase(), q = encodeURIComponent(word);
     if (gtrCache[key]) { renderGTrans(el, word, gtrCache[key]); return; }
-    el.innerHTML = '<div class="gtr-box"><span class="muted">Google Çeviri yükleniyor…</span></div>';
-    try {
-      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 7000);
-      const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&dt=bd&q=" + encodeURIComponent(word), { signal: ctrl.signal });
-      clearTimeout(t);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      const main = (Array.isArray(j[0]) ? j[0] : []).map((x) => x && x[0]).filter(Boolean).join("").trim();
-      const dict = (Array.isArray(j[1]) ? j[1] : []).map((g) => ({ pos: String(g[0] || ""), terms: (Array.isArray(g[1]) ? g[1] : []).slice(0, 6) })).filter((d) => d.terms.length);
-      if (!main && !dict.length) throw new Error("boş");
-      const res = { main: main || (dict[0] && dict[0].terms[0]) || "", dict };
-      gtrCache[key] = res;
-      renderGTrans(el, word, res);
-    } catch (e) {
-      renderGTrans(el, word, null);
+    el.innerHTML = '<div class="gtr-box"><span class="muted">Çeviri yükleniyor…</span></div>';
+    let lastErr = "";
+    const tries = [
+      async () => {
+        const j = await getJson("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&dt=bd&q=" + q);
+        const main = (Array.isArray(j[0]) ? j[0] : []).map((x) => x && x[0]).filter(Boolean).join("").trim();
+        const dict = (Array.isArray(j[1]) ? j[1] : []).map((g) => ({ pos: String(g[0] || ""), terms: (Array.isArray(g[1]) ? g[1] : []).slice(0, 6) })).filter((d) => d.terms.length);
+        return (main || dict.length) ? { main: main || dict[0].terms[0], dict, src: "Google Çeviri" } : null;
+      },
+      async () => {
+        const j = await getJson("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=tr&q=" + q);
+        const main = Array.isArray(j) ? String(typeof j[0] === "string" ? j[0] : (Array.isArray(j[0]) ? j[0][0] : "") || "").trim() : "";
+        return main ? { main, dict: [], src: "Google Çeviri" } : null;
+      },
+      async () => {
+        const j = await getJson("https://api.mymemory.translated.net/get?q=" + q + "&langpair=en|tr");
+        const main = String((j && j.responseData && j.responseData.translatedText) || "").trim();
+        if (!main || j.responseStatus !== 200) return null;
+        const alts = Array.from(new Set((Array.isArray(j.matches) ? j.matches : [])
+          .filter((m) => m && m.match >= 0.7 && m.translation && m.translation.toLowerCase() !== main.toLowerCase() && m.translation.length < 40)
+          .map((m) => m.translation.trim()))).slice(0, 4);
+        return { main, dict: alts.length ? [{ pos: "diğer", terms: alts }] : [], src: "Çeviri" };
+      }
+    ];
+    for (const fn of tries) {
+      try {
+        const res = await fn();
+        if (res && res.main) { gtrCache[key] = res; renderGTrans(el, word, res); return; }
+      } catch (e) {
+        lastErr = e && e.name === "AbortError" ? "zaman aşımı" : (e && e.message) || "bağlantı hatası";
+      }
     }
+    renderGTrans(el, word, null, lastErr);
   }
   function dictLinks(w) {
     const q = encodeURIComponent(String(w));

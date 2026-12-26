@@ -247,6 +247,8 @@ body.focus .article { background: transparent; border-color: transparent; box-sh
 .appearance { animation: none; }
 @keyframes up { from { transform: translateY(2rem); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheet-card .close { position: absolute; right: .5rem; top: .5rem; }
+.gtr-box { background: var(--card2); border-radius: 1rem; padding: .7rem .85rem; margin-top: .5rem; }
+.gtr-box a { color: var(--pri); font-size: .85rem; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
 .swatch { display: flex; flex-direction: column; align-items: center; gap: .3rem; background: none; border: 2px solid transparent; border-radius: 1rem; padding: .45rem .2rem; font-size: .72rem; }
 .swatch i { width: 2.6rem; height: 2.6rem; border-radius: .9rem; border: 1px solid var(--line); box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .35); }

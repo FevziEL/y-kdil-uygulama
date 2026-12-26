@@ -1434,10 +1434,47 @@
   }
 
   /* ================= Kelime kartı penceresi ================= */
+  const POS_TR = { noun: "isim", verb: "fiil", adjective: "sıfat", adverb: "zarf", preposition: "edat", conjunction: "bağlaç", pronoun: "zamir" };
+  const gtrCache = {};
+  function renderGTrans(el, word, res) {
+    if ($("#gtr") !== el) return;
+    const webUrl = "https://www.google.com/search?q=" + encodeURIComponent("translate " + word + " to turkish");
+    if (!res) {
+      el.innerHTML = '<div class="gtr-box"><div class="muted">Google Çeviri alınamadı (çevrimdışı olabilirsin).</div><a href="' + esc(webUrl) + '" target="_blank" rel="noopener">Google\'da aç ↗</a></div>';
+      return;
+    }
+    const dictHtml = res.dict.map((d) => '<div class="muted"><b>' + esc(POS_TR[d.pos] || d.pos) + ":</b> " + esc(d.terms.join(", ")) + "</div>").join("");
+    el.innerHTML = '<div class="gtr-box"><div><b>Google Çeviri:</b> <span class="wod-tr">' + esc(res.main) + "</span></div>" + dictHtml +
+      '<div style="margin-top:.35rem"><a href="' + esc(webUrl) + '" target="_blank" rel="noopener">Google\'da aç ↗</a></div></div>';
+    const inp = $('#addu input[name="tr"]');
+    if (inp && !inp.value.trim() && res.main) inp.value = res.main;
+  }
+  async function fetchGTrans(word) {
+    const el = $("#gtr");
+    if (!el || !word) return;
+    const key = String(word).trim().toLowerCase();
+    if (gtrCache[key]) { renderGTrans(el, word, gtrCache[key]); return; }
+    el.innerHTML = '<div class="gtr-box"><span class="muted">Google Çeviri yükleniyor…</span></div>';
+    try {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 7000);
+      const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&dt=bd&q=" + encodeURIComponent(word), { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const main = (Array.isArray(j[0]) ? j[0] : []).map((x) => x && x[0]).filter(Boolean).join("").trim();
+      const dict = (Array.isArray(j[1]) ? j[1] : []).map((g) => ({ pos: String(g[0] || ""), terms: (Array.isArray(g[1]) ? g[1] : []).slice(0, 6) })).filter((d) => d.terms.length);
+      if (!main && !dict.length) throw new Error("boş");
+      const res = { main: main || (dict[0] && dict[0].terms[0]) || "", dict };
+      gtrCache[key] = res;
+      renderGTrans(el, word, res);
+    } catch (e) {
+      renderGTrans(el, word, null);
+    }
+  }
   function dictLinks(w) {
     const q = encodeURIComponent(String(w));
     return '<div class="chips"><a class="btn small ghost" href="https://tureng.com/tr/turkce-ingilizce/' + q + '" target="_blank" rel="noopener">Tureng\'de ara</a>' +
-      '<a class="btn small ghost" href="https://translate.google.com/?sl=en&amp;tl=tr&amp;text=' + q + '&amp;op=translate" target="_blank" rel="noopener">Google Çeviri</a></div>';
+      '<button type="button" class="btn small ghost" data-act="gtrans" data-arg="' + esc(w) + '">Google Çeviri</button></div><div id="gtr"></div>';
   }
   function openSheet(id) {
     const w = wordMap()[String(id).toLowerCase()];
@@ -1511,6 +1548,7 @@
     speak: (a) => speak(a),
     speakSet: (a) => { const s = SETS.find((x) => x.id === a); if (s) speak(s.text); },
     word: (a) => openSheet(a),
+    gtrans: (a) => fetchGTrans(a),
     closeSheet,
     promote: (a) => {
       const w = wordMap()[a.toLowerCase()]; if (!w) return;

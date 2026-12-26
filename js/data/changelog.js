@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 19,
+  "date": "2026-12-26",
+  "notes": [
+   "Google Çeviri artık doğrudan kelime penceresinin içinde açılıyor (boş uygulama açılma sorunu giderildi; bilinmeyen kelimede Türkçe anlam kutusunu otomatik doldurur)."
+  ]
+ },
+ {
   "build": 18,
   "date": "2026-12-26",
   "notes": [

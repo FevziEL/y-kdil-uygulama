@@ -1,23 +1,23 @@
 {
- "build": 18,
- "version": "1.0.18",
+ "build": 19,
+ "version": "1.0.19",
  "minApk": 0,
  "apkCode": 6,
  "apkName": "2.3.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Kelime pencerelerine (bilinen, bilinmeyen ve sözlükçe) Tureng'in yanına Google Çeviri bağlantısı eklendi."
+  "Google Çeviri artık doğrudan kelime penceresinin içinde açılıyor (boş uygulama açılma sorunu giderildi; bilinmeyen kelimede Türkçe anlam kutusunu otomatik doldurur)."
  ],
  "files": {
-  "css/style.css": "50258bfb239c59ffdf6dab9466ff9ace1a148383400e147fedba57138dd21d63",
+  "css/style.css": "88763efd91506c5da29d243d45ca3d3b8e48874f19233eed466d69a9f14fa3c3",
   "icons/icon-192.png": "9422759d1400d44c190cb1419f318c41c89cbe7554697a0f3f9a357cc9ba874f",
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "2a89ea4878fa7314b7dc6b879c27c433aae9ac4f39e8411be4225d0a8a2af45d",
-  "js/app.js": "06eea2b36ef33d1752589ea55301363a7357d0610378344923ca197af41caf75",
+  "js/app.js": "4c6fb5fb521d2da2ee104f29c95248e75e974d7d31365ea67e29db0eb609d580",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "e01a75314cbc0def136b6dee0e57d1d0ceb336ad59fc615878813111e4e6855b",
-  "js/data/changelog.js": "b75a1193a112ea8c5635e687722ad18cbae51e6b42c5dadbe3bf9032d2677e58",
+  "js/data/changelog.js": "86e30e554e6c85b783c7d7b55afbe01af73271ee36ae5e50b76ad67540515b40",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",

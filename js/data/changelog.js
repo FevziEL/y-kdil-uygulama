@@ -1,0 +1,94 @@
+/* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
+window.CHANGELOG = [
+ {
+  "build": 14,
+  "date": "2026-12-26",
+  "notes": [
+   "Alt menüye Ayarlar düğmesi eklendi.",
+   "Ayarlar'ın en üstünde güncellemelerde neyin değiştiğini gösteren Yenilikler listesi var."
+  ]
+ },
+ {
+  "build": 13,
+  "date": "2026-12-26",
+  "notes": [
+   "Kelime testinde iki doğru şık çıkması düzeltildi.",
+   "20 yeni sağlık kelimesi eklendi."
+  ]
+ },
+ {
+  "build": 12,
+  "date": "2026-12-25",
+  "notes": [
+   "Sınav listesinde kaç soru çözdüğün ve doğru oranın görünüyor.",
+   "Yanlış kod uyarısı kod kutusunun altında kalıyor."
+  ]
+ },
+ {
+  "build": null,
+  "date": "2026-12-24",
+  "notes": [
+   "Günlük okumaya 6 yeni sağlık paragrafı ve 24 soru eklendi (19–20 Ocak 2027)."
+  ]
+ },
+ {
+  "build": 11,
+  "date": "2026-12-23",
+  "notes": [
+   "ÖSYM’nin yayımladığı 2020–2026 YÖKDİL Sağlık örnek soruları eklendi (kodla açılır)."
+  ]
+ },
+ {
+  "build": 10,
+  "date": "2026-12-23",
+  "notes": [
+   "2 benzer deneme (2 × 80 yeni soru) eklendi.",
+   "10 uzun makale okuması eklendi."
+  ]
+ },
+ {
+  "build": 9,
+  "date": "2026-12-23",
+  "notes": [
+   "Çıkmış sorular bölümü: kişisel sınav paketin kodla açılıyor."
+  ]
+ },
+ {
+  "build": 8,
+  "date": "2026-12-22",
+  "notes": [
+   "Phrasal Verb, Preposition, Bağlaç, Eş anlamlılar ve Sınav kelimeleri desteleri.",
+   "Zor okuma parçaları ve yeni sorular."
+  ]
+ },
+ {
+  "build": 7,
+  "date": "2026-12-22",
+  "notes": [
+   "Yeni arayüz, 7 tema, yazı boyutu ve yakınlaştırma.",
+   "Uygulama içinden APK güncelleme ve hata düzeltmeleri."
+  ]
+ },
+ {
+  "build": 5,
+  "date": "2026-12-21",
+  "notes": [
+   "60 uzun C1/C2 okuma metni (antoloji)."
+  ]
+ },
+ {
+  "build": 4,
+  "date": "2026-12-20",
+  "notes": [
+   "1.300’den fazla kelime, 500’den fazla soru, günde 3 yeni paragraf.",
+   "Hata bildirme, rozetler, widget ve yazı boyutu."
+  ]
+ },
+ {
+  "build": 3,
+  "date": "2026-12-20",
+  "notes": [
+   "Otomatik güncelleme ve bildirimler."
+  ]
+ }
+];

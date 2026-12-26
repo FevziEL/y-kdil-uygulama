@@ -1,22 +1,24 @@
 {
- "build": 13,
- "version": "1.0.13",
+ "build": 14,
+ "version": "1.0.14",
  "minApk": 0,
  "apkCode": 5,
  "apkName": "2.2.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Kelime testinde iki doğru şık çıkması düzeltildi; 20 yeni sağlık kelimesi eklendi."
+  "Alt menüye Ayarlar düğmesi eklendi.",
+  "Ayarlar'ın en üstünde güncellemelerde neyin değiştiğini gösteren Yenilikler listesi var."
  ],
  "files": {
-  "css/style.css": "717e3cb2a3e86a614e9dbf4c2669234f97562a5ee59891c7050e5d83eb79ae3d",
+  "css/style.css": "cf0ca6267a013dc9bfd02289d672f14aa440a8aa2a2d7e3f3bf5ac1ee6067583",
   "icons/icon-192.png": "9422759d1400d44c190cb1419f318c41c89cbe7554697a0f3f9a357cc9ba874f",
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
-  "index.html": "674af7702fa52f35bb5920192651f0554d393bde40dfd43a1dca15b15ff9cf36",
-  "js/app.js": "956c854e7f76b2ef38f31302d7e3011f3c000d58d0e8b7465118f200c042abb2",
+  "index.html": "2a89ea4878fa7314b7dc6b879c27c433aae9ac4f39e8411be4225d0a8a2af45d",
+  "js/app.js": "aecfabfeddc6694dd2d01a49f92c65f571d860eaf49f8bf1a14d895a9288adf5",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
+  "js/data/changelog.js": "0a2aafc01e2abc61813c82b62be3350d76cad55a5d18eedd1a8afa795d8006af",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",

@@ -17,6 +17,17 @@ function walk(dir, acc) {
   }
   return acc;
 }
+const args = process.argv.slice(2);
+const notes = [], minIdx = args.indexOf("--min-apk");
+args.forEach((a, i) => { if (a === "--note" && args[i + 1]) notes.push(args[i + 1]); });
+// sürüm notu uygulamadaki "Yenilikler" listesine de eklenir (dosya özetlerinden önce yazılmalı)
+if (notes.length && !args.includes("--check")) {
+  const log = path.join(root, "js/data/changelog.js"), src = fs.readFileSync(log, "utf8"), mark = "window.CHANGELOG = ";
+  const at = src.indexOf(mark) + mark.length, rows = JSON.parse(src.slice(at).trim().replace(/;$/, ""));
+  const build = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, "utf8")).build + 1 : 1;
+  rows.unshift({ build, date: new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }), notes });
+  fs.writeFileSync(log, src.slice(0, at) + JSON.stringify(rows, null, 1) + ";\n");
+}
 const list = ["index.html", "manifest.json"].concat(walk("css", []), walk("js", []), walk("icons", [])).sort();
 const files = {};
 for (const f of list) files[f] = crypto.createHash("sha256").update(fs.readFileSync(path.join(root, f))).digest("hex");
@@ -27,13 +38,10 @@ const gradle = fs.readFileSync(path.join(root, "android/app/build.gradle"), "utf
 const apkCode = +/versionCode\s+(\d+)/.exec(gradle)[1], apkName = /versionName\s+"([^"]+)"/.exec(gradle)[1];
 const same = prev && prev.apkCode === apkCode && prev.apkName === apkName && JSON.stringify(prev.files) === JSON.stringify(files);
 
-const args = process.argv.slice(2);
 if (args.includes("--check")) {
   if (same) { console.log("update.json güncel (derleme " + prev.build + ")."); process.exit(0); }
   console.error("update.json güncel değil: node tools/release.js çalıştır."); process.exit(1);
 }
-const notes = [], minIdx = args.indexOf("--min-apk");
-args.forEach((a, i) => { if (a === "--note" && args[i + 1]) notes.push(args[i + 1]); });
 const minApk = minIdx >= 0 ? parseInt(args[minIdx + 1], 10) : prev ? prev.minApk || 0 : 0;
 if (same && minApk === (prev.minApk || 0) && !notes.length) { console.log("Değişiklik yok (derleme " + prev.build + ")."); process.exit(0); }
 

@@ -113,6 +113,12 @@ button.card:active, .btn:active, .chip:active, .opt:active { transform: scale(.9
 #tabs { position: fixed; left: .6rem; right: .6rem; bottom: calc(.5rem + env(safe-area-inset-bottom)); max-width: 39rem; margin: 0 auto; z-index: 10; display: flex; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 1.5rem; padding: .35rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .14); }
 #tabs a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .1rem; text-decoration: none; color: var(--muted); font-size: min(.7rem, 3vw); font-weight: 700; padding: .4rem 0 .3rem; border-radius: 1.15rem; transition: background .2s, color .2s; }
 #tabs a.on { color: var(--pri); background: var(--pri-soft); }
+#tabs a.news { position: relative; }
+#tabs a.news::after { content: ""; position: absolute; top: .3rem; left: calc(50% + .5rem); width: .55rem; height: .55rem; border-radius: 50%; background: #e5484d; }
+.news-item { padding: .55rem 0; border-top: 1px solid var(--line); }
+.news-item:first-of-type { border-top: 0; padding-top: 0; }
+.news-item ul { margin: .25rem 0 0; padding-left: 1.15rem; }
+.news-item li { margin: .15rem 0; }
 
 /* çipler, rozetler, ilerleme */
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }

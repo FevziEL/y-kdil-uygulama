@@ -1273,8 +1273,26 @@
     a.href = url; a.target = "_blank"; a.rel = "noopener";
     document.body.appendChild(a); a.click(); a.remove();
   }
+  /* ---- Yenilikler ---- */
+  const LOG = window.CHANGELOG || [], LATEST = LOG.reduce((n, x) => Math.max(n, x.build || 0), 0), SEENB_KEY = "yokdil.seenBuild";
+  let newSince = LATEST;   // Ayarlar açıldığında bu derlemeden sonrakiler "Yeni" işaretlenir
+  const hasNews = () => LATEST > (+localStorage.getItem(SEENB_KEY) || 0);
+  const markNews = () => { const a = document.querySelector('#tabs a[data-tab="settings"]'); if (a) a.classList.toggle("news", hasNews()); };
+  function seeNews() {
+    newSince = +localStorage.getItem(SEENB_KEY) || LATEST - 1;
+    localStorage.setItem(SEENB_KEY, String(LATEST));
+  }
+  const trDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  function newsCard() {
+    if (!LOG.length) return "";
+    const item = (x) => '<div class="news-item"><b>' + trDate(x.date) + "</b>" + (x.build ? ' <span class="muted">· derleme ' + x.build + "</span>" : "") +
+      ((x.build || 0) > newSince ? ' <span class="pill">Yeni</span>' : "") + "<ul>" + x.notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul></div>";
+    return '<section class="card" id="news"><h3 style="margin-top:0">🆕 Yenilikler</h3>' + LOG.slice(0, 3).map(item).join("") +
+      (LOG.length > 3 ? "<details><summary>Önceki güncellemeler (" + (LOG.length - 3) + ")</summary>" + LOG.slice(3).map(item).join("") + "</details>" : "") + "</section>";
+  }
+
   VIEWS.settings = {
-    tab: "home",
+    tab: "settings",
     render() {
       const s = st().settings;
       const sel = (key, vals, fmt) => {
@@ -1282,7 +1300,7 @@
         return '<select data-bind="' + key + '">' + list.map((v) => '<option value="' + v + '"' + (String(s[key]) === String(v) ? " selected" : "") + ">" + (fmt ? fmt(v) : v) + "</option>").join("") + "</select>";
       };
       const rp = st().reports;
-      return headerBar("Ayarlar", true) +
+      return headerBar("Ayarlar", false) + newsCard() +
         '<section class="card form"><h3 style="margin-top:0">Çalışma</h3><label>Günlük yeni kart ' + sel("newPerDay", [0, 5, 10, 15, 20, 30]) + "</label>" +
         "<label>Günlük hedef (kart + soru) " + sel("goal", [15, 20, 30, 50, 80]) + "</label>" +
         '<label>Sağlık dışı konu oranı ' + sel("otherRatio", [0, 10, 20, 30, 50], (v) => "%" + v) + "</label>" +
@@ -1327,6 +1345,8 @@
     document.body.classList.remove("focus");
     if (name !== "reading") readStart = null;
     if (name !== "apass") anthStart = null;
+    if (name === "settings") seeNews();
+    markNews();
     const html = v.render(arg);
     $("#view").innerHTML = html;
     document.body.classList.toggle("full", !!v.full);

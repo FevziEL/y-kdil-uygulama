@@ -482,6 +482,26 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await mc.close();
   }
 
+  console.log("Ayarlar düğmesi ve yenilikler listesi");
+  {
+    const sc = await browser.newContext({ viewport: { width: 320, height: 700 }, deviceScaleFactor: shots ? 2 : 1, serviceWorkers: "block" }), sp = await sc.newPage();
+    const serr = []; sp.on("pageerror", (e) => serr.push(e.message));
+    await sp.goto(base); await sp.waitForSelector("#view h1");
+    const tab = sp.locator('#tabs a[data-tab="settings"]');
+    ok((await tab.innerText()).trim() === "Ayarlar" && (await tab.getAttribute("class") || "").includes("news"), "alt menüde Ayarlar düğmesi ve yenilik noktası var");
+    ok(await sp.evaluate(() => Array.from(document.querySelectorAll("#tabs a")).every((a) => { const r = a.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && a.scrollWidth <= a.clientWidth + 1; })), "altı sekme 320 px ekrana sığıyor");
+    await tab.click(); await sp.waitForSelector("#news");
+    const t = await sp.locator("#news").innerText();
+    ok(t.includes("Yenilikler") && t.includes("derleme") && (await sp.locator("#news .pill").count()) >= 1, "yenilikler listesi tarih ve derlemeyle görünüyor, yeni olan işaretli");
+    ok((await sp.locator("#news > .news-item").count()) === 3 && (await sp.locator("#news details .news-item").count()) > 3, "son 3 güncelleme açık, öncekiler katlanmış");
+    ok(!(await tab.getAttribute("class") || "").includes("news"), "Ayarlar açılınca nokta kayboluyor");
+    if (shots) await sp.screenshot({ path: path.join(shots, "14-ayarlar.png") });
+    await sp.reload(); await sp.waitForSelector("#news");
+    ok(!(await tab.getAttribute("class") || "").includes("news"), "görülen yenilik için nokta geri gelmiyor");
+    ok(serr.length === 0, "ayarlar sayfasında JS hatası yok" + (serr.length ? ": " + serr.join("|") : ""));
+    await sc.close();
+  }
+
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
   const np = await nctx.newPage();

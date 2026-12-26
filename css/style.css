@@ -98,6 +98,7 @@ button.card:active, .btn:active, .chip:active, .opt:active { transform: scale(.9
 
 /* düğmeler */
 .btn { background: var(--pri); color: var(--pri-ink); border: 0; border-radius: 1rem; padding: .7rem 1.1rem; font-weight: 700; min-height: 3rem; margin: .35rem .25rem .35rem 0; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn.big { display: block; width: 100%; margin: .65rem 0; font-size: 1.02rem; min-height: 3.3rem; }
 .btn.small { padding: .45rem .9rem; min-height: 2.45rem; font-size: .9rem; border-radius: .8rem; }
 .btn.ghost { background: var(--pri-soft); color: var(--pri); }

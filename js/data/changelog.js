@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 18,
+  "date": "2026-12-26",
+  "notes": [
+   "Kelime pencerelerine (bilinen, bilinmeyen ve sözlükçe) Tureng'in yanına Google Çeviri bağlantısı eklendi."
+  ]
+ },
+ {
   "build": 17,
   "date": "2026-12-26",
   "notes": [

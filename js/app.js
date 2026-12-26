@@ -1198,7 +1198,7 @@
     sh.innerHTML = '<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-card"><button class="icon close" data-act="closeSheet" aria-label="Kapat">✕</button>' +
       '<div class="wod-w">' + esc(g.t) + ' <button class="icon" data-act="speak" data-arg="' + esc(g.t) + '" aria-label="Dinle">🔊</button></div><div class="muted">' + esc(g.pos) + "</div>" +
       (g.tr ? "<h3>" + esc(g.tr) + "</h3>" : "") + '<div class="gl-def">' + esc(g.def) + "</div>" + (g.syn ? '<div class="gl-syn">≈ ' + esc(g.syn) + "</div>" : "") +
-      '<button class="btn" data-act="gAdd" data-arg="' + key + '">＋ Kartlara ekle</button></div>';
+      '<button class="btn" data-act="gAdd" data-arg="' + key + '">＋ Kartlara ekle</button>' + dictLinks(g.t) + "</div>";
     showSheet();
   }
   function makeGlossQuiz(passageKey, n) {
@@ -1434,6 +1434,11 @@
   }
 
   /* ================= Kelime kartı penceresi ================= */
+  function dictLinks(w) {
+    const q = encodeURIComponent(String(w));
+    return '<div class="chips"><a class="btn small ghost" href="https://tureng.com/tr/turkce-ingilizce/' + q + '" target="_blank" rel="noopener">Tureng\'de ara</a>' +
+      '<a class="btn small ghost" href="https://translate.google.com/?sl=en&amp;tl=tr&amp;text=' + q + '&amp;op=translate" target="_blank" rel="noopener">Google Çeviri</a></div>';
+  }
   function openSheet(id) {
     const w = wordMap()[String(id).toLowerCase()];
     if (!w) return;
@@ -1445,7 +1450,7 @@
       (w.ex ? '<div class="ex">' + esc(w.ex) + "</div>" + (w.exTr ? '<div class="ex-tr">' + esc(w.exTr) + "</div>" : "") : "") + examNote(w) +
       '<div class="muted pad">' + (c ? "Kutu " + c.b + " · " + c.n + " tekrar" : "Henüz çalışılmadı") + "</div>" +
       '<button class="btn" data-act="promote" data-arg="' + esc(w.id) + '">' + (c ? "Şimdi tekrar et" : "Çalışma kuyruğuna ekle") + "</button>" +
-      (w.cat === "u" ? ' <button class="btn ghost" data-act="delWord" data-arg="' + esc(w.id) + '">Sil</button>' : "") + "</div>";
+      (w.cat === "u" ? ' <button class="btn ghost" data-act="delWord" data-arg="' + esc(w.id) + '">Sil</button>' : "") + dictLinks(w.w) + "</div>";
     showSheet();
   }
   function openUnknown(word) {
@@ -1453,7 +1458,7 @@
     sh.innerHTML = '<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-card"><button class="icon close" data-act="closeSheet" aria-label="Kapat">✕</button>' +
       '<div class="wod-w">' + esc(w) + ' <button class="icon" data-act="speak" data-arg="' + esc(w) + '" aria-label="Dinle">🔊</button></div><div class="muted">Bu kelime kart destende yok.</div>' +
       '<form id="addu" class="form" data-w="' + esc(w) + '"><input name="tr" placeholder="Türkçe anlamı (isteğe bağlı)" autocomplete="off"><button class="btn" type="submit">Kartlara ekle</button></form>' +
-      '<a class="btn ghost" href="https://tureng.com/tr/turkce-ingilizce/' + encodeURIComponent(w) + '" target="_blank" rel="noopener">Tureng\'de ara</a></div>';
+      dictLinks(w) + "</div>";
     showSheet();
   }
   document.addEventListener("submit", (e) => {

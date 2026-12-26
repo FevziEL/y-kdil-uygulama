@@ -13,5 +13,5 @@ jobs:
       - name: Üretilen veri dosyaları güncel mi
         run: |
           node tools/build-packs.js
-          git diff --exit-code js/data/packs.js js/data/anthology.js
+          git diff --exit-code js/data/packs.js js/data/anthology.js js/data/mocks.js
       - run: node tools/validate.js

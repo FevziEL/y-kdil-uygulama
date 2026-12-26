@@ -1,6 +1,16 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 17,
+  "date": "2026-12-26",
+  "notes": [
+   "Okuma listesinde eski metinlerde sürekli görünen Yeni etiketi düzeltildi.",
+   "Soru ekranında uzun makalelerin paragrafları ve İngilizce heceleme düzeltildi; sonuçlarda yanlış cloze/okuma metinleri görünür oldu.",
+   "Deneme sınavları (20/40/80 soru) artık parça setlerini bölmeden tam sayıda soru üretiyor.",
+   "Kelime tekrarları, günün kelimesi saat kayması, sözlükçe testi, silinen sınav yanlışları ve Ayarlar güncelleme düğmesi düzeltildi."
+  ]
+ },
+ {
   "build": 16,
   "date": "2026-12-26",
   "notes": [

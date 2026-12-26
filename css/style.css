@@ -180,7 +180,8 @@ button.card:active, .btn:active, .chip:active, .opt:active { transform: scale(.9
 .uw { cursor: pointer; }
 mark { background: #ffe58a; color: #3b2f00; border-radius: .25rem; padding: 0 .2rem; font-weight: 700; }
 .passage summary, details.card summary { cursor: pointer; font-weight: 700; }
-.passage p, .article p, details.tr p { margin: .65rem 0 0; font-family: var(--read-font); line-height: var(--read-line); overflow-wrap: break-word; }
+.passage p, .article p, details.tr p { margin: .65rem 0 0; font-family: var(--read-font); line-height: var(--read-line); overflow-wrap: break-word; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+.article p.src-note { text-align: left; }   /* kısa not: yaslanınca aralıklar açılıyor */
 .passage p { font-size: calc(1rem * var(--read-scale)); }
 .article p { font-size: calc(1.06rem * var(--read-scale)); }
 details.tr p { font-size: calc(1rem * var(--read-scale)); }

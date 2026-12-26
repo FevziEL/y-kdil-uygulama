@@ -495,6 +495,8 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await rp.click(".readmark"); await rp.waitForSelector(".readmark.on");
     st_ = await state();
     ok(st_.seen && st_.read && (await rp.locator(".readmark").getAttribute("aria-checked")) === "true", "kutuya dokununca okundu işaretleniyor");
+    const just = await rp.evaluate(() => Array.from(document.querySelectorAll(".article p, details.tr p")).map((e) => getComputedStyle(e).textAlign));
+    ok(just.length >= 2 && just.every((a) => a === "justify") && (await rp.locator('.article p[lang="en"]').count()) > 0, "okuma metni ve çevirisi iki yana yaslı");
     if (shots) { await rp.locator(".readmark").scrollIntoViewIfNeeded(); await rp.screenshot({ path: path.join(shots, "15-okundu.png") }); }
     await rp.goto(base + "#/read"); await rp.waitForSelector('[data-arg="q5r1"]');
     ok((await rp.locator('[data-arg="q5r1"]').innerText()).includes("✓ okundu"), "listede okundu görünüyor");

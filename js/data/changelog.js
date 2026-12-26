@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 16,
+  "date": "2026-12-26",
+  "notes": [
+   "Okuma metinleri (parçalar ve Türkçe çeviriler) artık iki yana yaslı."
+  ]
+ },
+ {
   "build": 15,
   "date": "2026-12-26",
   "notes": [

@@ -958,7 +958,7 @@
         let html = exam ? esc(it.passage) : hl(it.passage, true);   // sınavda kelime yardımı yok
         if (it.type === "cloze") html = html.replace("(" + it.n + ") ------", "<mark>(" + it.n + ") ------</mark>");
         if (it.past) html = html.replace("(" + it.no + ") ----", "<mark>(" + it.no + ") ----</mark>").replace(/\n+/g, "</p><p>");
-        passage = '<details class="card passage zoomable" open><summary>' + esc(it.title || "Metin") + "</summary><p>" + html + "</p>" + (it.past && !exam ? originHTML(it.origin) : "") + "</details>";
+        passage = '<details class="card passage zoomable" open><summary>' + esc(it.title || "Metin") + "</summary><p lang=\"en\">" + html + "</p>" + (it.past && !exam ? originHTML(it.origin) : "") + "</details>";
       }
       const stem = it.type === "cloze" || (it.past && /^\(\d+\)$/.test(it.q)) ? "Boşluk " + esc(it.q) : esc(it.q);
       const opts = it.o.map((o, i) => {
@@ -1080,7 +1080,7 @@
       const last = st().reads[s.id];
       return headerBar(s.title, true) + readTools() +
         '<section class="card article zoomable"><div class="badges"><span class="pill">' + esc(window.QTYPES[s.type].name) + '</span><span class="pill">' + esc(catName(s.topic)) + "</span>" + (s.date ? '<span class="pill">' + esc(s.date) + "</span>" : "") + "</div>" + (s.related ? '<p class="muted src-note">📌 ' + esc(s.related) + "</p>" : "") +
-        s.text.split("\n\n").map((para) => "<p>" + hl(para, true) + "</p>").join("") +
+        s.text.split("\n\n").map((para) => '<p lang="en">' + hl(para, true) + "</p>").join("") +
         '<button class="btn ghost small" data-act="speakSet" data-arg="' + s.id + '">🔊 Metni dinle</button>' +
         (last ? '<div class="muted">Son okuma hızın ≈ ' + last.wpm + " kelime/dk</div>" : "") + "</section>" +
         readBox("toggleRead", s.id, st().seen.includes(s.id)) +
@@ -1136,7 +1136,7 @@
       const r = anthRead(ed, p.n);
       return headerBar("Metin " + p.n + "/" + ed.passages.length, true, lvlPill(p.level)) + readTools() +
         '<section class="card article zoomable"><h2 style="margin-top:0">' + esc(p.title) + '</h2><div class="badges"><span class="pill">' + esc(p.subject) + '</span><span class="pill">' + esc(ed.label) + "</span></div>" +
-        p.paras.map((t) => "<p>" + termHtml(ed, p, t) + "</p>").join("") +
+        p.paras.map((t) => '<p lang="en">' + termHtml(ed, p, t) + "</p>").join("") +
         '<button class="btn ghost small" data-act="speakAnth" data-arg="' + arg + '">🔊 Metni dinle</button>' +
         (r && r.wpm ? '<div class="muted">Okuma hızın ≈ ' + r.wpm + " kelime/dk</div>" : "") + "</section>" +
         readBox("anthDone", arg, !!r) +

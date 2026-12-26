@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 20,
+  "date": "2026-12-26",
+  "notes": [
+   "Google Çeviri için 3 kademeli yedek sunucu eklendi; tek sunucu yanıt vermezse diğer kaynaklardan otomatik çeviri gelir."
+  ]
+ },
+ {
   "build": 19,
   "date": "2026-12-26",
   "notes": [

@@ -1,6 +1,14 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 15,
+  "date": "2026-12-26",
+  "notes": [
+   "Okuduğun metni artık sen işaretliyorsun: her metnin sonunda Okudum kutusu var; metne girip çıkmak okundu saymıyor.",
+   "Her güncellemede telefona bildirim (yeni APK 2.3.0 gerekir). Ayarlar'dan deneme bildirimi gönderebilirsin."
+  ]
+ },
+ {
   "build": 14,
   "date": "2026-12-26",
   "notes": [

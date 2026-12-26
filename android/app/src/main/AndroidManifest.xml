@@ -24,6 +24,7 @@
             </intent-filter>
         </activity>
         <receiver android:name=".AlarmReceiver" android:exported="false"/>
+        <receiver android:name=".UpdateAlarm" android:exported="false"/>
         <receiver android:name=".InstallReceiver" android:exported="false"/>
         <receiver android:name=".WordWidget" android:exported="false">
             <intent-filter>

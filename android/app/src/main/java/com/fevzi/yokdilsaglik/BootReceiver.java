@@ -10,6 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         Context app = ctx.getApplicationContext();
         Reminders.schedule(app, false, true);
+        UpdateAlarm.schedule(app);
         WordWidget.refresh(app);
         if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
             Notifier.post(app, "Uygulama güncellendi", "Yeni sürümü açmak için dokun.", "");

@@ -5,7 +5,7 @@
   const st = () => S.state;
   const DAY = 86400000;
   const INTERVALS = [0, 1, 2, 4, 8, 16, 32]; // kutuya göre gün
-  const APP_VERSION = "2.2.0";
+  const APP_VERSION = "2.3.0";
   const ic = window.UI.icon;
 
   /* ================= Yardımcılar ================= */
@@ -140,6 +140,7 @@
     try {
       const s = st().settings, hm = String(s.remindTime || "20:00").split(":").map(Number);
       nb.setReminder(!!s.remind, hm[0] || 0, hm[1] || 0, reminderBody(), activityOf(S.today()) > 0 ? S.today() : "");
+      if (nb.setUpdateNotify) nb.setUpdateNotify(!!s.notifyUpdates);
       if (nb.setWidgetWords) {
         const core = allWords().filter((w) => isCore(w.cat)), base = Math.floor(Date.now() / DAY), list = [];
         for (let i = 0; i < 30; i++) { const d = new Date(); d.setDate(d.getDate() + i); const w = core[(base + i) % core.length]; list.push([S.dayKey(d), w.w, w.tr.split(/[,;]/)[0]]); }
@@ -1053,12 +1054,12 @@
       const row = (s, isNew) => {
         const done = s.qs.filter((q) => st().qstat[q.id]);
         const ok = done.filter((q) => !st().wrong.includes(q.id)).length;
-        return '<button class="card row" data-act="open" data-arg="' + s.id + '"><div><b>' + esc(s.title) + (isNew ? ' <span class="pill new">Yeni</span>' : '') + '</b><div class="muted">' + (s.date ? s.date + " · " : "") + s.qs.length + " soru · " + esc(catName(s.topic)) + (done.length ? " · " + ok + "/" + s.qs.length + " doğru" : "") + '</div></div><span class="chev">›</span></button>';
+        return '<button class="card row" data-act="open" data-arg="' + s.id + '"><div><b>' + esc(s.title) + (isNew ? ' <span class="pill new">Yeni</span>' : '') + '</b><div class="muted">' + (s.date ? s.date + " · " : "") + s.qs.length + " soru · " + esc(catName(s.topic)) + (done.length ? " · " + ok + "/" + s.qs.length + " doğru" : "") + (st().seen.includes(s.id) ? " · ✓ okundu" : "") + '</div></div><span class="chev">›</span></button>';
       };
       return headerBar("Okuma") +
         '<p class="muted pad">Metindeki altı çizili kelimelere dokun: anlamını gör, kartlara ekle. Günlük paragraflar internetten gelir.</p>' +
         (ANTH.length ? '<button class="card row" data-act="go" data-arg="anth"><div><b>📚 Okuma antolojisi</b><div class="muted">' + ANTH.length + " sürüm · " + ANTH.reduce((a, e) => a + e.passages.length, 0) + ' uzun metin · C1/C2 · İng-İng sözlükçe</div></div><span class="chev">›</span></button>' : "") +
-        (dailySets().length ? "<h3 class=\"pad\">Günlük paragraflar</h3>" + dailySets().map((s) => row(s, !st().seen.includes(s.id))).join("") : "") +
+        (dailySets().length ? "<h3 class=\"pad\">Günlük paragraflar</h3>" + dailySets().map((s) => row(s, !st().seen.includes(s.id) && !st().opened.includes(s.id))).join("") : "") +
         (SETS.some((s) => s.level === "makale") ? "<h3 class=\"pad\">Uzun makale okumaları (açık erişim)</h3>" + SETS.filter((s) => s.level === "makale").map(row).join("") : "") +
         "<h3 class=\"pad\">Zor parçalar (sınav ayarı)</h3>" + SETS.filter((s) => s.level === "zor").map(row).join("") +
         "<h3 class=\"pad\">Okuma parçaları</h3>" + SETS.filter((s) => s.type === "reading" && !s.daily && !s.level).map(row).join("") +
@@ -1066,14 +1067,15 @@
     }
   };
   let readStart = null;
+  const readBox = (act_, arg, on) => '<button class="btn big readmark' + (on ? " on" : "") + '" data-act="' + act_ + '" data-arg="' + arg + '" role="checkbox" aria-checked="' + on + '"><span class="box" aria-hidden="true">' + (on ? "✓" : "") + "</span>" + (on ? "Okundu" : "Okudum olarak işaretle") + "</button>" +
+    (on ? '<p class="muted pad readhint">İşareti kaldırmak için tekrar dokun.</p>' : "");
   const readTools = () => '<div class="readtools"><button class="chip" data-act="step" data-arg="readScale:-10" aria-label="Metni küçült">A−</button><button class="chip" data-act="step" data-arg="readScale:10" aria-label="Metni büyüt">A+</button><button class="chip" data-act="appearance">Görünüm</button><button class="chip" data-act="focus">' + ic("focus") + " Odak</button></div>";
   VIEWS.reading = {
     tab: "read",
     render(arg) {
       const s = SETS.find((x) => x.id === arg);
       if (!s) { redirect("read"); return ""; }
-      if (!st().seen.includes(s.id)) st().seen.push(s.id);
-      S.day().read = true; S.save();
+      if (!st().opened.includes(s.id)) { st().opened.push(s.id); S.save(); }
       if (!readStart || readStart.id !== s.id) readStart = { id: s.id, t: Date.now() };
       const last = st().reads[s.id];
       return headerBar(s.title, true) + readTools() +
@@ -1081,6 +1083,7 @@
         s.text.split("\n\n").map((para) => "<p>" + hl(para, true) + "</p>").join("") +
         '<button class="btn ghost small" data-act="speakSet" data-arg="' + s.id + '">🔊 Metni dinle</button>' +
         (last ? '<div class="muted">Son okuma hızın ≈ ' + last.wpm + " kelime/dk</div>" : "") + "</section>" +
+        readBox("toggleRead", s.id, st().seen.includes(s.id)) +
         (s.tr ? '<details class="card tr"><summary>🇹🇷 ' + (s.level === "makale" ? "Türkçe özeti göster" : "Türkçe çeviriyi göster") + "</summary><p>" + esc(s.tr) + "</p></details>" : "") +
         (s.source ? '<section class="card"><h3 style="margin-top:0">Kaynak</h3><p>' + esc(s.source.cite) + '</p><p class="muted">' + esc(s.source.note) + '</p><a class="btn ghost small" href="' + esc(s.source.url) + '" target="_blank" rel="noopener">Makalenin aslını aç</a></section>' : "") +
         '<button class="btn big" data-act="startSet" data-arg="' + s.id + '">Soruları çöz (' + s.qs.length + ")</button>" +
@@ -1128,7 +1131,6 @@
       const f = findPassage(arg);
       if (!f) { redirect("anth"); return ""; }
       const { ed, p } = f;
-      S.day().anth = true; S.save();
       if (!anthStart || anthStart.key !== arg) anthStart = { key: arg, t: Date.now() };
       const idx = ed.passages.indexOf(p), prev = ed.passages[idx - 1], next = ed.passages[idx + 1];
       const r = anthRead(ed, p.n);
@@ -1137,7 +1139,7 @@
         p.paras.map((t) => "<p>" + termHtml(ed, p, t) + "</p>").join("") +
         '<button class="btn ghost small" data-act="speakAnth" data-arg="' + arg + '">🔊 Metni dinle</button>' +
         (r && r.wpm ? '<div class="muted">Okuma hızın ≈ ' + r.wpm + " kelime/dk</div>" : "") + "</section>" +
-        '<button class="btn big" data-act="anthDone" data-arg="' + arg + '">' + (r ? "✓ Okundu — tekrar işaretle" : "Okudum ✓") + "</button>" +
+        readBox("anthDone", arg, !!r) +
         '<section class="card"><h3 style="margin-top:0">📖 Sözlükçe (' + p.glossary.length + " terim)</h3>" +
         p.glossary.map((g, i) => '<div class="gl-item"><div class="gl-h"><span><b>' + esc(g.t) + '</b> <span class="muted">' + esc(g.pos) + "</span></span>" + (g.tr ? '<span class="gl-tr">' + esc(g.tr) + "</span>" : "") + '</div><div class="gl-def">' + esc(g.def) + "</div>" +
           (g.syn ? '<div class="gl-syn">≈ ' + esc(g.syn) + "</div>" : "") + '<button class="btn small ghost" data-act="gAdd" data-arg="' + arg + "." + i + '">＋ Kartlara ekle</button></div>').join("") + "</section>" +
@@ -1330,7 +1332,11 @@
     return '<p class="muted">Sürüm ' + esc(i.versionName || "?") + " · derleme " + esc(i.build || "?") + " · " + (i.source === "ota" ? "internetten güncellendi" : "APK içindeki sürüm") + (status ? "<br>" + esc(status) : "") + "</p>" +
       '<button class="btn" data-act="checkApp">Güncellemeleri denetle</button>' +
       '<p class="muted">Web dosyaları değişince uygulama bunları kendiliğinden indirir (APK kurmaya gerek yok). Yalnızca native kod değişirse yeni APK istenir.</p>' +
-      '<label>Bildirimler (hatırlatma, yeni paragraf, güncelleme) ' + sel("remind", [true, false], (v) => (v ? "Açık" : "Kapalı")) + "</label>" +
+      (NB().setUpdateNotify
+        ? '<label>Her güncellemede bildirim ' + sel("notifyUpdates", [true, false], (v) => (v ? "Açık" : "Kapalı")) + '</label><button class="btn ghost" data-act="testNotify">Deneme bildirimi gönder</button>' +
+          (i.notifications === false ? '<p class="muted">⚠️ Telefonda bu uygulamanın bildirimleri kapalı. Telefon Ayarları > Uygulamalar > YÖKDİL Sağlık > Bildirimler bölümünden aç.</p>' : "")
+        : '<p class="muted">Her güncellemede telefona bildirim için yeni APK (2.3.0) gerekir.</p>') +
+      '<label>Günlük hatırlatma ve yeni paragraf bildirimi ' + sel("remind", [true, false], (v) => (v ? "Açık" : "Kapalı")) + "</label>" +
       "<label>Hatırlatma saati " + sel("remindTime", hours) + "</label>" +
       (NB().installUpdate ? "<label>Yeni APK'yı açılışta kendiliğinden kur " + sel("apkAuto", [false, true], (v) => (v ? "Açık" : "Kapalı")) + "</label>" : "");
   }
@@ -1519,15 +1525,27 @@
     unk: (a) => openUnknown(a),
     gloss: (a) => openGloss(a),
     speakAnth: (a) => { const f = findPassage(a); if (f) speak(plain(f.p.paras.join(" "))); },
+    testNotify: () => { const nb = NB(); if (nb && nb.testNotification) nb.testNotification(); },
+    toggleRead: (a) => {
+      const on = st().seen.includes(a), d = S.day();
+      if (on) st().seen = st().seen.filter((x) => x !== a); else st().seen.push(a);
+      d.readIds = (d.readIds || []).filter((x) => x !== a); if (!on) d.readIds.push(a);
+      d.read = d.readIds.length > 0;   // bugünkü plandaki okuma görevi
+      S.save(); rerender();
+    },
     anthDone: (a) => {
       const f = findPassage(a); if (!f) return;
+      if (st().anth.read[a]) {   // işareti kaldır
+        delete st().anth.read[a];
+        S.day().anth = Object.values(st().anth.read).some((x) => S.dayKey(new Date(x.ts)) === S.today());
+        S.save(); rerender(); return;
+      }
       const rec = { ts: Date.now() };
       if (anthStart && anthStart.key === a) {
         const secs = (Date.now() - anthStart.t) / 1000, words = plain(f.p.paras.join(" ")).split(/\s+/).length;
         if (secs >= 20 && secs <= 3600) { rec.wpm = Math.round(words / (secs / 60)); toast("Okuma hızın ≈ " + rec.wpm + " kelime/dk"); }
       }
-      const prev = st().anth.read[a]; if (prev && prev.wpm && !rec.wpm) rec.wpm = prev.wpm;
-      st().anth.read[a] = rec; S.save(); rerender();
+      st().anth.read[a] = rec; S.day().anth = true; S.save(); rerender();
     },
     gAdd: (a) => { const r = addGlossCard(a); if (r === null) return; toast(r ? "Kartlara eklendi" : "Zaten destede: çalışma kuyruğuna alındı"); closeSheet(); },
     gAddAll: (a) => {
@@ -1606,8 +1624,8 @@
     const k = e.target.dataset && e.target.dataset.bind;
     if (!k || k === "wq" || k === "dq") return;
     const v = e.target.value;
-    st().settings[k] = (k === "tts" || k === "autoUpdate" || k === "remind" || k === "cardType" || k === "apkAuto") ? v === "true" : /^\d+$/.test(v) ? +v : v;
-    STUDY = null; S.save(); if (k === "remind" || k === "remindTime") syncReminder(); toast("Kaydedildi");
+    st().settings[k] = (k === "tts" || k === "autoUpdate" || k === "remind" || k === "cardType" || k === "apkAuto" || k === "notifyUpdates") ? v === "true" : /^\d+$/.test(v) ? +v : v;
+    STUDY = null; S.save(); if (k === "remind" || k === "remindTime" || k === "notifyUpdates") syncReminder(); toast("Kaydedildi");
   });
   document.addEventListener("input", (e) => {
     const d = e.target.dataset || {};

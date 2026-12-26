@@ -143,6 +143,7 @@ public class MainActivity extends Activity {
         web.loadUrl(START + hashFor(getIntent()));
         armRollback();
         Reminders.schedule(getApplicationContext(), false);
+        UpdateAlarm.schedule(getApplicationContext());
     }
 
     private static final int FILE_REQUEST = 41;
@@ -253,7 +254,8 @@ public class MainActivity extends Activity {
             try {
                 return new JSONObject().put("versionName", versionName).put("versionCode", versionCode)
                         .put("build", currentBuild).put("bundled", bundledBuild)
-                        .put("source", activeDir != null ? "ota" : "apk").toString();
+                        .put("source", activeDir != null ? "ota" : "apk")
+                        .put("notifications", Notifier.allowed(getApplicationContext())).toString();
             } catch (Exception e) {
                 return "{}";
             }
@@ -297,7 +299,29 @@ public class MainActivity extends Activity {
                     .putString("body", body == null ? "" : body)
                     .putString("activeDay", activeDay == null ? "" : activeDay).apply();
             Reminders.schedule(getApplicationContext(), false);
-            if (on && Build.VERSION.SDK_INT >= 33 && !askedPermission
+            if (on) askNotificationPermission();
+        }
+
+        /** Her güncellemede bildirim açık/kapalı. */
+        @JavascriptInterface
+        public void setUpdateNotify(boolean on) {
+            prefs.edit().putBoolean("updNotify", on).apply();
+            UpdateAlarm.schedule(getApplicationContext());
+            if (on) askNotificationPermission();
+        }
+
+        @JavascriptInterface
+        public void testNotification() {
+            runOnUiThread(() -> {
+                if (!Notifier.post(getApplicationContext(), Notifier.UPDATE_CHANNEL, 3, "Deneme bildirimi", "Güncelleme bildirimleri böyle gelecek.", "settings")) {
+                    askedPermission = false;
+                    askNotificationPermission();
+                }
+            });
+        }
+
+        private void askNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33 && !askedPermission
                     && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 askedPermission = true;
                 runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7));

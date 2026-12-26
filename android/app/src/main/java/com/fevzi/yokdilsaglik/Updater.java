@@ -33,6 +33,7 @@ final class Updater {
 
     static final class Manifest {
         int build, minApk;
+        int apkCode;
         String version = "", apkUrl = "", notes = "";
         final Map<String, String> files = new LinkedHashMap<>();
     }
@@ -54,6 +55,7 @@ final class Updater {
         m.build = o.getInt("build");
         m.version = o.optString("version", "");
         m.minApk = o.optInt("minApk", 0);
+        m.apkCode = o.optInt("apkCode", 0);
         m.apkUrl = o.optString("apk", "");
         JSONArray n = o.optJSONArray("notes");
         if (n != null) {

@@ -21,11 +21,28 @@ import java.util.Locale;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
-/** Günlük alarmda ne bildirileceğine karar verir: yeni paragraf > uygulama güncellemesi > çalışma hatırlatması. */
+/** Günlük alarmda ne bildirileceğine karar verir: yeni paragraf > çalışma hatırlatması. Güncellemeler ayrı alarmla bildirilir. */
 final class Notifier {
     private Notifier() { }
 
-    static final String CHANNEL = "study";
+    static final String CHANNEL = "study", UPDATE_CHANNEL = "updates";
+
+    /** Yeni derleme varsa bildirir. */
+    static void checkUpdate(Context c) {
+        SharedPreferences p = c.getSharedPreferences("app", Context.MODE_PRIVATE);
+        if (!p.getBoolean("updNotify", true)) return;
+        try {
+            Updater.Manifest m = Updater.parse(new String(Updater.httpGet(Config.BASE + "update.json?t=" + System.currentTimeMillis(), 200 * 1024), StandardCharsets.UTF_8));
+            int vc = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+            int what = UpdateRule.decide(m.build, p.getInt("curBuild", 0), p.getInt("lastBuildNotified", 0), m.minApk, m.apkCode, vc);
+            if (what == UpdateRule.NONE) return;
+            String text = (what == UpdateRule.APK ? "Yeni APK hazır: dokun, uygulamadan kur." : "Dokun, uygulamayı aç ve Yenile'ye bas.")
+                    + (m.notes.isEmpty() ? "" : "\n" + m.notes);
+            if (!post(c, UPDATE_CHANNEL, 2, "Uygulama güncellemesi var", text, "settings")) return;
+            // duyurulan derlemeyi hatırla; uygulama açılınca beklemeden indirsin
+            p.edit().putInt("lastBuildNotified", m.build).putLong("lastCheck", 0).apply();
+        } catch (Exception ignored) { /* çevrimdışı: sonraki denetimde */ }
+    }
 
     static void run(Context c) {
         SharedPreferences p = c.getSharedPreferences("app", Context.MODE_PRIVATE);
@@ -48,7 +65,7 @@ final class Notifier {
         post(c, title, text, go);
     }
 
-    /** Yeni paragraf veya uygulama güncellemesi varsa {başlık, metin, sayfa}; yoksa null. */
+    /** Yeni günlük paragraf varsa {başlık, metin, sayfa}; yoksa null. (Güncellemeler: checkUpdate.) */
     private static String[] checkOnline(Context c, SharedPreferences p) {
         String title = null, text = null, go = "";
 
@@ -76,37 +93,24 @@ final class Notifier {
             }
         } catch (Exception ignored) { /* çevrimdışı: sıradaki adıma geç */ }
 
-        // 2) Uygulama güncellemesi
-        if (title == null) {
-            try {
-                Updater.Manifest m = Updater.parse(new String(Updater.httpGet(Config.BASE + "update.json?t=" + System.currentTimeMillis(), 200 * 1024), StandardCharsets.UTF_8));
-                int vc = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
-                if (m.build != p.getInt("lastBuildNotified", 0)) {
-                    if (m.minApk > vc) {
-                        title = "Uygulamanın yeni sürümü var";
-                        text = "Yeni APK'yı indirip kurman gerekiyor. Dokun, Ayarlar'dan indir.";
-                        go = "settings";
-                        p.edit().putInt("lastBuildNotified", m.build).apply();
-                    } else if (m.build > p.getInt("curBuild", 0)) {
-                        title = "Uygulama güncellemesi hazır";
-                        text = "Uygulamayı aç; yeni sürüm otomatik yüklenecek." + (m.notes.isEmpty() ? "" : "\n" + m.notes);
-                        p.edit().putInt("lastBuildNotified", m.build).apply();
-                    }
-                }
-            } catch (Exception ignored) { /* çevrimdışı */ }
-        }
-
         return title == null ? null : new String[]{title, text, go};
     }
 
-    static void post(Context c, String title, String text, String go) {
-        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+    static void post(Context c, String title, String text, String go) { post(c, CHANNEL, 1, title, text, go); }
+
+    static boolean allowed(Context c) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Çalışma ve güncelleme bildirimleri", NotificationManager.IMPORTANCE_DEFAULT));
+        return nm != null && nm.areNotificationsEnabled();
+    }
+
+    static boolean post(Context c, String channel, int id, String title, String text, String go) {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || !nm.areNotificationsEnabled()) return false;
+        nm.createNotificationChannel(new NotificationChannel(channel, UPDATE_CHANNEL.equals(channel) ? "Güncelleme bildirimleri" : "Çalışma hatırlatmaları", NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(c, MainActivity.class).putExtra("go", go).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(c, CHANNEL)
+        PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(c, channel)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -114,6 +118,7 @@ final class Notifier {
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build();
-        nm.notify(1, n);
+        nm.notify(id, n);
+        return true;
     }
 }

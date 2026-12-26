@@ -273,3 +273,10 @@ body.focus .article { background: transparent; border-color: transparent; box-sh
 body.full #banner { display: none; }
 
 @media (max-width: 340px) { .swatches { grid-template-columns: repeat(3, 1fr); } .hero .ring { width: 4.4rem; height: 4.4rem; } }
+
+/* okundu kutusu */
+.btn.readmark { display: flex; align-items: center; justify-content: center; gap: .6rem; background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+.readmark .box { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid var(--muted); border-radius: .4rem; font-weight: 800; line-height: 1; }
+.btn.readmark.on { background: var(--pri-soft); border-color: var(--pri); color: var(--pri); }
+.readmark.on .box { background: var(--pri); border-color: var(--pri); color: #fff; }
+.readhint { font-size: .82rem; text-align: center; margin-top: -.35rem; }

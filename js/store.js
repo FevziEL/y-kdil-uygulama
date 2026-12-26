@@ -3,7 +3,7 @@
   const KEY = "yokdil.v1";
   const defaults = () => ({
     v: 1,
-    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true, remind: true, remindTime: "20:00", examDate: "", cardDir: "en", cardType: false,
+    settings: { newPerDay: 10, otherRatio: 20, goal: 30, theme: "auto", tts: true, autoUpdate: true, remind: true, remindTime: "20:00", notifyUpdates: true, examDate: "", cardDir: "en", cardType: false,
       darkVariant: "night", accent: "blue", zoom: 100, readScale: 100, lineSpace: "normal", serif: false, reduceMotion: false, apkAuto: false },
     cards: {},      // kelime kartları: {id: {b: kutu 0-6, due: zaman, n: tekrar, ok: doğru}}
     custom: [],     // kullanıcının eklediği kelimeler (VOCAB ile aynı biçim)
@@ -15,7 +15,8 @@
     intro: { date: "", n: 0 },
     introD: { date: "" }, // konu destelerinde bugün açılan yeni kartlar: {date, pv: n, ...}
     daily: [],      // internetten gelen günlük paragraflar (doğrulanmış)
-    seen: [],       // açılmış günlük paragraf kimlikleri
+    seen: [],       // "Okudum" diye işaretlenen metin kimlikleri
+    opened: [],     // açılmış metinler ("Yeni" etiketi için; okundu sayılmaz)
     lastFetch: 0,   // son başarılı güncelleme zamanı
     reports: [],    // "hata bildir" ile işaretlenen sorular
     reads: {},      // okuma hızı kayıtları {paragrafId: {wpm, ts}}

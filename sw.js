@@ -1,5 +1,5 @@
 /* Çevrimdışı önbellek (yalnızca tarayıcı/PWA kullanımında; Android uygulamasında dosyalar zaten APK içindedir). */
-const CACHE = "yokdil-v2.2.0";
+const CACHE = "yokdil-v2.3.0";
 const FILES = ["./", "index.html", "manifest.json", "css/style.css", "js/app.js", "js/store.js", "js/ui.js", "js/config.js", "js/validate.js",
   "js/data/vocab.js", "js/data/questions.js", "js/data/grammar.js", "js/data/packs.js", "js/data/anthology.js", "js/data/decks.js", "js/data/vault.js", "js/data/mocks.js", "js/data/changelog.js", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });

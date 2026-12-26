@@ -482,6 +482,35 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await mc.close();
   }
 
+  console.log("Okundu kutusu");
+  {
+    const rc = await browser.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: shots ? 2 : 1, serviceWorkers: "block" }), rp = await rc.newPage();
+    const rerr = []; rp.on("pageerror", (e) => rerr.push(e.message));
+    const state = () => rp.evaluate(() => { const s = window.__app.st(), d = Store.day(); return { seen: s.seen.includes("q5r1"), read: !!d.read, anth: !!d.anth, n: Object.keys(s.anth.read).length }; });
+    await rp.goto(base + "#/reading/q5r1"); await rp.waitForSelector(".readmark");
+    await rp.goto(base + "#/read"); await rp.waitForSelector('[data-arg="q5r1"]');
+    let st_ = await state();
+    ok(!st_.seen && !st_.read && !(await rp.locator('[data-arg="q5r1"]').innerText()).includes("okundu"), "metne girip çıkmak okundu saymıyor");
+    await rp.click('[data-arg="q5r1"]'); await rp.waitForSelector(".readmark");
+    await rp.click(".readmark"); await rp.waitForSelector(".readmark.on");
+    st_ = await state();
+    ok(st_.seen && st_.read && (await rp.locator(".readmark").getAttribute("aria-checked")) === "true", "kutuya dokununca okundu işaretleniyor");
+    if (shots) { await rp.locator(".readmark").scrollIntoViewIfNeeded(); await rp.screenshot({ path: path.join(shots, "15-okundu.png") }); }
+    await rp.goto(base + "#/read"); await rp.waitForSelector('[data-arg="q5r1"]');
+    ok((await rp.locator('[data-arg="q5r1"]').innerText()).includes("✓ okundu"), "listede okundu görünüyor");
+    await rp.goto(base + "#/reading/q5r1"); await rp.click(".readmark.on"); await rp.waitForSelector(".readmark:not(.on)");
+    st_ = await state();
+    ok(!st_.seen && !st_.read, "tekrar dokununca işaret kalkıyor");
+    await rp.goto(base + "#/anth"); await rp.click('[data-arg^="aed/"] >> nth=0'); await rp.click('[data-arg^="apass/"] >> nth=0'); await rp.waitForSelector(".readmark");
+    st_ = await state();
+    ok(!st_.anth && st_.n === 0, "antoloji metnini açmak da okundu saymıyor");
+    await rp.click(".readmark"); await rp.waitForSelector(".readmark.on"); const a1 = await state();
+    await rp.click(".readmark"); await rp.waitForSelector(".readmark:not(.on)"); const a2 = await state();
+    ok(a1.anth && a1.n === 1 && !a2.anth && a2.n === 0, "antolojide işaretleme ve kaldırma çalışıyor");
+    ok(rerr.length === 0, "okuma sayfalarında JS hatası yok" + (rerr.length ? ": " + rerr.join("|") : ""));
+    await rc.close();
+  }
+
   console.log("Ayarlar düğmesi ve yenilikler listesi");
   {
     const sc = await browser.newContext({ viewport: { width: 320, height: 700 }, deviceScaleFactor: shots ? 2 : 1, serviceWorkers: "block" }), sp = await sc.newPage();
@@ -515,6 +544,8 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
       applyUpdate: () => window.__calls.push(["applyUpdate"]),
       setReminder: (on, h, m, body, day) => window.__calls.push(["setReminder", on, h, m, body, day]),
       markDaily: (d) => window.__calls.push(["markDaily", d]),
+      setUpdateNotify: (on) => window.__calls.push(["setUpdateNotify", on]),
+      testNotification: () => window.__calls.push(["testNotification"]),
       speak: (t) => window.__calls.push(["speak", t])
     };
   });
@@ -528,6 +559,14 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
   const rem = c.find((x) => x[0] === "setReminder");
   ok(rem[1] === true && rem[2] === 20 && rem[3] === 0 && rem[4].includes("Bugünkü çalışma") && rem[5] === "", "hatırlatma 20:00, metin hazır, bugün henüz çalışılmadı");
   ok(c.some((x) => x[0] === "markDaily"), "günlük paragraf tarihi bildirim tarafına bildirildi");
+  ok(c.some((x) => x[0] === "setUpdateNotify" && x[1] === true), "güncelleme bildirimi varsayılan olarak açık");
+  await np.goto(base + "#/settings"); await np.waitForSelector('[data-act="testNotify"]');
+  await np.click('[data-act="testNotify"]');
+  await np.selectOption('select[data-bind="notifyUpdates"]', "false");
+  const c2 = await calls();
+  ok(c2.some((x) => x[0] === "testNotification") && c2.filter((x) => x[0] === "setUpdateNotify").pop()[1] === false, "deneme bildirimi ve kapatma köprüye iletiliyor");
+  await np.selectOption('select[data-bind="notifyUpdates"]', "true");
+  await np.goto(base); await np.waitForSelector(".hero");
   await np.evaluate(() => window.onNativeUpdate({ state: "ready", version: "1.0.3", build: 3, notes: "• Yeni sorular" }));
   ok(await np.locator("#banner").isVisible() && (await np.locator("#banner").innerText()).includes("Yeni sürüm hazır"), "yeni sürüm çubuğu görünüyor");
   if (shots) await np.screenshot({ path: path.join(shots, "10-banner.png") });

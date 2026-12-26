@@ -28,13 +28,16 @@ final class Notifier {
     static final String CHANNEL = "study", UPDATE_CHANNEL = "updates";
 
     /** Yeni derleme varsa bildirir. */
+    @SuppressWarnings("deprecation")
     static void checkUpdate(Context c) {
         SharedPreferences p = c.getSharedPreferences("app", Context.MODE_PRIVATE);
         if (!p.getBoolean("updNotify", true)) return;
         try {
             Updater.Manifest m = Updater.parse(new String(Updater.httpGet(Config.BASE + "update.json?t=" + System.currentTimeMillis(), 200 * 1024), StandardCharsets.UTF_8));
-            int vc = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
-            int what = UpdateRule.decide(m.build, p.getInt("curBuild", 0), p.getInt("lastBuildNotified", 0), m.minApk, m.apkCode, vc);
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            int vc = Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
+            int cur = Math.max(p.getInt("curBuild", 0), p.getInt("badBuild", 0));
+            int what = UpdateRule.decide(m.build, cur, p.getInt("lastBuildNotified", 0), m.minApk, m.apkCode, vc);
             if (what == UpdateRule.NONE) return;
             String text = (what == UpdateRule.APK ? "Yeni APK hazır: dokun, uygulamadan kur." : "Dokun, uygulamayı aç ve Yenile'ye bas.")
                     + (m.notes.isEmpty() ? "" : "\n" + m.notes);

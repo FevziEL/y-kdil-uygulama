@@ -5,7 +5,7 @@ name: Güncelleme manifesti
 on:
   push:
     branches: [main]
-    paths: ["index.html", "manifest.json", "css/**", "js/**", "icons/**", "content/packs/**", "content/anthology/**", "android/app/build.gradle"]
+    paths: ["index.html", "manifest.json", "css/**", "js/**", "icons/**", "content/packs/**", "content/anthology/**", "content/mocks/**", "android/app/build.gradle"]
   workflow_dispatch:
 
 permissions:

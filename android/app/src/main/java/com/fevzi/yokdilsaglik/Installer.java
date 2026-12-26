@@ -107,6 +107,9 @@ final class Installer {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent done = PendingIntent.getBroadcast(app, 3, new Intent(app, InstallReceiver.class), flags);
             session.commit(done.getIntentSender());
+        } catch (IOException | RuntimeException e) {
+            try { installer.abandonSession(id); } catch (Exception ignored) { }
+            throw e;
         }
     }
 }

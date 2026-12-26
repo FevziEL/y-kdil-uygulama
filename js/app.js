@@ -124,6 +124,8 @@
   let UPD = { state: "idle" };
   function nativeInfo() { try { return JSON.parse(NB().getInfo()); } catch (e) { return null; } }
   const pad2 = (n) => String(n).padStart(2, "0");
+  const localDayNum = (d) => { const x = d || new Date(); return Math.floor(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / DAY); };
+  const dailyCoreWords = () => BASE_DECK.filter((w) => w.cat === "h" || w.cat === "a");
   function reminderBody() {
     const due = dueWords().length;
     const fresh = Math.min(newSlotsToday(), unseenCount());
@@ -142,8 +144,8 @@
       nb.setReminder(!!s.remind, hm[0] || 0, hm[1] || 0, reminderBody(), activityOf(S.today()) > 0 ? S.today() : "");
       if (nb.setUpdateNotify) nb.setUpdateNotify(!!s.notifyUpdates);
       if (nb.setWidgetWords) {
-        const core = allWords().filter((w) => isCore(w.cat)), base = Math.floor(Date.now() / DAY), list = [];
-        for (let i = 0; i < 30; i++) { const d = new Date(); d.setDate(d.getDate() + i); const w = core[(base + i) % core.length]; list.push([S.dayKey(d), w.w, w.tr.split(/[,;]/)[0]]); }
+        const core = dailyCoreWords(), list = [];
+        for (let i = 0; i < 30; i++) { const d = new Date(); d.setDate(d.getDate() + i); const w = core[localDayNum(d) % core.length]; list.push([S.dayKey(d), w.w, w.tr.split(/[,;]/)[0]]); }
         nb.setWidgetWords(JSON.stringify(list));
       }
       if (nb.setWidget) { const wd = wordOfDay(); nb.setWidget(wd.w, wd.tr.split(/[,;]/)[0], dueWords().length, Math.min(newSlotsToday(), unseenCount())); }
@@ -179,6 +181,7 @@
       if (!(m.apkCode > info.versionCode) || !m.apk) return;
       APK = { code: m.apkCode, version: m.apkName || "", url: m.apk };
       renderBanner();
+      if (location.hash === "#/settings") rerender();
       if (st().settings.apkAuto && nb.installUpdate) nb.installUpdate(APK.url);
     } catch (e) { /* çevrimdışı */ }
   }
@@ -187,6 +190,7 @@
     APK.state = o.state; APK.dismissed = false;
     APK.msg = { downloading: "İndiriliyor…", permission: "İzin ekranında 'Bu kaynaktan izin ver'i aç, sonra tekrar Güncelle'ye dokun.", confirm: "Kurulum penceresinde onayla.", error: "Kurulamadı: " + (o.msg || "hata") }[o.state] || "";
     renderBanner();
+    if (location.hash === "#/settings") rerender();
   };
   window.onNativeUpdate = (o) => {
     UPD = o || { state: "idle" };
@@ -219,7 +223,7 @@
     if (exact) return { set: exact, label: "Bugünün paragrafları" };
     const newest = list[0];
     if (newest.date < S.today() && !st().seen.includes(newest.id)) return { set: newest, label: "Yeni paragraf" };
-    return { set: list[Math.floor(Date.now() / DAY) % list.length], label: "Arşivden bir paragraf" };
+    return { set: list[localDayNum() % list.length], label: "Arşivden bir paragraf" };
   }
   let fetching = false;
   async function fetchDaily(manual) {
@@ -305,10 +309,10 @@
 
   /* ================= Kelime kartları (aralıklı tekrar) ================= */
   const cardState = (w) => { const c = st().cards[w.id]; return !c ? "new" : c.b >= 4 ? "master" : "learn"; };
-  function dueWords() {
+  function dueWords(list) {
     const now = Date.now(), cs = st().cards;
     const t = new Date(); t.setHours(24, 0, 0, 0);   // yarının başı: günü gelen kart, saatine bakılmadan tekrara düşer
-    return allWords().filter((w) => cs[w.id] && (cs[w.id].b > 0 ? cs[w.id].due < t.getTime() : cs[w.id].due <= now)).sort((a, b) => cs[a.id].due - cs[b.id].due);
+    return (list || generalWords()).filter((w) => cs[w.id] && (cs[w.id].b > 0 ? cs[w.id].due < t.getTime() : cs[w.id].due <= now)).sort((a, b) => cs[a.id].due - cs[b.id].due);
   }
   function newSlotsToday() {
     const s = st();
@@ -390,14 +394,15 @@
     });
     return sum / u.items.length + Math.random() * 0.8;
   }
-  function pickQuestions(types, count, tag) {
+  function pickQuestions(types, count, tag, exact) {
     const all = unitsOf(types, tag).sort((a, b) => priority(b) - priority(a));
     const core = all.filter((u) => isCore(u.topic)), other = all.filter((u) => !isCore(u.topic));
     const targetOther = tag ? 0 : Math.round((count * st().settings.otherRatio) / 100);
+    const fits = (u) => !exact || n + u.items.length <= count;
     const chosen = []; let n = 0;
-    for (const u of other) { if (n >= targetOther) break; chosen.push(u); n += u.items.length; }
-    for (const u of core) { if (n >= count) break; chosen.push(u); n += u.items.length; }
-    if (n < count) for (const u of other) { if (n >= count) break; if (!chosen.includes(u)) { chosen.push(u); n += u.items.length; } }
+    for (const u of other) { if (n >= targetOther) break; if (fits(u)) { chosen.push(u); n += u.items.length; } }
+    for (const u of core) { if (n >= count) break; if (fits(u)) { chosen.push(u); n += u.items.length; } }
+    if (n < count) for (const u of other) { if (n >= count) break; if (!chosen.includes(u) && fits(u)) { chosen.push(u); n += u.items.length; } }
     // setler kendi içinde sıralı kalır, birimlerin sırası karışır
     return shuffle(chosen).flatMap((u) => u.items);
   }
@@ -447,8 +452,8 @@
     return Math.max(0, s.settings.newPerDay - used);
   }
   function deckQueue(id) {
-    const list = deckWords(id), ids = new Set(list.map((w) => w.id));
-    const due = dueWords().filter((w) => ids.has(w.id)).slice(0, 60);
+    const list = deckWords(id);
+    const due = dueWords(list).slice(0, 60);
     const fresh = list.filter((w) => !st().cards[w.id]).slice(0, newDeckSlots(id));
     return { due, fresh };
   }
@@ -634,7 +639,8 @@
     "<h1>" + esc(title) + '</h1><div class="right">' + (right || "") + '<button class="icon" data-act="appearance" aria-label="Görünüm ve yazı boyutu">' + ic("type") + "</button></div></header>";
 
   /* ---- Ana sayfa ---- */
-  function wordOfDay() { const core = allWords().filter((w) => isCore(w.cat)); return core[Math.floor(Date.now() / DAY) % core.length]; }
+  function wordOfDay() { const core = dailyCoreWords(); return core[localDayNum() % core.length]; }
+  const validWrong = () => st().wrong.filter((id) => qById(id));
   function tagStats() {
     const m = {};
     SINGLES.forEach((q) => {
@@ -673,7 +679,8 @@
     if (tp) tasks.push({ ico: "book", t: "Okuma: " + tp.set.title, sub: tp.label, act: "open", arg: tp.set.id, done: !!day.read });
     const nx = nextUnreadPassage();
     if (nx) tasks.push({ ico: "book", t: "Antoloji: " + nx.p.title, sub: nx.p.level + " · " + nx.ed.label, act: "go", arg: "apass/" + anthKey(nx.ed, nx.p.n), done: !!day.anth });
-    if (s.wrong.length) tasks.push({ ico: "redo", t: "Yanlışlarını tekrar et", sub: s.wrong.length + " soru", act: "startWrong", arg: "", done: false });
+    const wn = validWrong().length;
+    if (wn) tasks.push({ ico: "redo", t: "Yanlışlarını tekrar et", sub: wn + " soru", act: "startWrong", arg: "", done: false });
     return tasks;
   }
   VIEWS.home = {
@@ -686,7 +693,7 @@
       const due = dueWords().length, newAvail = Math.min(newSlotsToday(), unseenCount());
       const todays = dailySets().filter((x) => x.date === key);
       const h = new Date().getHours(), hello = h < 5 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
-      const wrongN = s.wrong.filter((id) => qById(id)).length, ses = s.session;
+      const wrongN = validWrong().length, ses = s.session;
       const tile = (act_, arg, icon, hue, title, sub) => '<button class="card tile hue-' + hue + '" data-act="' + act_ + '" data-arg="' + arg + '"><span class="tile-ico">' + ic(icon) + "</span><b>" + title + '</b><span class="muted">' + sub + "</span></button>";
       return headerBar("YÖKDİL Sağlık", false,
         '<button class="icon" data-act="go" data-arg="stats" aria-label="İstatistik">' + ic("chart") + '</button><button class="icon" data-act="go" data-arg="settings" aria-label="Ayarlar">' + ic("gear") + "</button>") +
@@ -926,7 +933,7 @@
         '<button class="btn big" data-act="startPractice">Başla</button></section>' +
         pastCard() +
         '<section class="card"><h3>Konu testleri</h3><div class="chips">' + Object.keys(DECKS).map((k) => '<button class="chip" data-act="deckQuiz" data-arg="' + k + '">' + DECKS[k].name + "</button>").join("") + "</div></section>" +
-        '<section class="grid2"><button class="card tile" data-act="startWrong"><span class="tile-ico">♻️</span><b>Yanlışlarım</b><span class="muted">' + s.wrong.length + ' soru</span></button>' +
+        '<section class="grid2"><button class="card tile" data-act="startWrong"><span class="tile-ico">♻️</span><b>Yanlışlarım</b><span class="muted">' + validWrong().length + ' soru</span></button>' +
         '<button class="card tile" data-act="go" data-arg="exam"><span class="tile-ico">⏳</span><b>Deneme sınavı</b><span class="muted">Süreli</span></button></section>' +
         '<p class="foot">Soru bankası: ' + totalQ() + " soru (özgün sorular; gerçek sınav sorusu değildir).</p>";
     }
@@ -957,8 +964,9 @@
       if (it.passage) {
         let html = exam ? esc(it.passage) : hl(it.passage, true);   // sınavda kelime yardımı yok
         if (it.type === "cloze") html = html.replace("(" + it.n + ") ------", "<mark>(" + it.n + ") ------</mark>");
-        if (it.past) html = html.replace("(" + it.no + ") ----", "<mark>(" + it.no + ") ----</mark>").replace(/\n+/g, "</p><p>");
-        passage = '<details class="card passage zoomable" open><summary>' + esc(it.title || "Metin") + "</summary><p lang=\"en\">" + html + "</p>" + (it.past && !exam ? originHTML(it.origin) : "") + "</details>";
+        if (it.past) html = html.replace("(" + it.no + ") ----", "<mark>(" + it.no + ") ----</mark>");
+        html = html.replace(/\n+/g, '</p><p lang="en">');
+        passage = '<details class="card passage zoomable" open><summary>' + esc(it.title || "Metin") + '</summary><p lang="en">' + html + "</p>" + (it.past && !exam ? originHTML(it.origin) : "") + "</details>";
       }
       const stem = it.type === "cloze" || (it.past && /^\(\d+\)$/.test(it.q)) ? "Boşluk " + esc(it.q) : esc(it.q);
       const opts = it.o.map((o, i) => {
@@ -1037,7 +1045,16 @@
       const review = L.items.map((it, i) => {
         const a = L.ans[i], ok = a === it.a;
         if (ok) return "";
-        return '<details class="card rev"><summary>' + (i + 1) + ". " + esc(it.q.length > 90 ? it.q.slice(0, 90) + "…" : it.q) + '</summary>' + (it.past ? '<div class="muted">📌 ' + esc(it.src) + "</div>" : "") + '<div class="stem">' + esc(it.q) + "</div>" +
+        const isGap = it.type === "cloze" || (it.past && /^\(\d+\)$/.test(it.q));
+        const sumText = isGap ? (it.title ? it.title + " · " : "") + "Boşluk " + it.q : it.q;
+        let pHtml = "";
+        if (it.passage) {
+          let ph = esc(it.passage);
+          if (it.type === "cloze") ph = ph.replace("(" + it.n + ") ------", "<mark>(" + it.n + ") ------</mark>");
+          if (it.past) ph = ph.replace("(" + it.no + ") ----", "<mark>(" + it.no + ") ----</mark>");
+          pHtml = '<details class="passage"><summary>' + esc(it.title || "Metni gör") + '</summary><p lang="en">' + ph.replace(/\n+/g, '</p><p lang="en">') + "</p></details>";
+        }
+        return '<details class="card rev"><summary>' + (i + 1) + ". " + esc(sumText.length > 90 ? sumText.slice(0, 90) + "…" : sumText) + '</summary>' + (it.past ? '<div class="muted">📌 ' + esc(it.src) + "</div>" : "") + pHtml + '<div class="stem">' + (isGap ? "Boşluk " + esc(it.q) : esc(it.q)) + "</div>" +
           "<p>Senin cevabın: <b>" + (a === null ? "boş" : LET[a] + ") " + esc(it.o[a])) + "</b></p><p>Doğru cevap: <b>" + LET[it.a] + ") " + esc(it.o[it.a]) + "</b></p><p class=\"muted\">" + esc(it.e) + "</p>" + reportBtn(it) + "</details>";
       }).join("");
       return headerBar("Sonuç") +
@@ -1060,10 +1077,10 @@
         '<p class="muted pad">Metindeki altı çizili kelimelere dokun: anlamını gör, kartlara ekle. Günlük paragraflar internetten gelir.</p>' +
         (ANTH.length ? '<button class="card row" data-act="go" data-arg="anth"><div><b>📚 Okuma antolojisi</b><div class="muted">' + ANTH.length + " sürüm · " + ANTH.reduce((a, e) => a + e.passages.length, 0) + ' uzun metin · C1/C2 · İng-İng sözlükçe</div></div><span class="chev">›</span></button>' : "") +
         (dailySets().length ? "<h3 class=\"pad\">Günlük paragraflar</h3>" + dailySets().map((s) => row(s, !st().seen.includes(s.id) && !st().opened.includes(s.id))).join("") : "") +
-        (SETS.some((s) => s.level === "makale") ? "<h3 class=\"pad\">Uzun makale okumaları (açık erişim)</h3>" + SETS.filter((s) => s.level === "makale").map(row).join("") : "") +
-        "<h3 class=\"pad\">Zor parçalar (sınav ayarı)</h3>" + SETS.filter((s) => s.level === "zor").map(row).join("") +
-        "<h3 class=\"pad\">Okuma parçaları</h3>" + SETS.filter((s) => s.type === "reading" && !s.daily && !s.level).map(row).join("") +
-        "<h3 class=\"pad\">Cloze metinleri</h3>" + SETS.filter((s) => s.type === "cloze" && !s.level).map(row).join("");
+        (SETS.some((s) => s.level === "makale") ? "<h3 class=\"pad\">Uzun makale okumaları (açık erişim)</h3>" + SETS.filter((s) => s.level === "makale").map((s) => row(s, false)).join("") : "") +
+        "<h3 class=\"pad\">Zor parçalar (sınav ayarı)</h3>" + SETS.filter((s) => s.level === "zor").map((s) => row(s, false)).join("") +
+        "<h3 class=\"pad\">Okuma parçaları</h3>" + SETS.filter((s) => s.type === "reading" && !s.daily && !s.level).map((s) => row(s, false)).join("") +
+        "<h3 class=\"pad\">Cloze metinleri</h3>" + SETS.filter((s) => s.type === "cloze" && !s.level).map((s) => row(s, false)).join("");
     }
   };
   let readStart = null;
@@ -1084,7 +1101,7 @@
         '<button class="btn ghost small" data-act="speakSet" data-arg="' + s.id + '">🔊 Metni dinle</button>' +
         (last ? '<div class="muted">Son okuma hızın ≈ ' + last.wpm + " kelime/dk</div>" : "") + "</section>" +
         readBox("toggleRead", s.id, st().seen.includes(s.id)) +
-        (s.tr ? '<details class="card tr"><summary>🇹🇷 ' + (s.level === "makale" ? "Türkçe özeti göster" : "Türkçe çeviriyi göster") + "</summary><p>" + esc(s.tr) + "</p></details>" : "") +
+        (s.tr ? '<details class="card tr"><summary>🇹🇷 ' + (s.level === "makale" ? "Türkçe özeti göster" : "Türkçe çeviriyi göster") + "</summary>" + s.tr.split(/\n\n+/).map((p) => "<p>" + esc(p) + "</p>").join("") + "</details>" : "") +
         (s.source ? '<section class="card"><h3 style="margin-top:0">Kaynak</h3><p>' + esc(s.source.cite) + '</p><p class="muted">' + esc(s.source.note) + '</p><a class="btn ghost small" href="' + esc(s.source.url) + '" target="_blank" rel="noopener">Makalenin aslını aç</a></section>' : "") +
         '<button class="btn big" data-act="startSet" data-arg="' + s.id + '">Soruları çöz (' + s.qs.length + ")</button>" +
         '<p class="foot">Altı çizili kelimelere dokun: tanıdık olanların anlamı çıkar, tanımadıklarını kartlara ekleyebilirsin.</p>';
@@ -1163,10 +1180,16 @@
   }
   function addGlossCard(key, later) {   // true: yeni kelime; false: zaten vardı. later: günlük yeni kart sınırıyla sırayla gelsin
     const e = glossEntry(key); if (!e) return null;
-    const id = e.g.t.toLowerCase(), have = wordMap()[id];
-    if (!later) { const c = st().cards[id] || (st().cards[id] = { b: 0, due: 0, n: 0, ok: 0 }); c.due = Math.min(c.due || Date.now(), Date.now()); }
+    const have = wordMap()[e.g.t.toLowerCase()];
+    const cardId = have ? have.id : e.g.t;
+    if (!later) {
+      const c = st().cards[cardId] || (st().cards[cardId] = { b: 0, due: 0, n: 0, ok: 0 });
+      c.due = Math.min(c.due || Date.now(), Date.now());
+      STUDY = null;
+    }
     if (have) { S.save(); return false; }
     st().custom.push([e.g.t, e.g.pos, e.g.tr || "(İng.) " + e.g.def, e.g.syn || "", sentenceWith(e.p, e.g.t), "Tanım: " + e.g.def, "u"]);
+    STUDY = null;
     S.save(); return true;
   }
   function openGloss(key) {
@@ -1180,17 +1203,27 @@
   }
   function makeGlossQuiz(passageKey, n) {
     const f = findPassage(passageKey); if (!f) return [];
-    const all = []; ANTH.forEach((ed) => ed.passages.forEach((p) => p.glossary.forEach((g, i) => all.push({ g, key: anthKey(ed, p.n) + "." + i, own: anthKey(ed, p.n) === passageKey }))));
+    const all = []; ANTH.forEach((ed) => ed.passages.forEach((p) => p.glossary.forEach((g, i) => all.push({ g, key: anthKey(ed, p.n) + "." + i, own: anthKey(ed, p.n) === passageKey, w: g.t, syn: g.syn || "", tr: g.tr || "" }))));
     const first = (t) => String(t).split(/[,;]/)[0].trim();
+    const pickBad = (x, list, toTR) => {
+      const tx = termsOf(x), bad = [], seen = new Set([(toTR ? first(x.g.tr) : x.g.t).toLowerCase()]);
+      for (const y of shuffle(list)) {
+        if (bad.length === 4) break;
+        const k = (toTR ? first(y.g.tr) : y.g.t).toLowerCase();
+        if (!k || seen.has(k) || overlaps(tx, termsOf(y))) continue;
+        seen.add(k); bad.push(y);
+      }
+      return bad;
+    };
     return shuffle(all.filter((x) => x.own)).slice(0, n).map((x, i) => {
       const toTR = !!x.g.tr && i % 2 === 1;
-      const pool = all.filter((y) => y.g.t.toLowerCase() !== x.g.t.toLowerCase() && (toTR ? y.g.tr && first(y.g.tr) !== first(x.g.tr) : true));
-      const same = pool.filter((y) => y.g.pos === x.g.pos), src = same.length >= 4 ? same : pool;
-      const bad = []; const seen = new Set([toTR ? first(x.g.tr) : x.g.t.toLowerCase()]);
-      shuffle(src).forEach((y) => { const k = toTR ? first(y.g.tr) : y.g.t.toLowerCase(); if (bad.length < 4 && !seen.has(k) && !(x.g.syn || "").toLowerCase().includes(y.g.t.toLowerCase())) { seen.add(k); bad.push(y); } });
+      const pool = all.filter((y) => y.g.t.toLowerCase() !== x.g.t.toLowerCase() && (toTR ? !!y.g.tr : true));
+      const same = pool.filter((y) => y.g.pos === x.g.pos);
+      let bad = pickBad(x, same, toTR);
+      if (bad.length < 4) bad = pickBad(x, pool, toTR);
       const opts = shuffle([x].concat(bad));
       return {
-        id: "gq:" + x.key, ephemeral: true, wordId: x.g.t.toLowerCase(), type: "gq", topic: "a",
+        id: "gq:" + x.key, ephemeral: true, wordId: (wordMap()[x.g.t.toLowerCase()] || {}).id || x.g.t, type: "gq", topic: "a",
         q: toTR ? "“" + x.g.t + "” (" + x.g.pos + ") teriminin Türkçe karşılığı hangisidir?" : "Aşağıdaki tanıma uyan terim hangisidir?\n\n“" + x.g.def + "”",
         o: opts.map((y) => (toTR ? first(y.g.tr) : y.g.t)), a: opts.indexOf(x),
         e: x.g.t + " (" + x.g.pos + ")" + (x.g.tr ? ": " + x.g.tr : "") + " — " + x.g.def + (x.g.syn ? " Eş anlamlılar: " + x.g.syn + "." : "")
@@ -1264,7 +1297,7 @@
         '<section class="card"><h3 style="margin-top:0">Soru türüne göre başarı</h3>' + (bars || '<p class="muted">Henüz soru çözmedin.</p>') + "</section>" +
         '<section class="card"><h3 style="margin-top:0">Dil bilgisi konu haritası</h3><p class="muted">En zayıftan güçlüye. Dokununca o konudan soru başlar.</p>' + topics + "</section>" +
         '<section class="card"><h3 style="margin-top:0">Soru başına ortalama süre</h3>' + (times ? times + '<p class="muted" style="margin-bottom:0">Kırmızı: gerçek sınavdaki ortalama süreyi (≈135 sn) aşan türler.</p>' : '<p class="muted">Yeterli veri yok; birkaç soru çöz.</p>') + "</section>" +
-        '<section class="card"><h3 style="margin-top:0">Kelime ve okuma</h3><p>Yeni: <b>' + n.new + "</b> · Öğreniliyor: <b>" + n.learn + "</b> · Pekişti: <b>" + n.master + "</b><br>Zor kart: <b>" + ws.filter((w) => (s.cards[w.id] || {}).l >= 3).length + "</b></p><p class=\"muted\" style=\"margin-bottom:0\">Çözülen soru: " + tot.n + " · Doğru: " + tot.ok + " · Yanlış listesi: " + s.wrong.length + (avgWpm ? " · Ort. okuma hızı ≈ " + avgWpm + " kelime/dk" : "") + "</p></section>";
+        '<section class="card"><h3 style="margin-top:0">Kelime ve okuma</h3><p>Yeni: <b>' + n.new + "</b> · Öğreniliyor: <b>" + n.learn + "</b> · Pekişti: <b>" + n.master + "</b><br>Zor kart: <b>" + ws.filter((w) => (s.cards[w.id] || {}).l >= 3).length + "</b></p><p class=\"muted\" style=\"margin-bottom:0\">Çözülen soru: " + tot.n + " · Doğru: " + tot.ok + " · Yanlış listesi: " + validWrong().length + (avgWpm ? " · Ort. okuma hızı ≈ " + avgWpm + " kelime/dk" : "") + "</p></section>";
     }
   };
 
@@ -1329,8 +1362,13 @@
     const i = nativeInfo() || {};
     const status = { checking: "Denetleniyor…", none: "Uygulama güncel.", ready: "Yeni sürüm hazır; Yenile'ye dokun.", apk: "Yeni APK gerekiyor.", error: "Denetlenemedi: " + (UPD.msg || "") }[UPD.state] || "";
     const hours = []; for (let h = 6; h <= 23; h++) hours.push(pad2(h) + ":00");
+    const canApk = NB().installUpdate;
+    const apkBtn = APK ? (canApk
+      ? '<button class="btn" data-act="installApk"' + (APK.state === "downloading" ? " disabled" : "") + ">Yeni APK'yı kur" + (APK.version ? " (" + esc(APK.version) + ")" : "") + "</button>"
+      : '<a class="btn" href="' + esc(APK.url) + '">Yeni APK\'yı indir</a>') + (APK.msg ? '<p class="muted">' + esc(APK.msg) + "</p>" : "") : "";
     return '<p class="muted">Sürüm ' + esc(i.versionName || "?") + " · derleme " + esc(i.build || "?") + " · " + (i.source === "ota" ? "internetten güncellendi" : "APK içindeki sürüm") + (status ? "<br>" + esc(status) : "") + "</p>" +
       '<button class="btn" data-act="checkApp">Güncellemeleri denetle</button>' +
+      (UPD.state === "ready" ? ' <button class="btn ghost" data-act="applyUpdate">Yenile</button>' : "") + apkBtn +
       '<p class="muted">Web dosyaları değişince uygulama bunları kendiliğinden indirir (APK kurmaya gerek yok). Yalnızca native kod değişirse yeni APK istenir.</p>' +
       (NB().setUpdateNotify
         ? '<label>Her güncellemede bildirim ' + sel("notifyUpdates", [true, false], (v) => (v ? "Açık" : "Kapalı")) + '</label><button class="btn ghost" data-act="testNotify">Deneme bildirimi gönder</button>' +
@@ -1391,7 +1429,7 @@
       if (!w || !tr) return;
       if (wordMap()[w.toLowerCase()]) { toast("Bu kelime zaten listede"); return; }
       st().custom.push([w, "", tr, "", String(d.get("ex") || "").trim(), "", "u"]);
-      S.save(); toast("Kelime eklendi"); rerender();
+      STUDY = null; S.save(); toast("Kelime eklendi"); rerender();
     });
   }
 
@@ -1422,7 +1460,7 @@
     if (e.target.id !== "addu") return;
     e.preventDefault();
     const w = e.target.dataset.w, tr = String(new FormData(e.target).get("tr") || "").trim() || "(anlam eklenmedi)";
-    if (!wordMap()[w]) { st().custom.push([w, "", tr, "", "", "", "u"]); st().cards[w] = { b: 0, due: 0, n: 0, ok: 0 }; S.save(); }
+    if (!wordMap()[w]) { st().custom.push([w, "", tr, "", "", "", "u"]); st().cards[w] = { b: 0, due: 0, n: 0, ok: 0 }; STUDY = null; S.save(); }
     closeSheet(); toast("Kartlara eklendi"); rerender();
   });
   function showSheet() {
@@ -1458,7 +1496,7 @@
     focus: () => { const on = document.body.classList.toggle("focus"); toast(on ? "Odak modu: çıkmak için Odak'a tekrar dokun" : "Odak modu kapalı"); },
     resume: () => resumeQuiz(),
     dropSession: () => { st().session = null; Q = null; S.save(); rerender(); },
-    installApk: () => { if (APK && NB() && NB().installUpdate) { APK.state = "downloading"; APK.msg = "İndiriliyor…"; renderBanner(); NB().installUpdate(APK.url); } },
+    installApk: () => { if (APK && NB() && NB().installUpdate) { APK.state = "downloading"; APK.msg = "İndiriliyor…"; renderBanner(); if (location.hash === "#/settings") rerender(); NB().installUpdate(APK.url); } },
     undo: () => {
       const u = STUDY && STUDY.undo; if (!u) return;
       if (u.card) st().cards[u.id] = u.card; else delete st().cards[u.id];
@@ -1475,7 +1513,7 @@
       c.due = Date.now(); STUDY = null; S.save(); closeSheet(); toast("Çalışma kuyruğuna eklendi");
       if (location.hash === "#/words" || location.hash === "#/vocab") rerender();
     },
-    delWord: (a) => { st().custom = st().custom.filter((x) => x[0] !== a); delete st().cards[a]; S.save(); closeSheet(); rerender(); },
+    delWord: (a) => { st().custom = st().custom.filter((x) => x[0] !== a); delete st().cards[a]; STUDY = null; S.save(); closeSheet(); rerender(); },
     flip: () => {
       if (!STUDY) return;
       if (!STUDY.flip) { const el = $("#typed"); STUDY.typed = el ? el.value.trim() : null; } else STUDY.typed = null;
@@ -1572,17 +1610,34 @@
     },
     pastDelete: (a) => {
       if (pastDelArmed !== a) { pastDelArmed = a; setTimeout(() => { pastDelArmed = ""; }, 5000); rerender(); return; }
-      pastDelArmed = ""; PAST = PAST.filter((x) => x.id !== a); localStorage.setItem(PAST_KEY, JSON.stringify(PAST)); buildPast(); toast("Sınav silindi"); go("past");
+      pastDelArmed = ""; PAST = PAST.filter((x) => x.id !== a); localStorage.setItem(PAST_KEY, JSON.stringify(PAST)); buildPast();
+      const pref = "osym:" + a + ":";
+      st().wrong = st().wrong.filter((id) => !id.startsWith(pref));
+      if (st().session && st().session.items && st().session.items.some((x) => x.examId === a)) { st().session = null; Q = null; }
+      S.save(); toast("Sınav silindi"); go("past");
     },
     startExam: (a) => {
       const n = Math.min(+a, totalQ());
       let items;
       if (n >= 80) {   // tam deneme: soru türleri gerçek sınava yaklaşık benzer dağılımda, türe göre gruplu
-        const W = { vocab: 0.2, grammar: 0.12, sentence: 0.1, trans_en: 0.07, trans_tr: 0.07, paracomp: 0.07, odd: 0.04, cloze: 0.13, reading: 0.2 };
-        items = Object.keys(W).flatMap((t) => pickQuestions([t], Math.round(n * W[t])));
-        items = items.slice(0, n + 4);
-      } else items = pickQuestions(Object.keys(window.QTYPES), n).slice(0, n);
-      startQuiz(items, "exam", n >= 80 ? "Tam deneme" : "Sınav", (n >= 80 ? n : items.length) * 135);
+        const cloze = pickQuestions(["cloze"], Math.round(n * 0.13), null, true);
+        const reading = pickQuestions(["reading"], Math.round(n * 0.2), null, true);
+        const SW = { vocab: 0.2, grammar: 0.12, sentence: 0.1, trans_en: 0.07, trans_tr: 0.07, paracomp: 0.07, odd: 0.04 };
+        const singleTarget = Math.max(0, n - cloze.length - reading.length);
+        const swSum = Object.values(SW).reduce((x, y) => x + y, 0);
+        const singles = [];
+        Object.keys(SW).forEach((t) => singles.push(...pickQuestions([t], Math.round((singleTarget * SW[t]) / swSum), null, true)));
+        if (singles.length > singleTarget) singles.length = singleTarget;
+        if (singles.length < singleTarget) {
+          const used = new Set(singles.map((q) => q.id));
+          const extra = pickQuestions(Object.keys(SW), singleTarget + singles.length, null, true).filter((q) => !used.has(q.id));
+          singles.push(...extra.slice(0, singleTarget - singles.length));
+        }
+        items = singles.concat(cloze, reading);
+      } else {
+        items = pickQuestions(Object.keys(window.QTYPES), n, null, true);
+      }
+      startQuiz(items, "exam", n >= 80 ? "Tam deneme" : "Sınav", items.length * 135);
     },
     toggleType: (a) => { prefs.types.has(a) ? prefs.types.delete(a) : prefs.types.add(a); rerender(); },
     setCount: (a) => { prefs.count = +a; rerender(); },
@@ -1601,7 +1656,7 @@
     prev: () => { if (Q && Q.i > 0) { touchQ(); Q.i--; saveSession(); rerender(); window.scrollTo(0, 0); } },
     goto: (a) => { if (Q) { touchQ(); Q.i = +a; saveSession(); rerender(); window.scrollTo(0, 0); } },
     finishExam: () => { if (!Q) return; if (!Q.confirm && Q.ans.some((x) => x === null)) { Q.confirm = true; rerender(); } else finishQuiz(); },
-    checkApp: () => { if (NB() && NB().checkUpdate) NB().checkUpdate(true); },
+    checkApp: () => { if (NB() && NB().checkUpdate) NB().checkUpdate(true); checkApk(); },
     applyUpdate: () => { if (NB() && NB().applyUpdate) NB().applyUpdate(); },
     dismissBanner: (k) => { if (k === "apk" && APK) APK.dismissed = true; else UPD.dismissed = true; renderBanner(); },
     updateNow: () => { fetchDaily(true).then(() => { if (location.hash === "#/settings") rerender(); }); },

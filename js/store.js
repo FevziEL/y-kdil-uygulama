@@ -34,10 +34,13 @@
 
   function merge(raw) {
     const d = defaults();
-    state = Object.assign(d, raw);
-    state.settings = Object.assign(d.settings, raw.settings || {});
-    state.intro = Object.assign(d.intro, raw.intro || {});
-    state.introD = Object.assign(d.introD, raw.introD || {});
+    state = Object.assign({}, d, raw);
+    state.settings = Object.assign({}, d.settings, raw.settings && typeof raw.settings === "object" ? raw.settings : {});
+    state.intro = Object.assign({}, d.intro, raw.intro && typeof raw.intro === "object" ? raw.intro : {});
+    state.introD = Object.assign({}, d.introD, raw.introD && typeof raw.introD === "object" ? raw.introD : {});
+    state.anth = Object.assign({}, d.anth, raw.anth && typeof raw.anth === "object" ? raw.anth : {});
+    if (!state.anth.read || typeof state.anth.read !== "object") state.anth.read = {};
+    ["seen", "opened", "wrong", "custom", "daily", "exams", "reports"].forEach((k) => { if (!Array.isArray(state[k])) state[k] = []; });
     // eski sürüm ayarları
     const s = state.settings;
     if (s.theme === "dark") s.theme = "night";

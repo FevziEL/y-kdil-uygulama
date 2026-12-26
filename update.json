@@ -1,12 +1,15 @@
 {
- "build": 16,
- "version": "1.0.16",
+ "build": 17,
+ "version": "1.0.17",
  "minApk": 0,
  "apkCode": 6,
  "apkName": "2.3.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Okuma metinleri (parçalar ve Türkçe çeviriler) artık iki yana yaslı."
+  "Okuma listesinde eski metinlerde sürekli görünen Yeni etiketi düzeltildi.",
+  "Soru ekranında uzun makalelerin paragrafları ve İngilizce heceleme düzeltildi; sonuçlarda yanlış cloze/okuma metinleri görünür oldu.",
+  "Deneme sınavları (20/40/80 soru) artık parça setlerini bölmeden tam sayıda soru üretiyor.",
+  "Kelime tekrarları, günün kelimesi saat kayması, sözlükçe testi, silinen sınav yanlışları ve Ayarlar güncelleme düğmesi düzeltildi."
  ],
  "files": {
   "css/style.css": "2f0b4fa1126c15373bf548df4dc610e7d709c59ff8a590a587050b2a89f5c2e9",
@@ -14,10 +17,10 @@
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "2a89ea4878fa7314b7dc6b879c27c433aae9ac4f39e8411be4225d0a8a2af45d",
-  "js/app.js": "36c8b35799b7127573cc01312d073467299cc9872080c19b5bf3f2bf18c4a6fb",
+  "js/app.js": "94b028f1a0a2da9920dbeb480805c83b1eeef9e1ad079118e94cc3eff97d5836",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
-  "js/data/anthology.js": "0d2dbff82e2119faed1856a5cb6fb88fbc2d13e34fcf081fb1c7c11189cceea2",
-  "js/data/changelog.js": "7bb3f3ad31735dc5eaa5cef2cb6ed5b7e2057d25362da0a0241b61f7d29fcfcb",
+  "js/data/anthology.js": "e01a75314cbc0def136b6dee0e57d1d0ceb336ad59fc615878813111e4e6855b",
+  "js/data/changelog.js": "f7aa1f82251765f9b23cd3ee8dda7e5fd62168873fba1f17a1986937afbbdd47",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",
@@ -25,7 +28,7 @@
   "js/data/questions.js": "ac4d6a18da5274ba0cf841034e681d8c552d50699674e96455b41056816e119b",
   "js/data/vault.js": "a0f20e9e5c5f7f3c6ca812177e74f282aa706ad90ce48b6bc87f1bb34585ebca",
   "js/data/vocab.js": "8c773482a1691ea080c07960271c617353a7f96663385708a6b7de1a0065a31c",
-  "js/store.js": "b4e94e89f87e5f746df6399da65945d432e430d4d1db92433db7881ab74c246f",
+  "js/store.js": "53c43aa99ba61839c1609260c53b687760964b3ebca3d127aa33845329d87f2b",
   "js/ui.js": "4bd52a363b4bb9a2fbd7537c1398ee865db0d23c923cffab5e5d695a7c6f6597",
   "js/validate.js": "279d2f4945be85a322ceb94ea0e117fa151c6b0d9edea7c99c09871600451d98",
   "manifest.json": "f1537f4043de15230c61a7d4f241c8481861eba5d47d9e93885c1e5aaa33a11a"

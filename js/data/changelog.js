@@ -1,6 +1,14 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 21,
+  "date": "2026-12-27",
+  "notes": [
+   "Hata düzeltmeleri: kart puan düğmeleri takılmıyor, 'Geri al' soru sayısını silmiyor, sayfadan çıkınca sesli okuma duruyor, açık uygulamada yeni APK düğmesi görünüyor.",
+   "Ertesi gün ana sayfa ve sürdürülen testin süresi doğru; yedekten yükleme günlük paragrafları silmiyor; küçük ekranda makale yana kaymıyor."
+  ]
+ },
+ {
   "build": 20,
   "date": "2026-12-26",
   "notes": [

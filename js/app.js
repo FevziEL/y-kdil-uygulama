@@ -31,6 +31,18 @@
     } catch (e) { /* ses yoksa sessizce geç */ }
   }
 
+  let longSpeech = false;   // "Metni dinle" sürüyor olabilir
+  function stopSpeech() {
+    if (!longSpeech) return;
+    longSpeech = false;
+    try {
+      if (window.AndroidBridge && window.AndroidBridge.speak) window.AndroidBridge.speak(" ");   // kuyruğu boşaltır
+      else if ("speechSynthesis" in window) speechSynthesis.cancel();
+    } catch (e) { /* ses yoksa sessizce geç */ }
+  }
+  const speakLong = (text) => { speak(text); longSpeech = !!st().settings.tts; };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopSpeech(); });
+
   let toastTimer;
   function toast(msg) {
     let t = $("#toast");
@@ -179,6 +191,7 @@
       if (!r.ok) return;
       const m = await r.json();
       if (!(m.apkCode > info.versionCode) || !m.apk) return;
+      if (APK && APK.code === m.apkCode) return;   // indirme durumu / "Sonra" korunur, yeniden kurulum başlatılmaz
       APK = { code: m.apkCode, version: m.apkName || "", url: m.apk };
       renderBanner();
       if (location.hash === "#/settings") rerender();
@@ -1018,7 +1031,8 @@
     if (!Q) return;
     touchQ();
     const exam = Q.mode === "exam";
-    const secs = Math.round((Date.now() - Q.start) / 1000);
+    // sınavda duvar saati; testte yalnız sorularda geçirilen süre (ara verilen zaman sayılmaz)
+    const secs = Math.round((exam ? Date.now() - Q.start : Q.spent.reduce((a, b) => a + (b || 0), 0)) / 1000);
     let correct = 0;
     const byType = {};
     Q.items.forEach((it, i) => {
@@ -1382,6 +1396,7 @@
   /* ================= Yönlendirme ================= */
   function route() {
     clearInterval(timer);
+    stopSpeech();
     const parts = location.hash.replace(/^#\/?/, "").split("/");
     const name = parts[0] || "home", arg = decodeURIComponent(parts[1] || "");
     const v = VIEWS[name] || VIEWS.home;
@@ -1567,18 +1582,21 @@
     undo: () => {
       const u = STUDY && STUDY.undo; if (!u) return;
       if (u.card) st().cards[u.id] = u.card; else delete st().cards[u.id];
-      st().intro = u.intro; st().introD = u.introD; st().days[S.today()] = u.day; S.save(); syncSoon();
+      st().intro = u.intro; st().introD = u.introD;
+      const d = S.day(); d.cards = Math.max(0, d.cards - 1); if (!u.card) d.newc = Math.max(0, d.newc - 1);   // aradaki soru sayıları korunur
+      S.save(); syncSoon();
       Object.assign(STUDY, u.study); STUDY.undo = null; STUDY.flip = false; STUDY.typed = null; rerender();
     },
     speak: (a) => speak(a),
-    speakSet: (a) => { const s = SETS.find((x) => x.id === a); if (s) speak(s.text); },
+    speakSet: (a) => { const s = SETS.find((x) => x.id === a); if (s) speakLong(s.text); },
     word: (a) => openSheet(a),
     gtrans: (a) => fetchGTrans(a),
     closeSheet,
     promote: (a) => {
       const w = wordMap()[a.toLowerCase()]; if (!w) return;
       const c = st().cards[w.id] || (st().cards[w.id] = { b: 0, due: 0, n: 0, ok: 0 });
-      c.due = Date.now(); STUDY = null; S.save(); closeSheet(); toast("Çalışma kuyruğuna eklendi");
+      c.due = Date.now(); if (!location.hash.startsWith("#/study")) STUDY = null;   // açık kart oturumu sürer
+      S.save(); closeSheet(); toast("Çalışma kuyruğuna eklendi");
       if (location.hash === "#/words" || location.hash === "#/vocab") rerender();
     },
     delWord: (a) => { st().custom = st().custom.filter((x) => x[0] !== a); delete st().cards[a]; STUDY = null; S.save(); closeSheet(); rerender(); },
@@ -1591,7 +1609,7 @@
       if (!STUDY) return;
       const w = STUDY.queue[STUDY.i];
       const copy = (x) => (x ? JSON.parse(JSON.stringify(x)) : null);
-      STUDY.undo = { id: w.id, card: copy(st().cards[w.id]), intro: copy(st().intro), introD: copy(st().introD), day: copy(S.day()), study: { queue: STUDY.queue.slice(), i: STUDY.i, again: STUDY.again, hard: STUDY.hard, good: STUDY.good } };
+      STUDY.undo = { id: w.id, card: copy(st().cards[w.id]), intro: copy(st().intro), introD: copy(st().introD), study: { queue: STUDY.queue.slice(), i: STUDY.i, again: STUDY.again, hard: STUDY.hard, good: STUDY.good } };
       rateCard(w, a, STUDY.deck);
       if (a === "again") { STUDY.again++; STUDY.queue.splice(Math.min(STUDY.i + 4, STUDY.queue.length), 0, w); }
       else if (a === "hard") STUDY.hard++; else STUDY.good++;
@@ -1630,7 +1648,7 @@
     shareBackup: () => { if (NB() && NB().share) NB().share(S.exportJSON(true)); },
     unk: (a) => openUnknown(a),
     gloss: (a) => openGloss(a),
-    speakAnth: (a) => { const f = findPassage(a); if (f) speak(plain(f.p.paras.join(" "))); },
+    speakAnth: (a) => { const f = findPassage(a); if (f) speakLong(plain(f.p.paras.join(" "))); },
     testNotify: () => { const nb = NB(); if (nb && nb.testNotification) nb.testNotification(); },
     toggleRead: (a) => {
       const on = st().seen.includes(a), d = S.day();
@@ -1774,7 +1792,8 @@
       if (NB() && NB().checkUpdate) { try { NB().checkUpdate(false); } catch (e) { /* eski köprü */ } }
       syncReminder();
     }
-    if (newDay && !Q && $("#sheet").hidden) rerender();
+    if (resumed) checkApk();
+    if (newDay && location.hash !== "#/quiz" && $("#sheet").hidden) rerender();   // 5) yarım test ana sayfayı dünde bırakmaz
   }
   const isHomeOrRead = () => /^(#\/?(read)?)?$/.test(location.hash);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(true); });

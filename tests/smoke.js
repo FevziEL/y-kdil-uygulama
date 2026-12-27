@@ -533,6 +533,83 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     await sc.close();
   }
 
+  console.log("Kullanım hataları (27 Aralık)");
+  {
+    const open_ = async (opts, init) => {
+      const c = await browser.newContext(Object.assign({ viewport: { width: 360, height: 760 }, serviceWorkers: "block" }, opts)), p = await c.newPage(), errs = [];
+      p.on("pageerror", (e) => errs.push(e.message));
+      if (init) await p.addInitScript(init);
+      await p.goto(base); await p.waitForSelector("#view h1");
+      return { c, p, errs };
+    };
+    {
+      const { c, p, errs } = await open_({});
+      await p.goto(base + "#/study"); await p.waitForSelector('[data-act="flip"].btn');
+      let found = false;
+      for (let i = 0; i < 25 && !found; i++) { await p.click('[data-act="flip"].btn'); if (await p.$(".flash .vw")) found = true; else await p.click('[data-arg="good"]'); }
+      if (found) {
+        const before = await p.textContent("header h1");
+        await p.click(".flash .vw"); await p.click("#sheet [data-act=promote]");
+        await p.click('[data-act="rate"][data-arg="good"]');
+        ok((await p.textContent("header h1")) !== before, "kelimeyi kuyruğa ekledikten sonra puan düğmeleri çalışıyor");
+      }
+      await p.goto(base + "#/study"); await p.click('[data-act="flip"].btn'); await p.click('[data-arg="good"]');
+      await p.evaluate(() => window.__app.ACT.quick()); await p.click(".opt >> nth=0"); await p.waitForSelector(".fb");
+      const q0 = await p.evaluate(() => Store.day().qs);
+      await p.goto(base + "#/study"); await p.click('[data-act="undo"]');
+      ok(q0 > 0 && (await p.evaluate(() => Store.day().qs)) === q0, "'Geri al' soru sayacını silmiyor");
+      await p.evaluate(() => { const a = window.__app; a.st().daily = [{ id: "a-1", date: "2026-01-01", title: "T", topic: "h", text: "x".repeat(80), qs: [["qqq", ["a", "b", "c", "d", "e"], "A", "eee"]] }]; Store.save(); });
+      const kept = await p.evaluate(() => { const backup = Store.exportJSON(true); Store.importJSON(backup); return window.__app.st().daily.length; });
+      ok(kept === 1, "yedekten yükleme günlük paragrafları silmiyor");
+      ok(errs.length === 0, "kart ve yedek akışında JS hatası yok" + (errs.length ? ": " + errs.join("|") : ""));
+      await c.close();
+    }
+    {
+      const { c, p } = await open_({}, () => { window.__cancel = 0; window.speechSynthesis.cancel = () => window.__cancel++; window.speechSynthesis.speak = () => {}; });
+      await p.goto(base + "#/reading/q5r1"); await p.click('[data-act="speakSet"]');
+      const n0 = await p.evaluate(() => window.__cancel);
+      await p.goto(base + "#/read"); await p.waitForSelector('[data-arg="q5r1"]');
+      ok((await p.evaluate(() => window.__cancel)) > n0, "sayfadan çıkınca metin okuma duruyor");
+      await c.close();
+    }
+    {
+      let code = 6;
+      const c = await browser.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: "block" }), p = await c.newPage();
+      await c.route("**/update.json*", (r) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ apkCode: code, apkName: "9.9", apk: "https://example.invalid/x.apk" }) }));
+      await p.addInitScript(() => { window.AndroidBridge = { getInfo: () => JSON.stringify({ versionCode: 6, versionName: "2.3.0" }), checkUpdate() {}, installUpdate() {}, ready() {}, speak() {} }; });
+      await p.goto(base); await p.waitForSelector("#view h1"); await p.waitForTimeout(600);
+      code = 7;
+      await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await p.waitForSelector('#banner:not([hidden]) [data-act="installApk"]', { timeout: 5000 }).then(() => ok(true, "açık uygulamada yeni APK düğmesi çıkıyor"), () => ok(false, "açık uygulamada yeni APK düğmesi çıkıyor"));
+      await c.close();
+    }
+    {
+      const c = await browser.newContext({ viewport: { width: 360, height: 760 }, serviceWorkers: "block", timezoneId: "Europe/Istanbul" }), p = await c.newPage();
+      await p.clock.install({ time: new Date("2027-01-05T23:50:00+03:00") });
+      await p.goto(base); await p.waitForSelector(".hero-t");
+      await p.click('[data-act="quick"]'); await p.click(".opt >> nth=0"); await p.click('header [data-act="back"]'); await p.waitForSelector(".hero-t");
+      await p.clock.setSystemTime(new Date("2027-01-06T08:00:00+03:00"));
+      await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await p.clock.runFor(1000);
+      ok((await p.textContent(".hero-t")).includes("Bugün 0 /"), "yarım test varken ertesi gün ana sayfa yenileniyor");
+      await p.click('[data-act="resume"]'); await p.waitForSelector(".opt");
+      for (let i = 0; i < 12; i++) {
+        if (await p.$(".opt:not([disabled])")) await p.click(".opt >> nth=0");
+        await p.click('[data-act="next"]'); await p.clock.runFor(200);
+        if (await p.evaluate(() => location.hash === "#/results")) break;
+      }
+      const t = await p.textContent(".card.center .muted");
+      ok(/· [0-5] dk ·/.test(t), "ertesi gün sürdürülen testte ara verilen süre sayılmıyor (" + t.trim() + ")");
+      await c.close();
+    }
+    {
+      const { c, p } = await open_({ viewport: { width: 320, height: 700 } });
+      await p.evaluate(() => { window.__app.st().settings.fontScale = 140; Store.save(); });
+      await p.reload(); await p.goto(base + "#/reading/mkm1"); await p.waitForSelector(".article");
+      ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, "küçük ekranda büyük yazıyla makale yana kaymıyor");
+      await c.close();
+    }
+  }
+
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
   const np = await nctx.newPage();

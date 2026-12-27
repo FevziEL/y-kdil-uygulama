@@ -69,6 +69,8 @@
     importJSON(text) {
       const raw = JSON.parse(text);
       if (!raw || typeof raw !== "object" || !raw.settings || !raw.cards) throw new Error("Geçersiz yedek");
+      // paylaşılan (hafif) yedekte günlük paragraf yoktur: cihazdakiler kalsın
+      if (!Array.isArray(raw.daily) || !raw.daily.length) { raw.daily = state.daily; raw.lastFetch = state.lastFetch; }
       merge(raw);
       Store.save();
     },

@@ -284,3 +284,4 @@ body.full #banner { display: none; }
 .btn.readmark.on { background: var(--pri-soft); border-color: var(--pri); color: var(--pri); }
 .readmark.on .box { background: var(--pri); border-color: var(--pri); color: #fff; }
 .readhint { font-size: .82rem; text-align: center; margin-top: -.35rem; }
+.card p.muted { overflow-wrap: anywhere; }   /* lisans/kaynak adresleri dar ekranda taşmasın */

@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 22,
+  "date": "2026-12-28",
+  "notes": [
+   "Günlük okumaya 6 yeni sağlık paragrafı ve 24 soru eklendi (21–22 Ocak 2027)."
+  ]
+ },
+ {
   "build": 21,
   "date": "2026-12-27",
   "notes": [

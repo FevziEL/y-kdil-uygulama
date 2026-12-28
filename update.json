@@ -1,13 +1,12 @@
 {
- "build": 21,
- "version": "1.0.21",
+ "build": 22,
+ "version": "1.0.22",
  "minApk": 0,
  "apkCode": 6,
  "apkName": "2.3.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Hata düzeltmeleri: kart puan düğmeleri takılmıyor, 'Geri al' soru sayısını silmiyor, sayfadan çıkınca sesli okuma duruyor, açık uygulamada yeni APK düğmesi görünüyor.",
-  "Ertesi gün ana sayfa ve sürdürülen testin süresi doğru; yedekten yükleme günlük paragrafları silmiyor; küçük ekranda makale yana kaymıyor."
+  "Günlük okumaya 6 yeni sağlık paragrafı ve 24 soru eklendi (21–22 Ocak 2027)."
  ],
  "files": {
   "css/style.css": "6ad03829a6aa0e5a302c862eacef630e0b20d3c4cddc81f191d925988be7f831",
@@ -18,7 +17,7 @@
   "js/app.js": "86b914ce719e2b296426ea2dced64183da9e5ae90b78be602871eff94d89f35b",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "e01a75314cbc0def136b6dee0e57d1d0ceb336ad59fc615878813111e4e6855b",
-  "js/data/changelog.js": "6d7453d106f57ddeec92fc21bd61b581a48f503d200acf1fdb0d38e619c4647b",
+  "js/data/changelog.js": "3ba1e1488907b484d1eea399d7b39b25c79ac1229ac6cbba01fa57acc4754af7",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",

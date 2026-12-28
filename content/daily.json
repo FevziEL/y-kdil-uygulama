@@ -1,7 +1,355 @@
 {
  "v": 1,
- "updated": "2027-01-20",
+ "updated": "2027-01-22",
  "items": [
+  {
+   "id": "d20270122-1",
+   "date": "2027-01-22",
+   "title": "Parmak ucu oksijen ölçer ne kadar güvenilir?",
+   "text": "A pulse oximeter is a small clip, usually placed on a finger, that estimates how much oxygen the blood is carrying. It shines two wavelengths of light through the tissue and measures how much of each is absorbed. The method is quick, painless and inexpensive, and it is used in hospitals and homes around the world. However, its readings are not equally reliable in every situation. Cold hands, poor circulation, movement and some nail polishes can all disturb the signal. Research has also shown that the device may overestimate oxygen levels more often in people with darker skin, so that a dangerously low level can go unnoticed. For this reason, health professionals are advised to consider the reading together with the patient's symptoms, and there have been calls for new devices to be tested on a wider range of skin tones.",
+   "tr": "Parmak ucu oksijen ölçer (nabız oksimetresi), genellikle parmağa takılan ve kanın ne kadar oksijen taşıdığını tahmin eden küçük bir mandaldır. Dokunun içinden iki dalga boyunda ışık geçirir ve her birinin ne kadarının soğurulduğunu ölçer. Yöntem hızlı, ağrısız ve ucuzdur; dünyanın her yerinde hastanelerde ve evlerde kullanılır. Ancak ölçümleri her durumda aynı derecede güvenilir değildir. Soğuk eller, zayıf dolaşım, hareket ve bazı ojeler sinyali bozabilir. Araştırmalar ayrıca cihazın koyu tenli kişilerde oksijen düzeyini daha sık olduğundan yüksek gösterebildiğini, böylece tehlikeli derecede düşük bir düzeyin gözden kaçabileceğini ortaya koymuştur. Bu nedenle sağlık çalışanlarına ölçümü hastanın belirtileriyle birlikte değerlendirmeleri önerilmektedir; yeni cihazların daha geniş bir ten rengi yelpazesinde test edilmesi için de çağrılar yapılmıştır.",
+   "topic": "h",
+   "qs": [
+    [
+     "The passage mainly ------.",
+     [
+      "explains how to repair a broken pulse oximeter",
+      "argues that pulse oximeters should no longer be used",
+      "describes a useful device and the limits of its accuracy",
+      "compares the prices of different medical devices",
+      "claims that home testing is better than hospital testing"
+     ],
+     "C",
+     "Yararlı ama sınırları olan bir cihaz anlatılır."
+    ],
+    [
+     "According to the passage, the danger of an overestimate is that ------.",
+     [
+      "a low oxygen level may be missed",
+      "the patient may be given too little light",
+      "the clip may damage the skin of the finger",
+      "the circulation may become even poorer",
+      "the reading cannot be repeated later"
+     ],
+     "A",
+     "Gerçekte düşük olan düzey fark edilmeyebilir."
+    ],
+    [
+     "Which of the following can be concluded from the passage?",
+     [
+      "A normal reading on the screen safely rules out any kind of breathing problem at all.",
+      "The device works by taking a small sample of blood.",
+      "Skin colour has no effect on the measurement.",
+      "Movement makes the readings more accurate.",
+      "A patient who looks unwell should not be judged by the number alone."
+     ],
+     "E",
+     "Ölçüm belirtilerle birlikte değerlendirilmelidir."
+    ],
+    [
+     "The word “overestimate” in the passage is closest in meaning to ------.",
+     [
+      "ignore",
+      "record as higher than it is",
+      "measure twice",
+      "reduce gradually",
+      "fail to display"
+     ],
+     "B",
+     "overestimate = olduğundan yüksek göstermek."
+    ]
+   ]
+  },
+  {
+   "id": "d20270122-2",
+   "date": "2027-01-22",
+   "title": "Renk görme bozukluğu",
+   "text": "Colour vision deficiency is often called colour blindness, although very few of those affected see the world only in shades of grey. The most common forms make it difficult to tell certain reds, greens and browns apart. They are inherited through genes on the X chromosome, which explains why men are affected far more often than women: in populations of northern European origin, roughly one man in twelve has the condition, compared with about one woman in two hundred. The inherited forms arise because some of the light-sensitive cells in the retina, known as cones, are missing or work differently. There is no cure for these forms, but most people adapt well. Designers can help by never using colour as the only way of conveying information, for example by adding labels, symbols or patterns to charts and warnings.",
+   "tr": "Renk görme bozukluğuna sıklıkla renk körlüğü denir; oysa etkilenenlerin çok azı dünyayı yalnızca gri tonlarında görür. En yaygın türler bazı kırmızı, yeşil ve kahverengi tonlarını birbirinden ayırmayı güçleştirir. X kromozomundaki genlerle kalıtılır; erkeklerin kadınlardan çok daha sık etkilenmesinin nedeni budur: Kuzey Avrupa kökenli toplumlarda yaklaşık on iki erkekten birinde, buna karşılık yaklaşık iki yüz kadından birinde görülür. Kalıtsal türler, retinadaki koni adı verilen ışığa duyarlı hücrelerin bir kısmının eksik olması ya da farklı çalışması sonucu ortaya çıkar. Bu türlerin tedavisi yoktur, ancak çoğu kişi iyi uyum sağlar. Tasarımcılar, bilgiyi aktarmanın tek yolu olarak asla rengi kullanmayarak, örneğin grafik ve uyarılara etiket, sembol ya da desen ekleyerek yardımcı olabilir.",
+   "topic": "h",
+   "qs": [
+    [
+     "The term “colour blindness” can be misleading because ------.",
+     [
+      "the condition affects hearing rather than sight",
+      "most affected people can still see many colours",
+      "it is found only in women over a certain age",
+      "the retina is normal in every case",
+      "it disappears as children grow older"
+     ],
+     "B",
+     "Etkilenenlerin çok azı yalnız gri görür."
+    ],
+    [
+     "According to the passage, men are affected more often because ------.",
+     [
+      "they usually work in brighter environments",
+      "their eyes contain no cones at all",
+      "they are far less likely than women to adapt to the condition",
+      "the responsible genes are carried on the X chromosome",
+      "they use coloured charts more frequently"
+     ],
+     "D",
+     "Genler X kromozomundadır."
+    ],
+    [
+     "The passage suggests that a warning sign shown only in red and green ------.",
+     [
+      "may not be understood by some people",
+      "is the clearest possible design",
+      "can cure mild forms of the condition",
+      "should be used in all hospitals",
+      "is easier to read than one with labels"
+     ],
+     "A",
+     "Renk tek bilgi yolu olmamalıdır."
+    ],
+    [
+     "The word “conveying” in the passage is closest in meaning to ------.",
+     [
+      "hiding",
+      "doubting",
+      "delaying",
+      "collecting",
+      "communicating"
+     ],
+     "E",
+     "convey = iletmek (communicate)."
+    ]
+   ]
+  },
+  {
+   "id": "d20270122-3",
+   "date": "2027-01-22",
+   "title": "Kan bağışı ve sonrasında vücut",
+   "text": "A single donation of whole blood is usually a little under half a litre, a small fraction of the total volume in an adult's body. Donors are questioned about their health beforehand, and every donation is tested for infections before it is used. The blood is then commonly separated into red cells, plasma and platelets, so that one donation can help more than one patient. The donor's body replaces the lost fluid quickly, generally within a day or so, but restoring the red cells takes several weeks and draws on the body's iron stores. This is why a minimum interval is required between donations. Because blood components cannot be kept indefinitely, and platelets are usually stored for no more than about a week, hospitals depend on people who give regularly rather than only after a disaster.",
+   "tr": "Bir kez tam kan bağışında genellikle yarım litreden biraz az kan alınır; bu, bir yetişkinin vücudundaki toplam hacmin küçük bir bölümüdür. Bağışçılara öncesinde sağlık durumları sorulur ve her bağış kullanılmadan önce enfeksiyonlar açısından test edilir. Kan daha sonra çoğunlukla alyuvar, plazma ve trombositlere ayrılır; böylece tek bir bağış birden fazla hastaya yardım edebilir. Bağışçının vücudu kaybedilen sıvıyı hızla, genellikle bir gün kadar içinde yerine koyar; ancak alyuvarların yenilenmesi birkaç hafta sürer ve vücudun demir depolarını kullanır. İki bağış arasında asgari bir sürenin geçmesi bu yüzden zorunludur. Kan bileşenleri süresiz saklanamadığı ve trombositler genellikle en fazla yaklaşık bir hafta saklandığı için hastaneler yalnızca bir felaketten sonra değil, düzenli olarak bağış yapan kişilere ihtiyaç duyar.",
+   "topic": "h",
+   "qs": [
+    [
+     "It is stated in the passage that separating blood into components ------.",
+     [
+      "removes the need to test the donation for infections",
+      "allows it to be stored for several years",
+      "lets a single donation benefit several patients",
+      "speeds up the donor's recovery",
+      "is done only after major disasters"
+     ],
+     "C",
+     "Tek bağış birden fazla hastaya yardım eder."
+    ],
+    [
+     "A waiting period between donations is necessary mainly because ------.",
+     [
+      "red cells and iron take time to be restored",
+      "fluid lost during donation is never replaced",
+      "hospitals cannot test blood more than once a year",
+      "platelets remain usable for many months",
+      "donors must be questioned by several doctors"
+     ],
+     "A",
+     "Alyuvar yenilenmesi haftalar sürer ve demir kullanır."
+    ],
+    [
+     "Why are regular donors particularly important?",
+     [
+      "Disasters have become much less common.",
+      "Some blood components have a short shelf life.",
+      "New donors are never accepted by hospitals.",
+      "An adult can safely give several litres at once.",
+      "Plasma cannot be separated from red cells."
+     ],
+     "B",
+     "Bileşenler uzun süre saklanamaz; sürekli bağış gerekir."
+    ],
+    [
+     "The word “indefinitely” in the passage is closest in meaning to ------.",
+     [
+      "safely",
+      "separately",
+      "cheaply",
+      "forever",
+      "quickly"
+     ],
+     "D",
+     "indefinitely = süresiz (forever)."
+    ]
+   ]
+  },
+  {
+   "id": "d20270121-1",
+   "date": "2027-01-21",
+   "title": "Taşıt tutması neden olur?",
+   "text": "Motion sickness is widely thought to arise when the brain receives conflicting information about movement. A passenger reading in a car, for example, feels every bend through the balance organs of the inner ear, while the eyes, fixed on a motionless page, report that nothing is moving. The result may be nausea, cold sweating, dizziness and vomiting. Children between about two and twelve years of age are particularly susceptible. Simple measures often help: looking at the distant horizon, sitting where movement is felt least, such as the front seat of a car or the middle of a ship, and avoiding books and screens. Certain antihistamines and other drugs can also prevent symptoms, but they work best when taken before the journey begins and may cause drowsiness. With repeated exposure, many people gradually adapt.",
+   "tr": "Taşıt tutmasının, beyin hareketle ilgili birbiriyle çelişen bilgiler aldığında ortaya çıktığı yaygın olarak kabul edilir. Örneğin arabada kitap okuyan bir yolcu her virajı iç kulaktaki denge organlarıyla hisseder; hareketsiz bir sayfaya bakan gözler ise hiçbir şeyin kıpırdamadığını bildirir. Sonuçta mide bulantısı, soğuk terleme, baş dönmesi ve kusma görülebilir. Yaklaşık iki ile on iki yaş arasındaki çocuklar özellikle yatkındır. Basit önlemler çoğu zaman işe yarar: uzaktaki ufka bakmak, hareketin en az hissedildiği yere, örneğin arabada ön koltuğa ya da geminin orta kısmına oturmak ve kitap ile ekranlardan kaçınmak. Bazı antihistaminikler ve başka ilaçlar da belirtileri önleyebilir, ancak yolculuk başlamadan alındığında en iyi etkiyi gösterirler ve uyku hâli yapabilirler. Tekrar tekrar maruz kaldıkça birçok kişi giderek uyum sağlar.",
+   "topic": "h",
+   "qs": [
+    [
+     "According to the passage, reading in a moving car may cause sickness because ------.",
+     [
+      "the eyes and the inner ear send messages that do not match",
+      "the printed page moves faster than the eyes can follow it",
+      "the balance organs stop working while a person is reading",
+      "sitting still for a long time reduces blood flow to the brain",
+      "the light inside a car is usually too weak for the eyes"
+     ],
+     "A",
+     "İç kulak hareketi hisseder, gözler ise hareketsizlik bildirir."
+    ],
+    [
+     "Which of the following is recommended to reduce symptoms?",
+     [
+      "Sitting at the very back of a car and looking down at the floor",
+      "Reading something light to take one's mind off the journey",
+      "Watching a distant, stable point such as the horizon",
+      "Taking medication only after vomiting has started",
+      "Travelling with the eyes fixed on a phone screen"
+     ],
+     "C",
+     "Uzaktaki ufka bakmak önerilir."
+    ],
+    [
+     "It can be inferred from the passage that a preventive drug might be a poor choice for someone who ------.",
+     [
+      "has already made the same journey many times",
+      "needs to stay fully alert during the trip",
+      "is travelling in the middle of a large ship",
+      "prefers to look out of the window",
+      "is older than twelve years of age"
+     ],
+     "B",
+     "İlaçlar uyku hâli yapabilir; uyanık kalması gereken biri için uygun olmayabilir."
+    ],
+    [
+     "The word “susceptible” in the passage is closest in meaning to ------.",
+     [
+      "resistant",
+      "indifferent",
+      "exposed",
+      "prone",
+      "immune"
+     ],
+     "D",
+     "susceptible = prone: yatkın."
+    ]
+   ]
+  },
+  {
+   "id": "d20270121-2",
+   "date": "2027-01-21",
+   "title": "Kulak çınlaması",
+   "text": "Tinnitus is the perception of a sound, such as ringing, buzzing or hissing, when no external source is present. Most people experience it briefly at some time, but for some it persists and interferes with sleep, concentration and mood. It is often associated with hearing loss caused by ageing or by exposure to loud noise, although earwax, ear infections and certain medicines can also play a part. In many cases no single cause can be identified, and there is no cure that reliably silences the sound. This does not mean that nothing can be done. Hearing aids may make tinnitus less noticeable in people with hearing loss, and psychological approaches such as cognitive behavioural therapy can reduce the distress it causes. Tinnitus that beats in time with the pulse, or affects only one ear, should be checked by a doctor.",
+   "tr": "Kulak çınlaması, dışarıda bir kaynak yokken çınlama, vızıltı ya da tıslama gibi bir sesin algılanmasıdır. Çoğu insan bunu zaman zaman kısa süreliğine yaşar; ancak bazılarında kalıcı olur ve uykuyu, dikkati ve ruh hâlini bozar. Sıklıkla yaşlanmaya ya da yüksek sese maruz kalmaya bağlı işitme kaybıyla ilişkilidir; bununla birlikte kulak kiri, kulak enfeksiyonları ve bazı ilaçlar da rol oynayabilir. Birçok durumda tek bir neden saptanamaz ve sesi güvenilir biçimde susturan bir tedavi yoktur. Bu, hiçbir şey yapılamayacağı anlamına gelmez. İşitme kaybı olan kişilerde işitme cihazları çınlamayı daha az fark edilir hâle getirebilir; bilişsel davranışçı terapi gibi psikolojik yaklaşımlar da yarattığı sıkıntıyı azaltabilir. Nabızla eş zamanlı atan ya da yalnızca tek kulağı etkileyen çınlama bir doktor tarafından değerlendirilmelidir.",
+   "topic": "h",
+   "qs": [
+    [
+     "What is the main point of the passage?",
+     [
+      "Tinnitus is a rare disease that affects only the elderly.",
+      "Loud noise is the only proven cause of tinnitus.",
+      "Hearing aids can cure tinnitus in most patients.",
+      "Tinnitus always signals a dangerous condition.",
+      "Tinnitus often cannot be cured, but it can be managed."
+     ],
+     "E",
+     "Kesin tedavi yok ama sıkıntıyı azaltan yöntemler var."
+    ],
+    [
+     "According to the passage, cognitive behavioural therapy ------.",
+     [
+      "removes the sound completely",
+      "helps patients to be less troubled by the sound",
+      "is only useful for people whose tinnitus follows an ear infection",
+      "replaces the need for any hearing test",
+      "has been shown to restore lost hearing"
+     ],
+     "B",
+     "Terapi sıkıntıyı azaltır."
+    ],
+    [
+     "Which of the following is mentioned as a reason to see a doctor?",
+     [
+      "A sound that pulses with the heartbeat",
+      "A brief ringing after a concert that soon stops",
+      "A buzzing that is heard equally in both ears for a moment",
+      "Difficulty remembering where a sound came from",
+      "A preference for sleeping with background noise"
+     ],
+     "A",
+     "Nabızla eş zamanlı çınlama değerlendirilmelidir."
+    ],
+    [
+     "The word “persists” in the passage is closest in meaning to ------.",
+     [
+      "fades",
+      "returns briefly",
+      "carries on",
+      "breaks out",
+      "calms down"
+     ],
+     "C",
+     "persist = carry on: sürmek."
+    ]
+   ]
+  },
+  {
+   "id": "d20270121-3",
+   "date": "2027-01-21",
+   "title": "Sessiz tehlike: karbonmonoksit",
+   "text": "Carbon monoxide is a gas that cannot be seen or smelled, which makes it especially dangerous. It is produced when fuels such as gas, coal or wood burn without enough oxygen, for instance in a faulty boiler or a poorly ventilated stove. Once inhaled, it binds to haemoglobin far more strongly than oxygen does, so the blood can deliver less oxygen to the brain and heart. Early symptoms, including headache, dizziness and nausea, are easily mistaken for influenza. A useful clue is that several people in the same building fall ill together and feel better when they leave it. Anyone suspected of being poisoned should be moved into fresh air and receive emergency care, which usually involves breathing high concentrations of oxygen. Regular servicing of appliances and the installation of alarms can prevent most tragedies.",
+   "tr": "Karbonmonoksit görülemeyen ve kokusu alınamayan bir gazdır; bu da onu özellikle tehlikeli kılar. Gaz, kömür ya da odun gibi yakıtlar yeterli oksijen olmadan yandığında, örneğin arızalı bir kombide veya iyi havalandırılmayan bir sobada oluşur. Solunduğunda hemoglobine oksijenden çok daha güçlü bağlanır; böylece kan beyne ve kalbe daha az oksijen taşıyabilir. Baş ağrısı, baş dönmesi ve bulantı gibi erken belirtiler kolaylıkla gripla karıştırılır. Yararlı bir ipucu, aynı binadaki birkaç kişinin birlikte rahatsızlanması ve binadan çıkınca kendini daha iyi hissetmesidir. Zehirlendiğinden şüphelenilen kişi temiz havaya çıkarılmalı ve acil bakım almalıdır; bu genellikle yüksek yoğunlukta oksijen solunmasını içerir. Cihazların düzenli bakımı ve alarm takılması facialardan çoğunu önleyebilir.",
+   "topic": "h",
+   "qs": [
+    [
+     "Carbon monoxide reduces the supply of oxygen to organs because it ------.",
+     [
+      "destroys the delicate lining of the lungs within a few seconds of exposure",
+      "attaches to haemoglobin much more readily than oxygen",
+      "stops the heart from pumping any blood",
+      "turns into water inside the blood vessels",
+      "makes people breathe far too quickly"
+     ],
+     "B",
+     "Hemoglobine oksijenden çok daha güçlü bağlanır."
+    ],
+    [
+     "Why might poisoning be overlooked at first?",
+     [
+      "The gas has a pleasant smell that people ignore.",
+      "Symptoms appear only several weeks after exposure.",
+      "It affects only one person in a household at a time.",
+      "Early complaints resemble those of a common illness.",
+      "Victims usually feel much better while they are indoors."
+     ],
+     "D",
+     "Belirtiler grip ile karıştırılır."
+    ],
+    [
+     "It can be inferred that a carbon monoxide alarm is valuable mainly because ------.",
+     [
+      "people cannot detect the gas with their own senses",
+      "it can give first aid to victims before the emergency services arrive",
+      "it removes the gas from a closed room",
+      "it makes servicing appliances unnecessary",
+      "the gas is produced only at night"
+     ],
+     "A",
+     "Gaz görülmez ve koklanamaz; alarm uyarır."
+    ],
+    [
+     "The word “faulty” in the passage is closest in meaning to ------.",
+     [
+      "modern",
+      "crowded",
+      "costly",
+      "silent",
+      "defective"
+     ],
+     "E",
+     "faulty = defective: arızalı."
+    ]
+   ]
+  },
   {
    "id": "d20270120-1",
    "date": "2027-01-20",

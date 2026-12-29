@@ -1,12 +1,13 @@
 {
- "build": 22,
- "version": "1.0.22",
+ "build": 23,
+ "version": "1.0.23",
  "minApk": 0,
  "apkCode": 6,
  "apkName": "2.3.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "Günlük okumaya 6 yeni sağlık paragrafı ve 24 soru eklendi (21–22 Ocak 2027)."
+  "20 yeni sağlık ve sınav kelimesi eklendi (ör. tutarsızlık, gerektirmek, nefes darlığı).",
+  "Çeviri alınamadığında uyarı artık Türkçe."
  ],
  "files": {
   "css/style.css": "6ad03829a6aa0e5a302c862eacef630e0b20d3c4cddc81f191d925988be7f831",
@@ -14,14 +15,14 @@
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "2a89ea4878fa7314b7dc6b879c27c433aae9ac4f39e8411be4225d0a8a2af45d",
-  "js/app.js": "86b914ce719e2b296426ea2dced64183da9e5ae90b78be602871eff94d89f35b",
+  "js/app.js": "db9b536f5ba4ef5431b2a82503c66687ebbb828b43e526e5254cd5da750c3f90",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "e01a75314cbc0def136b6dee0e57d1d0ceb336ad59fc615878813111e4e6855b",
-  "js/data/changelog.js": "3ba1e1488907b484d1eea399d7b39b25c79ac1229ac6cbba01fa57acc4754af7",
+  "js/data/changelog.js": "64ed589060bf1fb5a76e29074233ce6bacff94331600d579a7ad249220adb095",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",
-  "js/data/packs.js": "55076493378de60522f3ec16b4e5ebf02052574c629f589b12afb0a5db74cfcf",
+  "js/data/packs.js": "914e87e6c6978d9bdd437d4d6ee50fb26a004d9115399e5303d905f77338d9b1",
   "js/data/questions.js": "ac4d6a18da5274ba0cf841034e681d8c552d50699674e96455b41056816e119b",
   "js/data/vault.js": "a0f20e9e5c5f7f3c6ca812177e74f282aa706ad90ce48b6bc87f1bb34585ebca",
   "js/data/vocab.js": "8c773482a1691ea080c07960271c617353a7f96663385708a6b7de1a0065a31c",

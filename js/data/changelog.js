@@ -1,6 +1,14 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 23,
+  "date": "2026-12-29",
+  "notes": [
+   "20 yeni sağlık ve sınav kelimesi eklendi (ör. tutarsızlık, gerektirmek, nefes darlığı).",
+   "Çeviri alınamadığında uyarı artık Türkçe."
+  ]
+ },
+ {
   "build": 22,
   "date": "2026-12-28",
   "notes": [

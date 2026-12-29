@@ -1506,7 +1506,7 @@
         const res = await fn();
         if (res && res.main) { gtrCache[key] = res; renderGTrans(el, word, res); return; }
       } catch (e) {
-        lastErr = e && e.name === "AbortError" ? "zaman aşımı" : (e && e.message) || "bağlantı hatası";
+        lastErr = e && e.name === "AbortError" ? "zaman aşımı" : "bağlantı hatası";
       }
     }
     renderGTrans(el, word, null, lastErr);

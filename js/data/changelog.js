@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 24,
+  "date": "2026-12-30",
+  "notes": [
+   "20 yeni soru eklendi: 10 kelime, 5 cümle tamamlama, 5 paragraf tamamlama."
+  ]
+ },
+ {
   "build": 23,
   "date": "2026-12-29",
   "notes": [

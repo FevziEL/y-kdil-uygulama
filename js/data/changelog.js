@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 25,
+  "date": "2026-12-31",
+  "notes": [
+   "2 yeni cloze metni eklendi: kontakt lens hijyeni ve güneşten korunma (10 soru)."
+  ]
+ },
+ {
   "build": 24,
   "date": "2026-12-30",
   "notes": [

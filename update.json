@@ -1,12 +1,12 @@
 {
- "build": 25,
- "version": "1.0.25",
+ "build": 26,
+ "version": "1.0.26",
  "minApk": 0,
  "apkCode": 6,
  "apkName": "2.3.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "2 yeni cloze metni eklendi: kontakt lens hijyeni ve güneşten korunma (10 soru)."
+  "2 yeni zor okuma parçası eklendi: nocebo etkisi ve yayın yanlılığı (Türkçe çevirili, 8 soru)."
  ],
  "files": {
   "css/style.css": "6ad03829a6aa0e5a302c862eacef630e0b20d3c4cddc81f191d925988be7f831",
@@ -17,11 +17,11 @@
   "js/app.js": "db9b536f5ba4ef5431b2a82503c66687ebbb828b43e526e5254cd5da750c3f90",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "e01a75314cbc0def136b6dee0e57d1d0ceb336ad59fc615878813111e4e6855b",
-  "js/data/changelog.js": "5a9d3af55d7f641165aa0cc116cb2df2424ac09ecf7ce7b03524525d79ad6591",
+  "js/data/changelog.js": "f1ce80545227cc38493d8754cd3510001f822801975d91a9b0daaf64f753bb64",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",
-  "js/data/packs.js": "2454615d502502470abebec185a2c9ad6918895c9416963a42fcbce297b9a1b4",
+  "js/data/packs.js": "d9a29167a2060d7e6aa74795f7d4ffcbf21a9b04cbf407aaf8c349efc305cb07",
   "js/data/questions.js": "ac4d6a18da5274ba0cf841034e681d8c552d50699674e96455b41056816e119b",
   "js/data/vault.js": "a0f20e9e5c5f7f3c6ca812177e74f282aa706ad90ce48b6bc87f1bb34585ebca",
   "js/data/vocab.js": "8c773482a1691ea080c07960271c617353a7f96663385708a6b7de1a0065a31c",

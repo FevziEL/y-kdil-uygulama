@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 26,
+  "date": "2027-01-01",
+  "notes": [
+   "2 yeni zor okuma parçası eklendi: nocebo etkisi ve yayın yanlılığı (Türkçe çevirili, 8 soru)."
+  ]
+ },
+ {
   "build": 25,
   "date": "2026-12-31",
   "notes": [

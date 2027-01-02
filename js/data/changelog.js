@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 27,
+  "date": "2027-01-02",
+  "notes": [
+   "20 yeni kelime eklendi: akademik fiil ve sıfatlar ile sağlık kelimeleri."
+  ]
+ },
+ {
   "build": 26,
   "date": "2027-01-01",
   "notes": [

@@ -610,6 +610,15 @@ const ok = (c, m) => { console.log((c ? "  ✔ " : "  ✖ ") + m); if (!c) fails
     }
   }
 
+  console.log("Hızlı soru sayısı");
+  {
+    const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
+    await p.goto(base); await p.waitForSelector("#view h1");
+    const sizes = await p.evaluate(() => { const a = window.__app, s = new Set(); for (let i = 0; i < 300; i++) { a.st().session = null; a.ACT.quick(); s.add(a.st().session.items.length); } a.st().session = null; return Array.from(s); });
+    ok(sizes.length === 1 && sizes[0] === 10, "hızlı soru her seferinde tam 10 soru veriyor (" + sizes.join(",") + ")");
+    await c.close();
+  }
+
   console.log("Android köprüsü (sahte): güncelleme + bildirim");
   const nctx = await browser.newContext({ viewport: { width: 390, height: 800 } });   // temiz depolama
   const np = await nctx.newPage();

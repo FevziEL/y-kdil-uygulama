@@ -1615,7 +1615,7 @@
       else if (a === "hard") STUDY.hard++; else STUDY.good++;
       STUDY.i++; STUDY.flip = false; STUDY.typed = null; rerender();
     },
-    quick: () => startQuiz(pickQuestions(Object.keys(window.QTYPES), 10), "practice", "Soru"),
+    quick: () => startQuiz(pickQuestions(Object.keys(window.QTYPES), 10, null, true), "practice", "Soru"),   // karttaki gibi tam 10
     startPractice: () => {
       const types = Array.from(prefs.types);
       if (!types.length) { toast("En az bir tür seç"); return; }

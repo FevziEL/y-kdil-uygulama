@@ -1,12 +1,12 @@
 {
- "build": 27,
- "version": "1.0.27",
+ "build": 28,
+ "version": "1.0.28",
  "minApk": 0,
  "apkCode": 6,
  "apkName": "2.3.0",
  "apk": "https://github.com/FevziEL/y-kdil-uygulama/releases/download/latest/YokdilSaglik.apk",
  "notes": [
-  "20 yeni kelime eklendi: akademik fiil ve sıfatlar ile sağlık kelimeleri."
+  "'Hızlı soru çöz' artık her seferinde tam 10 soru veriyor."
  ],
  "files": {
   "css/style.css": "6ad03829a6aa0e5a302c862eacef630e0b20d3c4cddc81f191d925988be7f831",
@@ -14,10 +14,10 @@
   "icons/icon-512.png": "1a9dbb276016fdddc0d11ab0b0456ddca2ebb11b92046847ac9e371f3b406c14",
   "icons/icon.svg": "5ee924ca536b7adbc2755c94ae15f7b292d474c7b295e1ca8bef447fb0c9fd9d",
   "index.html": "2a89ea4878fa7314b7dc6b879c27c433aae9ac4f39e8411be4225d0a8a2af45d",
-  "js/app.js": "db9b536f5ba4ef5431b2a82503c66687ebbb828b43e526e5254cd5da750c3f90",
+  "js/app.js": "cfe12c33bcd135999c9352690d1eea55a1233b66146842d4455ddadc0dced12c",
   "js/config.js": "040fdce284bd14fd5e2ea491ef76a91fd136847116ca17de56bd92e50802fbc0",
   "js/data/anthology.js": "e01a75314cbc0def136b6dee0e57d1d0ceb336ad59fc615878813111e4e6855b",
-  "js/data/changelog.js": "66749f26a0e93395ccf6a111fdca92ff0438b7764058477e178b97cb69c00d62",
+  "js/data/changelog.js": "9e59da3826a5cc9b13d95e13113f95a8dfde7d77c882468d527f98d86d7bb22b",
   "js/data/decks.js": "2413a2aaf0eb05f0831c945c09f609ddca68ffbcd913dc3c86f98231eb3ffb5a",
   "js/data/grammar.js": "9a5d4db0835554cef16a4eea4ac1926767a68280d9b2ef980792e56aa81cf43c",
   "js/data/mocks.js": "7fdd318eb8140ca2a642d980cf93fdb833ac30e4d10312f29f1e7086bb6007d4",

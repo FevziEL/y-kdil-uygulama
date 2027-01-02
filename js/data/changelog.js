@@ -1,6 +1,13 @@
 /* Yenilikler listesi (Ayarlar ekranı). tools/release.js --note her yayında en üste ekler. */
 window.CHANGELOG = [
  {
+  "build": 28,
+  "date": "2027-01-02",
+  "notes": [
+   "'Hızlı soru çöz' artık her seferinde tam 10 soru veriyor."
+  ]
+ },
+ {
   "build": 27,
   "date": "2027-01-02",
   "notes": [
